@@ -490,102 +490,171 @@ ALL_PROBLEMS = [
         source_id="manabi-web-resume-005",
         title="Export Readiness Assistant for Small Businesses",
         summary=(
-            "Build a guided tool for small businesses that want to export a "
-            "product to a new country. The user picks a product and a target "
-            "market and gets a checklist of required documents, relevant "
-            "regulations, duties and market notes. Every item links to an "
-            "official source and shows the date it was checked.\n\n"
-            "Start with three products and three countries. Store the checklist "
-            "as structured data, not prose, so a rule can be updated without "
-            "rewriting a page. Add a chat assistant that answers only from the "
-            "stored sources and refuses when the sources do not cover the "
-            "question. Show citations next to every answer.\n\n"
-            "Regulations change, so version the source records and display a "
-            "last-reviewed date. Add a plain-language summary, a printable "
-            "checklist and a clear note that the tool is not legal advice. The "
-            "value is traceability: a user can see exactly where each claim "
-            "came from."
+            "Build an export-readiness platform that turns official customs and "
+            "trade sources into a cited checklist for a product, origin and "
+            "destination market, with a source-grounded assistant that refuses "
+            "unsupported questions.\n\n"
+            "Exporting a product requires customs documents, product regulations, "
+            "certificates, labeling rules and duties, and small businesses often "
+            "cannot find trustworthy answers across scattered government "
+            "websites.\n\n"
+            "Users choose a product category, origin country and destination "
+            "market, then get a structured checklist with plain-language "
+            "explanations, official source links and verification dates. They can "
+            "track progress, save export plans and generate a shareable report. "
+            "Requirements are stored as structured, versioned records, and a "
+            "retrieval assistant answers only from approved source passages with "
+            "citations or refuses when evidence is missing."
         ),
-        who_affected="Small exporters, trade consultants, and small-business owners checking requirements before their first shipment.",
-        why_matters="Missing one document or duty can stop a shipment, and scattered unofficial advice makes the first export expensive and risky.",
+        who_affected=(
+            "Small exporters, manufacturers, small-business owners and trade "
+            "consultants preparing international shipments."
+        ),
+        why_matters=(
+            "One missing document, certificate or duty can stop a shipment, and "
+            "scattered unofficial advice makes a first export expensive and risky."
+        ),
         field="web-dev",
         domain="industry",
-        difficulty="intermediate",
-        est_hours=75,
-        tech_tags=["typescript", "react", "postgres", "rag", "citations", "search"],
-        datasets=[{"name": "Official export guidance pages for three markets", "url": None}],
+        difficulty="advanced",
+        est_hours=130,
+        tech_tags=[
+            "typescript",
+            "react",
+            "python",
+            "fastapi",
+            "postgresql",
+            "sqlalchemy",
+            "pgvector",
+            "rag",
+            "llm",
+            "citations",
+            "full-text-search",
+            "pymupdf",
+            "beautifulsoup",
+            "celery",
+            "pytest",
+            "playwright",
+        ],
+        datasets=[
+            {
+                "name": "Official customs and trade guidance for three markets",
+                "url": None,
+            }
+        ],
         approaches=[
-            "Model products, markets, documents and regulations as separate records with source links.",
-            "Version each source with a last-checked date and show it beside the claim.",
-            "Restrict the chat assistant to retrieved source passages and require citations.",
-            "Add a printable checklist and a clear not-legal-advice notice.",
+            "Model products, HS codes, countries, requirements, sources, source versions and coverage as structured records.",
+            "Link every requirement to the exact source version and passage, with publication and last-reviewed dates.",
+            "Generate checklists from structured records and expose gaps in a coverage matrix instead of hiding them.",
+            "Version sources and flag dependent requirements when a source changes, with reviewer approval before publication.",
+            "Retrieve approved passages for the assistant and require citations, refusing when evidence is missing or conflicting.",
+            "Test source traceability, citation validity, refusal behavior and a simulated regulation update.",
         ],
         source_name="MANABI Curated",
         source_note="Curated web development resume project idea.",
-        original_text="Build an export readiness assistant that turns official sources into a cited checklist for a product and target country, with a source-grounded chat.",
+        original_text=(
+            "Build an export-readiness platform with source-linked, versioned "
+            "regulatory checklists for a product and destination market, plus a "
+            "retrieval-grounded assistant that cites approved passages or refuses "
+            "unsupported questions."
+        ),
         ai_fields=["field", "domain", "difficulty", "est_hours", "who_affected", "why_matters", "tech_tags"],
         goal="resume",
         resume_kit={
             "scope_levels": [
                 {
                     "level": "Good enough (MVP)",
-                    "text": "One product and one country produce a cited checklist with documents, duties and official links.",
+                    "text": "A guided, cited checklist for a limited set of products and destination markets.",
                     "checks": [
-                        "The user selects a product and country from a small curated set.",
-                        "Each checklist item shows a requirement, source link and last-checked date.",
-                        "The page clearly states that it is not legal advice.",
-                        "A printable view keeps the citations intact.",
+                        "Users select an origin country, product category and destination country.",
+                        "A checklist covers documents, duties, labeling and regulatory requirements.",
+                        "Every requirement shows a plain-language explanation and an official source link.",
+                        "Source verification dates are visible and stale items are flagged.",
+                        "Users can track progress and add notes.",
+                        "A printable report includes the citations.",
+                        "The platform states that it provides guidance, not legal or customs advice.",
                     ],
                 },
                 {
                     "level": "Impressive",
-                    "text": "Three products and three countries work, and the chat answers only with cited passages from the stored sources.",
+                    "text": "A traceable regulatory knowledge platform with versioned sources, coverage tracking and a source-grounded assistant.",
                     "checks": [
-                        "Source records are versioned and updates do not silently rewrite old claims.",
-                        "The chat retrieves passages, answers with citations and refuses unsupported questions.",
-                        "A coverage view shows which product-country pairs have complete source data.",
-                        "A reviewer can update a rule and see exactly which checklist items changed.",
+                        "Product-specific requirements use structured classifications such as HS codes.",
+                        "Source documents and requirement records are versioned.",
+                        "The system tracks which checklist items depend on each source and flags affected items when a source changes.",
+                        "The assistant retrieves answers only from approved source passages.",
+                        "Factual claims require citations, and unsupported questions are refused.",
+                        "A reviewer workflow approves updates before they reach published checklists.",
+                        "A coverage dashboard shows verified product-origin-destination combinations.",
+                        "Source freshness, review status and information gaps are visible.",
+                        "Users can save multiple export plans and compare destination markets.",
+                        "Downloadable reports include checklist status, source references and verification dates.",
                     ],
                 },
             ],
             "target_roles": [
-                {"role": "Full-stack engineer", "how_it_helps": "You built structured domain data, a guided UI, source versioning and a retrieval-backed assistant."},
-                {"role": "Frontend engineer", "how_it_helps": "The checklist, source citations and printable view show product-focused UI work."},
-                {"role": "Backend engineer", "how_it_helps": "Versioned sources, coverage checks and grounded retrieval are practical backend concerns."},
-                {"role": "AI application engineer", "how_it_helps": "You can explain retrieval boundaries, citations and refusal behavior, not just model calls."},
+                {
+                    "role": "Full-stack engineer",
+                    "how_it_helps": "You built guided workflows, structured regulatory data, source management and export planning in one platform.",
+                },
+                {
+                    "role": "Backend engineer",
+                    "how_it_helps": "Versioned records, source dependencies, validation, coverage checks and document processing are practical backend work.",
+                },
+                {
+                    "role": "AI application engineer",
+                    "how_it_helps": "You can explain retrieval pipelines, source-grounded answers, citation enforcement, refusal behavior and evaluation.",
+                },
+                {
+                    "role": "Data engineer",
+                    "how_it_helps": "You designed a pipeline for collecting, processing, indexing, versioning and updating regulatory documents.",
+                },
             ],
             "resume_bullets": [
                 {
-                    "bullet": "Built a cited export-readiness assistant covering {P} products and {C} countries with source dates on every claim.",
-                    "example": "Built a cited export-readiness assistant covering 3 products and 3 countries, with an official source and last-checked date on every checklist item.",
+                    "bullet": "Built an export-readiness platform covering {P} product categories and {C} destination markets, with source-linked regulatory checklists.",
+                    "example": "Built an export-readiness platform covering 3 product categories and 3 destination markets, with official source references and verification dates for every checklist item.",
                 },
                 {
-                    "bullet": "Restricted the chat assistant to stored sources and required citations, eliminating uncited regulatory answers.",
-                    "example": "Restricted the chat assistant to retrieved official passages and required citations; unsupported questions returned a clear refusal instead of a guess.",
+                    "bullet": "Developed a versioned regulatory knowledge base that tracks source updates and identifies affected export requirements.",
+                    "example": "Developed a versioned regulatory knowledge base that flagged dependent checklist items whenever a source document changed.",
                 },
                 {
-                    "bullet": "Versioned source records so a regulation update could be reviewed without losing the previous claim.",
-                    "example": "Versioned source records and displayed review dates, so a tariff update could be reviewed against the previous checklist without losing history.",
+                    "bullet": "Implemented a retrieval-grounded AI assistant that generates cited answers from approved documents and refuses unsupported questions.",
+                    "example": "Implemented a retrieval-grounded assistant that cited approved passages for every factual claim and refused questions the sources could not support.",
+                },
+                {
+                    "bullet": "Created a source coverage dashboard to identify incomplete product-market combinations and outdated regulatory information.",
+                    "example": "Created a coverage dashboard that surfaced missing and outdated product-market combinations before a checklist was published.",
                 },
             ],
             "interview_points": [
                 {
-                    "question": "How do you keep the assistant from inventing regulations?",
-                    "answer": "The model only sees retrieved source passages and must answer from them with citations. If retrieval returns nothing relevant, the app refuses. I also keep regulatory claims as structured records so the checklist does not depend on free-form generation.",
+                    "question": "How do you prevent the AI assistant from inventing regulations?",
+                    "answer": "The assistant can only use retrieved passages from approved sources. Each answer must cite the exact source passages supporting its claims. If retrieval does not find sufficient evidence, the assistant refuses and explains that the available information is insufficient. Important regulatory requirements also live in structured records instead of generated text.",
                 },
                 {
-                    "question": "Why store checklist items as structured data?",
-                    "answer": "A regulation update should change one rule, not a paragraph that mentions five things. Structured items let me show coverage, version changes and a printable checklist from the same source of truth.",
+                    "question": "Why store requirements as structured data instead of extracting everything through RAG?",
+                    "answer": "A checklist needs predictable, verifiable information. Structured records let the app filter requirements by product and destination, track review dates, compare versions and identify incomplete coverage. RAG complements this by helping users ask questions about the supporting documents.",
                 },
                 {
-                    "question": "How do you handle outdated sources?",
-                    "answer": "Every source has a last-checked date and a version. The UI shows the date, and items older than a threshold are marked for review. A reviewer updates the source and the affected checklist items keep their old version in history.",
+                    "question": "How do you handle changing regulations?",
+                    "answer": "Every source has a version, publication date where available, last-reviewed date and review status. Requirements reference specific source versions. When a source changes, the system identifies dependent requirements and marks them for review instead of silently replacing previously verified information.",
+                },
+                {
+                    "question": "How do you know whether a product-country checklist is complete?",
+                    "answer": "Each supported product and destination combination has a coverage record. Requirements are grouped by category, and the system tracks whether the relevant categories have been researched and reviewed. Missing or unverified information appears as a gap instead of being presented as complete.",
+                },
+                {
+                    "question": "What happens when two official sources provide conflicting information?",
+                    "answer": "The system does not silently choose one. It records both sources, flags the conflict for review and tells the user that the requirement needs confirmation. A reviewer resolves the conflict using source authority, publication dates, jurisdiction and applicable context.",
                 },
             ],
             "differentiators": [
-                "Source dates and citations on every claim, including the printable view.",
-                "A refusal path for questions the stored sources cannot answer.",
-                "Structured rules with version history instead of a static advice page.",
+                "Source dates, citations and version history on every claim, including printable reports.",
+                "Structured regulatory records with dependency tracking, not a RAG-only answer machine.",
+                "A refusal path and conflict flag for unsupported or contradictory evidence.",
+                "A coverage dashboard that shows gaps instead of pretending every checklist is complete.",
             ],
         },
     ),

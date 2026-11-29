@@ -313,72 +313,84 @@ DETAILS = {
     },
     "manabi-web-resume-005": {
         "description": (
-            "The finished tool has a product-country selector, a structured "
-            "checklist, a source panel for every requirement, a coverage matrix "
-            "and a grounded assistant. Each checklist item stores a requirement, "
-            "source, source version, last-checked date and plain-language note. "
-            "The assistant can only answer from retrieved passages and must cite "
-            "them or refuse.\n\n"
-            "Ship with three products and three markets, a printable checklist, "
-            "an update workflow for a changed regulation and a clear "
-            "not-legal-advice notice. The demo should show a user finding a "
-            "missing document, opening the official source, asking an unsupported "
-            "question and receiving an honest refusal instead of a guess."
+            "The complete platform adds HS-code product classifications, "
+            "versioned source documents, dependency tracking, a source-review "
+            "workflow and a coverage dashboard that exposes missing or outdated "
+            "combinations. The strongest demo selects a product and market, opens "
+            "a cited requirement, asks a supported question, then asks something "
+            "outside the sources and shows the refusal."
         ),
         "target_roles": [
-            {"role": "Full-stack engineer", "how_it_helps": "You built structured domain data, a guided UI, source versioning and a retrieval-backed assistant."},
-            {"role": "Backend engineer", "how_it_helps": "Versioned sources, coverage checks, retrieval limits and citation enforcement are practical backend concerns."},
-            {"role": "AI application engineer", "how_it_helps": "You can explain retrieval boundaries, citations and refusal behavior, not just model calls."},
+            {"role": "Full-stack engineer", "how_it_helps": "You built guided workflows, structured regulatory data, source management and export planning in one platform."},
+            {"role": "Backend engineer", "how_it_helps": "Versioned records, source dependencies, validation, coverage checks and document processing are practical backend work."},
+            {"role": "AI application engineer", "how_it_helps": "You can explain retrieval pipelines, source-grounded answers, citation enforcement, refusal behavior and evaluation."},
+            {"role": "Data engineer", "how_it_helps": "You designed a pipeline for collecting, processing, indexing, versioning and updating regulatory documents."},
         ],
         "build_guide": [
             {
-                "title": "Curate the source corpus and checklist model",
-                "summary": "Three markets done properly beat thirty markets with unverifiable claims.",
+                "title": "Design the regulatory data model and source collection",
+                "summary": "Start with a small, verified dataset instead of collecting hundreds of documents.",
                 "steps": [
-                    "Pick three products and three destination markets. Collect official documents, forms and tariff pages for each pair.",
-                    "Define requirement, source, source-version, product, market and coverage records. Keep the checklist derived from those records.",
-                    "Write a plain-language note for each requirement and mark the exact source passage that supports it.",
-                    "Define the source review date and a rule for what happens when an item is past its review window.",
+                    "Choose three product categories, one origin country and three destination markets, then collect official customs, trade and regulatory sources for each combination.",
+                    "Define records for products, HS codes, countries, requirements, sources, source versions and coverage.",
+                    "Link every requirement to the exact source version and relevant passage that supports it.",
+                    "Store publication dates, last-reviewed dates, source URLs, jurisdiction and verification status.",
+                    "Define how outdated, unavailable and conflicting sources will be handled.",
                 ],
             },
             {
-                "title": "Build the checklist engine and coverage view",
-                "summary": "The checklist must be a query over structured rules, not a hand-written page.",
+                "title": "Build the checklist and coverage engine",
+                "summary": "The checklist should come from structured regulatory records, not hand-written pages.",
                 "steps": [
-                    "Implement product-country selection and generate a checklist grouped by documents, duties, labeling and market notes.",
-                    "Show the source link, source date and plain-language note for every item. Add a printable view that keeps citations.",
-                    "Build a coverage matrix that shows incomplete product-country pairs instead of hiding gaps.",
-                    "Add a reviewer workflow to update a rule and see which checklist items changed.",
+                    "Create a guided selection flow for origin country, destination and product.",
+                    "Generate checklists grouped into documents, customs duties, labeling, product regulations and shipping considerations.",
+                    "Show the explanation, applicable conditions, source reference and last-reviewed date for every requirement.",
+                    "Add progress tracking, user notes and printable reports with citations.",
+                    "Build a coverage matrix that identifies missing and unverified information, with filters for mandatory, conditional and informational items.",
                 ],
             },
             {
-                "title": "Build grounded retrieval and citations",
-                "summary": "The assistant is useful only when it can prove where an answer came from.",
+                "title": "Build source versioning and review workflows",
+                "summary": "Regulatory information should never change silently.",
                 "steps": [
-                    "Chunk the curated sources with stable ids and embed or index them for retrieval.",
-                    "Retrieve passages for the question, pass only those passages to the model and require a citation id for each claim.",
-                    "Return a refusal when retrieval is weak or the passages do not answer the question. Show the retrieved passages beside the answer.",
-                    "Log the question, retrieved ids and refusal reason so failures can be reviewed.",
+                    "Store source versions separately instead of overwriting previously reviewed content.",
+                    "Track the requirements associated with each source and flag affected items when a source changes.",
+                    "Build a reviewer dashboard showing outdated sources, changed documents and affected checklist items.",
+                    "Add a comparison view for source versions and require reviewer approval before updated requirements appear.",
+                    "Keep an audit history of who reviewed and approved each change.",
                 ],
             },
             {
-                "title": "Build the user-facing workflow",
-                "summary": "The interface should guide a first exporter without pretending to be a lawyer.",
+                "title": "Implement grounded AI retrieval and citations",
+                "summary": "The assistant should explain available information without pretending to know more than its sources.",
                 "steps": [
-                    "Create a short intake flow for product, destination and shipment context, then land on the generated checklist.",
-                    "Add progress checkboxes, notes and a summary the user can share with a trade consultant.",
-                    "Show the not-legal-advice notice beside the checklist and in the printable view, not buried in the footer.",
-                    "Add source freshness warnings when any supporting item is past its review date.",
+                    "Extract text from approved documents into passages with stable identifiers and metadata such as source id, version, section, page and jurisdiction.",
+                    "Implement retrieval with PostgreSQL full-text search and pgvector, and pass only approved passages to the model.",
+                    "Require citations for factual claims and validate that cited passages were actually retrieved.",
+                    "Return a clear refusal when evidence is missing, outdated, conflicting or insufficient.",
+                    "Log questions, retrieved passages, citations and refusal reasons for evaluation.",
                 ],
             },
             {
-                "title": "Validate, document and demo",
-                "summary": "Traceability is the resume claim, so show the evidence.",
+                "title": "Build the user workflow and export reports",
+                "summary": "Make the platform approachable for someone exporting a product for the first time.",
                 "steps": [
-                    "Test that every checklist item has a valid source and that the assistant cannot answer without a citation.",
-                    "Add a regression fixture for one changed regulation and verify the old and new checklist versions.",
-                    "Write a README covering the source policy, coverage limits, retrieval design and local setup.",
-                    "Record a demo that shows a cited checklist, a source update and a refusal for an unsupported question.",
+                    "Build an onboarding flow that collects product, origin country, destination market and shipment context.",
+                    "Display the checklist with progress tracking, source freshness indicators and saved export plans.",
+                    "Add an AI assistant beside the checklist so users can ask about specific requirements.",
+                    "Generate downloadable reports with checklist status, source links, review dates and unresolved gaps.",
+                    "Show the guidance-not-legal-advice disclaimer and recommend confirmation with trade or customs professionals.",
+                ],
+            },
+            {
+                "title": "Test accuracy, traceability and source coverage",
+                "summary": "For this project, correctness matters more than the number of supported countries.",
+                "steps": [
+                    "Test that every published requirement has a valid supporting source and source version.",
+                    "Verify that every AI answer includes valid citations from retrieved passages.",
+                    "Test unsupported questions, conflicting sources and outdated information to ensure the assistant refuses when appropriate.",
+                    "Create a simulated regulation update and verify that affected checklist items are identified.",
+                    "Evaluate retrieval with known questions and passages, then document the source policy, coverage limits, versioning model and AI architecture in the README.",
                 ],
             },
         ],
