@@ -53,7 +53,7 @@ RESUME_TITLES = {
     27: "Satellite Pass Predictor & Live Sky Tracker",
     28: "Mission Trajectory Playground",
     29: "Molecule Explorer & Drug-Likeness Checker",
-    31: "Epidemic Spread Simulator on Contact Networks",
+    31: "EpidemicLab – Interactive Disease Spread Simulator",
     32: "Quantum Tunneling Lab",
 }
 

@@ -1560,7 +1560,7 @@ TITLES = {
     28: "Mission Trajectory Playground",
     29: "Molecule Explorer & Drug-Likeness Checker",
     30: "Sequence Alignment & Gene Finder Lab",
-    31: "Epidemic Spread Simulator on Contact Networks",
+    31: "EpidemicLab – Interactive Disease Spread Simulator",
     32: "Quantum Tunneling Lab",
     33: "Seismic Activity Explorer & b-Value Analyzer",
     34: "Build Your Own React",

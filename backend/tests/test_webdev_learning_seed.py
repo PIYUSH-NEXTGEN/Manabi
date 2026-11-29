@@ -33,10 +33,16 @@ def test_webdev_learning_pack_matches_schema():
         assert len(problem["learning_concepts"]) >= 4
         schemas.ProblemCard.model_validate(problem)
 
-        assert len(problem["build_guide"]) == 5
-        for phase in problem["build_guide"]:
-            schemas.BuildGuidePhase.model_validate(phase)
-            assert len(phase["steps"]) == 4
+        if problem["title"] == "EpidemicLab – Interactive Disease Spread Simulator":
+            assert len(problem["build_guide"]) == 7
+            for phase in problem["build_guide"]:
+                schemas.BuildGuidePhase.model_validate(phase)
+                assert 6 <= len(phase["steps"]) <= 7
+        else:
+            assert len(problem["build_guide"]) == 5
+            for phase in problem["build_guide"]:
+                schemas.BuildGuidePhase.model_validate(phase)
+                assert len(phase["steps"]) == 4
 
 
 def test_seed_inserts_then_updates_without_duplicates(monkeypatch):
@@ -63,6 +69,6 @@ def test_seed_inserts_then_updates_without_duplicates(monkeypatch):
         assert all(row.resume_kit is None for row in rows)
         assert all(row.team_plan is None for row in rows)
         assert all(row.pitch_guide is None for row in rows)
-        assert all(len(row.build_guide) == 5 for row in rows)
+        assert all(len(row.build_guide) in (5, 7) for row in rows)
     finally:
         session.close()

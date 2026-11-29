@@ -97,7 +97,7 @@ class InterviewPoint(BaseModel):
 class ResumeKit(BaseModel):
     scope_levels: list[ScopeLevel] = Field(default_factory=list, max_length=2)
     target_roles: list[TargetRole] = Field(default_factory=list, max_length=6)
-    resume_bullets: list[ResumeBullet] = Field(default_factory=list, max_length=5)
+    resume_bullets: list[ResumeBullet] = Field(default_factory=list, max_length=6)
     interview_points: list[InterviewPoint] = Field(
         default_factory=list, max_length=8
     )

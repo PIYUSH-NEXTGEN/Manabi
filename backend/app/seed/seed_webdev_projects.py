@@ -1694,102 +1694,174 @@ PROBLEMS = [
     ),
     dict(
         source_id="manabi-web-resume-017",
-        title="Epidemic Spread Simulator on Contact Networks",
+        title="EpidemicLab – Interactive Disease Spread Simulator",
         summary=(
-            "Build an educational simulator that spreads a disease through a "
-            "contact network of households, schools and workplaces. Add "
-            "interventions such as vaccination, masking and school closure, and "
-            "compare the outcome with a classic SIR curve.\n\n"
-            "Model the population as a network, not a single mixed pool, so "
-            "contacts change the shape of the outbreak. Run the simulation in a "
-            "Web Worker, keep the assumptions visible, and let the user pause, "
-            "step and change parameters mid-run. Add chart views for infections, "
-            "hospital demand and the reproduction number over time.\n\n"
-            "Fit the model to a small real case-count dataset and show how the "
-            "estimate changes with assumptions. Label it as an educational model, "
-            "not a forecast. The resume signal is that you can combine simulation, "
-            "network structure and honest uncertainty in one interface."
+            "An interactive platform to simulate disease outbreaks, experiment "
+            "with public-health interventions, and compare how different contact "
+            "networks affect the spread of an infection.\n\n"
+            "Disease outbreaks don't spread uniformly through a population. "
+            "People interact through households, schools, workplaces, and other "
+            "social settings. These connections influence how quickly an "
+            "infection spreads and how effective different interventions can "
+            "be.\n\n"
+            "Build an interactive epidemic simulation platform that allows users "
+            "to create synthetic populations, model disease transmission, and "
+            "experiment with interventions such as vaccination, masking, and "
+            "temporary school closures.\n\n"
+            "Users should be able to configure disease parameters, run "
+            "simulations, pause or modify experiments, and compare multiple "
+            "scenarios against a traditional SIR model. The platform should "
+            "visualize infection trends, peak cases, recovery rates, and other "
+            "important metrics through interactive charts.\n\n"
+            "Users should also be able to save experiments, revisit previous "
+            "simulations, and share their results with others. The platform "
+            "should make its assumptions, model limitations, and uncertainty "
+            "visible. It is an educational and research-oriented simulation "
+            "tool, not a medical decision system or an outbreak forecasting "
+            "service."
         ),
-        who_affected="Public-health students, educators and policy teams exploring intervention trade-offs.",
-        why_matters="Network structure and timing change outbreak outcomes; an interactive model makes assumptions and uncertainty easier to discuss.",
+        who_affected=(
+            "Students and researchers experimenting with epidemic models, "
+            "educators demonstrating how population structure and interventions "
+            "shape outbreaks, public-health analysts exploring hypothetical "
+            "scenarios, and developers working with graph-based simulation and "
+            "interactive data visualization."
+        ),
+        why_matters=(
+            "Outbreaks spread through unequal contact networks, not a single "
+            "mixed population, so an interactive model makes the effect of "
+            "structure, timing and uncertainty visible instead of hiding it "
+            "behind one forecast."
+        ),
         field="web-dev",
         domain="healthcare",
-        difficulty="intermediate",
-        est_hours=95,
-        tech_tags=["typescript", "simulation", "network-model", "web-workers", "charts", "epidemiology"],
-        datasets=[{"name": "Synthetic contact networks and sample case counts", "url": None}],
+        difficulty="advanced",
+        est_hours=120,
+        tech_tags=[
+            "typescript",
+            "react",
+            "tailwind-css",
+            "web-workers",
+            "graphology",
+            "cytoscape-js",
+            "recharts",
+            "fastapi",
+            "postgresql",
+            "numpy",
+            "pandas",
+            "scipy",
+            "pytest",
+            "vitest",
+        ],
+        datasets=[{"name": "Synthetic contact networks and public case-count samples", "url": None}],
         approaches=[
-            "Generate a contact network from households, schools and workplaces.",
-            "Simulate infection states over daily steps in a Web Worker.",
-            "Add vaccination, masking and closure interventions with visible parameters.",
-            "Fit a simple model to sample case counts and display uncertainty and assumptions.",
+            "Define the core entities, generate a synthetic population with households, schools and workplaces, and document the contact assumptions.",
+            "Implement a seeded daily simulation engine with SIR and SEIR states, and run it in a Web Worker so the interface stays responsive.",
+            "Build an interactive dashboard for population and disease parameters, simulation controls, epidemic curves and contact-network visualization.",
+            "Add configurable vaccination, masking and school closure, then compare scenarios against a baseline and a classic SIR run.",
+            "Import public case-count data, validate it, align it with simulation days and add a basic parameter-fitting view with uncertainty.",
+            "Add accounts, saved experiments, history and public share links backed by relational storage for configurations and result summaries.",
+            "Test state transitions, reproducibility and performance, then deploy with sample experiments and documented assumptions.",
         ],
         source_name="MANABI Curated",
         source_note="Curated web development resume project idea.",
-        original_text="Build a network-based epidemic simulator with interventions, SIR comparison, real-case fitting and visible assumptions.",
+        original_text="Build an interactive network-based epidemic simulator with configurable interventions, a SIR comparison, live controls, scenario comparison, case-count fitting and shareable saved experiments.",
         ai_fields=["field", "domain", "difficulty", "est_hours", "who_affected", "why_matters", "tech_tags"],
         goal="resume",
         resume_kit={
             "scope_levels": [
                 {
                     "level": "Good enough (MVP)",
-                    "text": "A contact network spreads an infection over time and the user can compare one intervention with no intervention.",
+                    "text": "A user can configure a population, run an epidemic simulation, and compare the results of different interventions.",
                     "checks": [
-                        "The simulation runs on a generated household, school and workplace network.",
-                        "Infection states update over daily steps and produce an epidemic curve.",
-                        "The user can turn one intervention on and rerun the simulation.",
-                        "The UI states the model assumptions and that it is not a forecast.",
+                        "Generate synthetic populations containing households, schools, and workplaces.",
+                        "Model disease transmission using a contact network rather than a single mixed population.",
+                        "Implement infection states such as susceptible, exposed, infectious, and recovered.",
+                        "Allow users to configure transmission probability, incubation period, recovery time, and initial infected population.",
+                        "Run simulations with daily updates and display the results through epidemic curves.",
+                        "Add vaccination, masking, and school closure as configurable interventions.",
+                        "Include a classic SIR model for comparison.",
+                        "Display model assumptions and clearly state that results are simulations, not forecasts.",
                     ],
                 },
                 {
                     "level": "Impressive",
-                    "text": "The simulator runs smoothly in a worker, compares several interventions and fits sample case counts with uncertainty.",
+                    "text": "Build a complete platform where users can create, save, compare, and share simulation experiments.",
                     "checks": [
-                        "The simulation runs in a Web Worker and the UI stays responsive during long runs.",
-                        "Vaccination, masking and school closure can be combined and compared against a baseline.",
-                        "A fit view shows observed case counts, model output and a stated uncertainty band.",
-                        "The reproduction number is plotted over time and responds to interventions.",
+                        "Custom population builder: Configure population size, household distribution, school sizes, workplace sizes, and contact patterns.",
+                        "Multiple disease models: Support SIR and SEIR models with configurable parameters.",
+                        "Advanced interventions: Combine vaccination, masking, school closures, and isolation with configurable effectiveness and timing.",
+                        "Live simulation controls: Pause, resume, step through individual days, reset, and modify parameters during execution.",
+                        "Scenario comparison: Run multiple experiments side by side and compare peak infections, total infections, recovery rates, and outbreak duration.",
+                        "Network visualization: Display the contact graph and highlight infection transmission paths.",
+                        "Data fitting: Import a public case-count dataset and compare observed data against simulated results.",
+                        "Uncertainty analysis: Run simulations with different random seeds and parameter values to show a range of possible outcomes.",
+                        "User accounts and saved experiments: Store configurations, simulation results, and experiment history.",
+                        "Shareable reports: Generate a public link or downloadable report containing the configuration, charts, and results of an experiment.",
                     ],
                 },
             ],
             "target_roles": [
-                {"role": "Frontend engineer", "how_it_helps": "You built a responsive simulation UI with charts, controls and long-running state."},
-                {"role": "Full-stack engineer", "how_it_helps": "The project combines simulation logic, data fitting and a complete interface."},
-                {"role": "Data / scientific software engineer", "how_it_helps": "Network modelling, fitting and uncertainty display are directly relevant."},
-                {"role": "Product engineer", "how_it_helps": "You can explain assumptions and intervention trade-offs to non-specialists."},
+                {"role": "Full-stack Engineer", "how_it_helps": "Developed user accounts, experiment management, simulation APIs, and persistent result storage. Connected a browser-based simulation engine with backend services and a relational database."},
+                {"role": "Backend Engineer", "how_it_helps": "Designed APIs for experiment management, dataset uploads, and simulation result storage. Implemented validation, experiment versioning, and background processing, and modelled users, configurations and simulation results."},
+                {"role": "Data / Scientific Software Engineer", "how_it_helps": "Implemented graph-based disease transmission models and statistical comparisons. Worked with stochastic simulations, reproducible random seeds, parameter estimation, and uncertainty visualization."},
             ],
             "resume_bullets": [
                 {
-                    "bullet": "Built a network epidemic simulator that compared {N} interventions and kept the UI responsive with a Web Worker.",
-                    "example": "Built a network epidemic simulator that compared vaccination, masking and school closure against a baseline while running the model in a Web Worker.",
+                    "bullet": "Developed a network-based epidemic simulator supporting {N} population settings and disease transmission models.",
+                    "example": "Developed a network-based epidemic simulator with household, school, and workplace contact structures using SIR and SEIR models.",
                 },
                 {
-                    "bullet": "Fitted the model to sample case counts and displayed uncertainty instead of a single forecast line.",
-                    "example": "Fitted the model to sample case counts and displayed an uncertainty band, keeping the educational scope visible next to the chart.",
+                    "bullet": "Implemented {N} configurable interventions and compared their effects against baseline simulations.",
+                    "example": "Implemented vaccination, masking, and school closure scenarios with configurable coverage, effectiveness, and intervention timing.",
                 },
                 {
-                    "bullet": "Made assumptions and parameters visible so users could change them mid-run and see the effect.",
-                    "example": "Made contact assumptions and intervention parameters visible, so users could pause, change a value and compare the new curve without restarting the page.",
+                    "bullet": "Optimized simulation execution using Web Workers, processing {N} simulated individuals without blocking the frontend.",
+                    "example": "Moved simulation execution to Web Workers, allowing interactive controls and chart updates during large simulation runs.",
+                },
+                {
+                    "bullet": "Built a scenario comparison dashboard displaying {N} epidemiological metrics across multiple experiments.",
+                    "example": "Built a comparison dashboard displaying peak infections, cumulative cases, recovery trends, and outbreak duration across simulation scenarios.",
+                },
+                {
+                    "bullet": "Implemented persistent experiment management with {N} saved simulations and shareable result reports.",
+                    "example": "Developed experiment management APIs and PostgreSQL storage for simulation configurations, results, and historical comparisons.",
+                },
+                {
+                    "bullet": "Added uncertainty analysis using {N} repeated simulation runs and compared model output against public case-count datasets.",
+                    "example": "Implemented repeated stochastic simulations with fixed and variable random seeds to visualize outcome ranges and model uncertainty.",
                 },
             ],
             "interview_points": [
                 {
-                    "question": "Why model contacts as a network?",
-                    "answer": "A single mixed population hides who meets whom. Households and schools create clusters that change the outbreak shape and the effect of school closure. A network model lets those structures matter.",
+                    "question": "Why did you use contact networks instead of a traditional SIR model?",
+                    "answer": "A traditional SIR model treats the population as a relatively mixed group. However, people interact through different settings such as households, schools, and workplaces. A contact network represents these relationships explicitly. This makes it possible to study how clusters, connections, and targeted interventions influence disease transmission.",
                 },
                 {
-                    "question": "Why is this not a forecast?",
-                    "answer": "The model is simplified and fitted to limited sample data. It teaches mechanisms and trade-offs, but it does not include all real-world behavior. The UI states the assumptions and shows uncertainty instead of presenting one exact future.",
+                    "question": "How does your simulation engine work?",
+                    "answer": "The engine generates a synthetic population and its contact relationships. Each individual has an infection state, and the simulation advances in daily steps. During each step, the engine checks contacts between infectious and susceptible individuals, calculates transmission probabilities, and updates infection states based on the configured disease parameters. The simulation runs in a Web Worker, keeping the main interface responsive.",
                 },
                 {
-                    "question": "How does vaccination change the result?",
-                    "answer": "Vaccination removes or reduces susceptibility for selected network nodes, which can break transmission chains. The effect depends on coverage and who is vaccinated, so the simulator lets the user change both rather than assuming one fixed number.",
+                    "question": "How do you make simulation results reproducible?",
+                    "answer": "I use a seeded random number generator. Given the same population structure, parameters, interventions, and random seed, the simulation can reproduce the same results. This is useful when comparing two scenarios because it helps separate the effect of changing an intervention from random variation.",
+                },
+                {
+                    "question": "How do you compare two intervention strategies fairly?",
+                    "answer": "I use the same initial population, contact network, disease parameters, and random seed for both scenarios. Then I change only the intervention being tested. For more reliable comparisons, I also run multiple simulations with different seeds and compare their distributions rather than relying on a single run.",
+                },
+                {
+                    "question": "Why does the application need a backend if simulations run in the browser?",
+                    "answer": "The simulation engine can run locally in a Web Worker, but the backend handles user accounts, saved experiments, dataset metadata, and sharing. This separation keeps computation independent from persistence and allows users to revisit their experiments without rerunning everything.",
+                },
+                {
+                    "question": "How do you handle uncertainty in the results?",
+                    "answer": "Disease transmission is stochastic, so different runs can produce different outcomes even with identical parameters. I run the same configuration multiple times with different random seeds and display the resulting range of outcomes. When fitting to public case-count data, I also show the limitations of the dataset and the assumptions used.",
                 },
             ],
             "differentiators": [
-                "A contact-network model rather than a single pooled SIR curve.",
-                "Visible assumptions and uncertainty alongside the simulation.",
-                "Worker-based runs that stay responsive during long simulations.",
+                "A synthetic contact network with visible population structure, not a single pooled SIR curve.",
+                "Live pause, step and parameter changes in a Web Worker, so experiments stay interactive during long runs.",
+                "Reproducible seeded runs with uncertainty ranges, saved experiment history and shareable reports.",
             ],
         },
     ),

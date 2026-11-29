@@ -21,10 +21,10 @@ def test_webdev_resume_pack_matches_schema():
         schemas.ProblemCard.model_validate(problem)
         resume_kit = schemas.ResumeKit.model_validate(problem["resume_kit"])
         assert 3 <= len(resume_kit.target_roles) <= 6
-        assert 5 <= len(problem["build_guide"]) <= 6
+        assert 5 <= len(problem["build_guide"]) <= 7
         for phase in problem["build_guide"]:
             schemas.BuildGuidePhase.model_validate(phase)
-            assert 4 <= len(phase["steps"]) <= 6
+            assert 4 <= len(phase["steps"]) <= 7
 
 
 def test_seed_inserts_then_updates_without_duplicates(monkeypatch):
@@ -47,6 +47,6 @@ def test_seed_inserts_then_updates_without_duplicates(monkeypatch):
         assert count == 20
         rows = session.scalars(select(Problem)).all()
         assert all(3 <= len(row.resume_kit["target_roles"]) <= 6 for row in rows)
-        assert all(5 <= len(row.build_guide) <= 6 for row in rows)
+        assert all(5 <= len(row.build_guide) <= 7 for row in rows)
     finally:
         session.close()
