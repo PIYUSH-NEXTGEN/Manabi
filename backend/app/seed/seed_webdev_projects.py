@@ -1,11 +1,11 @@
-"""Seed 20 web development resume projects."""
+"""Seed the web development resume projects."""
 
 from app.seed.runner import seed_problems
 from app.seed.webdev_plain import apply_plain_language
 from app.seed.webdev_resume_details import DETAILS as RESUME_DETAILS
 
 
-PROBLEMS = [
+ALL_PROBLEMS = [
     dict(
         source_id="manabi-web-resume-001",
         title="Offline-First Field Data Collection PWA with Conflict-Free Sync",
@@ -2101,6 +2101,7 @@ PROBLEMS = [
             ],
         },
     ),
+
     dict(
         source_id="manabi-web-resume-019",
         title="Build Your Own React",
@@ -2302,11 +2303,10 @@ PROBLEMS = [
                 "A web view of the object graph, not only a command-line demo.",
             ],
         },
-    ),
-]
+    ),]
 
 
-for _problem in PROBLEMS:
+for _problem in ALL_PROBLEMS:
     _detail = RESUME_DETAILS.get(_problem["source_id"])
     if _detail is None:
         continue
@@ -2316,7 +2316,26 @@ for _problem in PROBLEMS:
     _problem["resume_kit"]["target_roles"] = _detail["target_roles"]
     _problem["build_guide"] = _detail["build_guide"]
 
-PROBLEMS = apply_plain_language(PROBLEMS)
+ALL_PROBLEMS = apply_plain_language(ALL_PROBLEMS)
+
+# These briefs remain available to the hackathon and learning tracks, but are
+# no longer part of the resume pack.
+SHARED_BASE_SOURCE_IDS = {
+    "manabi-web-resume-003",
+    "manabi-web-resume-011",
+    "manabi-web-resume-019",
+    "manabi-web-resume-020",
+}
+SHARED_BASES = [
+    problem
+    for problem in ALL_PROBLEMS
+    if problem["source_id"] in SHARED_BASE_SOURCE_IDS
+]
+PROBLEMS = [
+    problem
+    for problem in ALL_PROBLEMS
+    if problem["source_id"] not in SHARED_BASE_SOURCE_IDS
+]
 
 
 if __name__ == "__main__":

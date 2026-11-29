@@ -10,7 +10,10 @@ from copy import deepcopy
 
 from app.seed.runner import seed_problems
 from app.seed.seed_webdev_hackathon_projects import PROBLEMS as HACKATHON_PROBLEMS
-from app.seed.seed_webdev_projects import PROBLEMS as RESUME_PROBLEMS
+from app.seed.seed_webdev_projects import (
+    PROBLEMS as RESUME_PROBLEMS,
+    SHARED_BASES,
+)
 from app.seed.webdev_learning_details import (
     DIFFICULTIES,
     LEARNING_CONCEPTS,
@@ -60,6 +63,7 @@ PROJECT_NUMBERS = [
 
 _RESUME_BY_TITLE = {problem["title"]: problem for problem in RESUME_PROBLEMS}
 _HACKATHON_BY_TITLE = {problem["title"]: problem for problem in HACKATHON_PROBLEMS}
+_SHARED_BASE_BY_TITLE = {problem["title"]: problem for problem in SHARED_BASES}
 
 
 def _base_problem(number: int) -> dict:
@@ -67,7 +71,11 @@ def _base_problem(number: int) -> dict:
         return deepcopy(LEARNING_ONLY[number])
 
     title = TITLES[number]
-    problem = _RESUME_BY_TITLE.get(title) or _HACKATHON_BY_TITLE[title]
+    problem = (
+        _RESUME_BY_TITLE.get(title)
+        or _HACKATHON_BY_TITLE.get(title)
+        or _SHARED_BASE_BY_TITLE[title]
+    )
     return deepcopy(problem)
 
 

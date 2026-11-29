@@ -8,7 +8,7 @@ not drift. Each row gets a hackathon-specific team plan and pitch kit.
 from copy import deepcopy
 
 from app.seed.runner import seed_problems
-from app.seed.seed_webdev_projects import PROBLEMS as RESUME_PROBLEMS
+from app.seed.seed_webdev_projects import PROBLEMS as RESUME_PROBLEMS, SHARED_BASES
 from app.seed.webdev_hackathon_details import NEW_PROJECTS
 from app.seed.webdev_hackathon_kits import KITS
 from app.seed.webdev_plain import apply_plain_language
@@ -58,6 +58,7 @@ RESUME_TITLES = {
 }
 
 _RESUME_BY_TITLE = {problem["title"]: problem for problem in RESUME_PROBLEMS}
+_SHARED_BASE_BY_TITLE = {problem["title"]: problem for problem in SHARED_BASES}
 
 # The resume summaries explain a long build. Hackathon readers need a short,
 # plain-language statement they can scan before joining a team. Keys follow
@@ -239,7 +240,8 @@ def _base_problem(number: int) -> dict:
     if number in NEW_PROJECTS:
         return deepcopy(NEW_PROJECTS[number])
 
-    problem = deepcopy(_RESUME_BY_TITLE[RESUME_TITLES[number]])
+    title = RESUME_TITLES[number]
+    problem = deepcopy(_RESUME_BY_TITLE.get(title) or _SHARED_BASE_BY_TITLE[title])
     problem.pop("resume_kit", None)
     return problem
 
