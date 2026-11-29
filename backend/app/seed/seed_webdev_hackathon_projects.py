@@ -45,7 +45,7 @@ RESUME_TITLES = {
     1: "Offline-First Field Data Collection PWA with Conflict-Free Sync",
     2: "Civic Issue Tracker with Duplicate Detection",
     4: "Open-Source Contribution Finder",
-    5: "Disaster Response Resource Coordination Hub",
+    5: "Disaster Response Coordination Hub",
     6: "Export Readiness Assistant for Small Businesses",
     10: "Universal Payment QR Platform",
     11: "Click-and-Collect Shopping Platform with Live In-Store Inventory",

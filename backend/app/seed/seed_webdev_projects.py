@@ -320,104 +320,168 @@ ALL_PROBLEMS = [
     ),
     dict(
         source_id="manabi-web-resume-004",
-        title="Disaster Response Resource Coordination Hub",
+        title="Disaster Response Coordination Hub",
         summary=(
-            "Build a coordination board for disaster response where responders "
-            "and community members post needs and offers: food, water, shelter, "
-            "medical help and transport. Needs and offers appear on a live map, "
-            "the system suggests nearby matches, and every match has a "
-            "fulfilment trail.\n\n"
-            "Design for poor connectivity. The web app should keep the last "
-            "known board available, queue updates, and fall back to an SMS or "
-            "WhatsApp notification when a device cannot stay online. Make "
-            "duplicates visible rather than hiding them: two people may report "
-            "the same shelter, and a coordinator needs to see both claims before "
-            "marking it fulfilled.\n\n"
-            "Add roles for coordinators and field workers, a simple verification "
-            "state for offers, and an export for the daily response summary. "
-            "Keep personal contact details out of the public map and reveal "
-            "them only to signed-in coordinators who need to act."
+            "During a disaster, urgent needs and resource offers arrive through "
+            "different channels, overlap or go unnoticed. Coordinators struggle "
+            "to see which requests are open, which offers can help and whether a "
+            "delivery was completed.\n\n"
+            "Build a web-based hub where community members and responders post "
+            "needs and offers, view them on a shared map and discover nearby "
+            "matches. It should support the full fulfilment process, from "
+            "matching through assignment, pickup and delivery.\n\n"
+            "The platform must also work when connectivity is unreliable: keep "
+            "the last known board, queue offline updates and send SMS or "
+            "WhatsApp notifications. Duplicate reports stay visible until a "
+            "coordinator reviews and links or merges them.\n\n"
+            "Start with a shared map and board for needs and offers, nearby "
+            "matching, coordinator-driven assignment, role-based access and "
+            "real-time updates. Then add offline sync with conflict detection, "
+            "stale-data indicators, a fulfilment timeline, partial fulfilment "
+            "and operational reports."
         ),
-        who_affected="Disaster response coordinators, relief volunteers, and affected communities posting urgent needs.",
-        why_matters="During a response, duplicate requests and delayed matching leave resources idle while people wait.",
+        who_affected=(
+            "Disaster response coordinators, relief organizations, field "
+            "volunteers, and community members reporting urgent needs."
+        ),
+        why_matters=(
+            "Reports arrive through different channels, overlap or go unnoticed, "
+            "so requests stay open while nearby supplies sit idle and deliveries "
+            "lose their trail."
+        ),
         field="web-dev",
         domain="disaster-management",
-        difficulty="intermediate",
-        est_hours=90,
-        tech_tags=["typescript", "react", "websockets", "geospatial", "pwa", "sms"],
-        datasets=[{"name": "Sample need and offer records", "url": None}],
+        difficulty="advanced",
+        est_hours=140,
+        tech_tags=[
+            "typescript",
+            "react",
+            "leaflet",
+            "maplibre",
+            "fastapi",
+            "node.js",
+            "postgresql",
+            "postgis",
+            "websockets",
+            "server-sent-events",
+            "pwa",
+            "service-workers",
+            "indexeddb",
+            "sms",
+            "whatsapp-business-api",
+            "redis",
+            "celery",
+            "bullmq",
+            "pytest",
+            "vitest",
+            "playwright",
+        ],
+        datasets=[{"name": "Sample disaster need and offer records", "url": None}],
         approaches=[
-            "Model needs and offers with location, quantity, contact visibility and fulfilment state.",
-            "Match nearby complementary records with distance and category rules.",
-            "Keep a live board over WebSockets and queue offline edits in the browser.",
-            "Send an SMS or WhatsApp fallback when a coordinator cannot stay online.",
+            "Model needs, offers, matches, deliveries and fulfilment events with category, quantity, urgency, location and status.",
+            "Use PostGIS distance and category rules to rank nearby complementary needs and offers.",
+            "Run a real-time board over WebSockets or SSE, with polling as a fallback.",
+            "Cache the board in IndexedDB, queue offline actions with idempotency keys and detect conflicts on sync.",
+            "Send SMS or WhatsApp fallback notifications and keep private contact details behind role checks.",
         ],
         source_name="MANABI Curated",
         source_note="Curated web development resume project idea.",
-        original_text="Build an offline-friendly disaster resource hub with a live map, nearby need-offer matching, fulfilment tracking and an SMS fallback.",
+        original_text=(
+            "Build an offline-first disaster response coordination hub with a "
+            "shared map, nearby need-offer matching, fulfilment tracking, "
+            "duplicate review and SMS or WhatsApp fallbacks."
+        ),
         ai_fields=["field", "domain", "difficulty", "est_hours", "who_affected", "why_matters", "tech_tags"],
         goal="resume",
         resume_kit={
             "scope_levels": [
                 {
                     "level": "Good enough (MVP)",
-                    "text": "Coordinators can post, view and fulfil needs and offers on a map that updates for everyone.",
+                    "text": "A shared map and board where coordinators and community members report needs, offer resources and complete a delivery.",
                     "checks": [
-                        "Needs and offers have a category, location, quantity and contact visibility setting.",
-                        "The board updates live when another coordinator adds or fulfils an item.",
-                        "A simple distance rule suggests nearby complementary offers and needs.",
-                        "Contact details stay hidden from the public view.",
+                        "Users create needs and offers with category, quantity, location, urgency and status.",
+                        "Categories cover food, water, shelter, medical supplies and transport.",
+                        "Records appear on a shared map and in a filterable list.",
+                        "Nearby matching suggests complementary needs and offers by location, category and available quantity.",
+                        "Coordinators can propose, accept, assign and complete matches.",
+                        "Role-based access keeps private contact details out of public views.",
+                        "The board updates in real time when records or fulfilment statuses change.",
                     ],
                 },
                 {
                     "level": "Impressive",
-                    "text": "The hub keeps working on a weak connection and gives coordinators a clear fulfilment trail for every match.",
+                    "text": "The hub stays dependable on poor connections, keeps an auditable fulfilment trail, and gives coordinators duplicate review and operational reports.",
                     "checks": [
-                        "Offline edits are queued and replayed when the connection returns.",
-                        "SMS or WhatsApp fallback sends a compact update when the live board cannot be reached.",
-                        "Every match records who proposed it, who accepted it and when it was fulfilled.",
-                        "The daily export summarizes open needs, unmatched offers and completed deliveries.",
+                        "The last known board is cached, and users can prepare updates while offline.",
+                        "Offline actions queue and sync with conflict detection and duplicate-submission protection.",
+                        "A stale-data indicator shows when cached information was last updated.",
+                        "SMS or WhatsApp notifications send critical updates through an integrated provider.",
+                        "A fulfilment timeline records who proposed, accepted, assigned, picked up and delivered each resource.",
+                        "Duplicate reports stay visible, and coordinators can link or merge them without losing history.",
+                        "Partial fulfilment keeps unmatched quantities visible when one offer cannot satisfy a request.",
+                        "Operational reports show open needs, unmatched offers, active deliveries and completed requests.",
                     ],
                 },
             ],
             "target_roles": [
-                {"role": "Full-stack engineer", "how_it_helps": "You built the live board, matching rules, fulfilment model and fallback channel together."},
-                {"role": "Frontend engineer", "how_it_helps": "The map, live updates and degraded-network states show real operational UI work."},
-                {"role": "Backend engineer", "how_it_helps": "Matching, role checks, delivery tracking and notification fallbacks are practical backend problems."},
-                {"role": "Civic tech engineer", "how_it_helps": "You can discuss privacy, verification and coordination under pressure, not just CRUD."},
+                {
+                    "role": "Full-stack engineer",
+                    "how_it_helps": "You built the complete coordination workflow: resource matching, fulfilment tracking, offline synchronization and role-based access.",
+                },
+                {
+                    "role": "Frontend engineer",
+                    "how_it_helps": "The interactive map, real-time board, offline states and conflict-resolution interface demonstrate practical frontend engineering.",
+                },
+                {
+                    "role": "Backend engineer",
+                    "how_it_helps": "Geospatial queries, matching logic, authorization, event history and reliable synchronization are meaningful backend challenges.",
+                },
             ],
             "resume_bullets": [
                 {
-                    "bullet": "Built a live disaster resource board that matched {N} needs and offers by location and category.",
-                    "example": "Built a live disaster resource board that matched 600 sample needs and offers by location and category, with a fulfilment trail for each match.",
+                    "bullet": "Built a disaster response coordination platform that matched {N} resource needs and offers using geospatial queries and category-based matching.",
+                    "example": "Built a disaster response coordination platform that matched 600 sample needs and offers using location and resource categories, with delivery tracking and offline update synchronization.",
                 },
                 {
-                    "bullet": "Kept coordination usable on weak networks with offline queues and an SMS fallback.",
-                    "example": "Kept coordination usable on weak networks by queueing offline board edits and sending SMS fallback updates when the live app was unreachable.",
+                    "bullet": "Implemented offline-first synchronization using IndexedDB and idempotent API operations, allowing queued updates to sync when connectivity returned.",
+                    "example": "",
                 },
                 {
-                    "bullet": "Separated public map data from coordinator-only contact details without slowing the response workflow.",
-                    "example": "Separated public map data from coordinator-only contact details, so residents could see needs without exposing phone numbers.",
+                    "bullet": "Developed a fulfilment tracking system with role-based access, partial delivery support, and an auditable event history.",
+                    "example": "",
+                },
+                {
+                    "bullet": "Integrated SMS/WhatsApp notifications to deliver critical updates when users could not reliably access the web application.",
+                    "example": "",
                 },
             ],
             "interview_points": [
                 {
-                    "question": "How do you handle duplicate needs during a response?",
-                    "answer": "I do not hide duplicates. I show them as possible matches and let a coordinator merge or link them. The system can suggest duplicates by location, category and time, but a person confirms because two similar requests may be two real families.",
+                    "question": "How do you prevent two coordinators from assigning the same offer?",
+                    "answer": "Matching alone is not enough. When an offer is assigned, the backend must reserve its available quantity and verify that it has not already been allocated. Database transactions and appropriate constraints help prevent conflicting assignments.",
                 },
                 {
-                    "question": "Why add an SMS fallback instead of only a PWA?",
-                    "answer": "A PWA helps when the user can keep the page open, but disaster networks fail and batteries die. SMS or WhatsApp gives a low-bandwidth path to the same coordinator. The app generates a short message with the item ID and status update.",
+                    "question": "Why keep duplicate reports instead of automatically removing them?",
+                    "answer": "Two similar reports may represent two separate people or locations. The system can suggest possible duplicates using location, category and reporting time, but a coordinator decides whether to link or merge them. Original reports and their history remain traceable.",
                 },
                 {
-                    "question": "How did you decide who can see contact details?",
-                    "answer": "Public viewers see category, rough location and status only. Signed-in coordinators with an active role can reveal contact details for an open item, and that reveal is logged. This keeps the map useful without turning it into a public contact list.",
+                    "question": "How does offline synchronization work?",
+                    "answer": "The browser stores the last known board and queues user actions locally. Each queued action has a unique idempotency key so retrying it does not create duplicate records. When the connection returns, the client sends pending actions to the server. If the underlying record has changed, the system flags a conflict instead of blindly overwriting newer information.",
+                },
+                {
+                    "question": "Why use SMS or WhatsApp if the application is already a PWA?",
+                    "answer": "A PWA helps when a user has intermittent internet access, but it cannot guarantee communication when the device loses connectivity or the user cannot keep the application open. SMS and WhatsApp provide an additional notification channel and should be treated as fallbacks, not guaranteed delivery mechanisms.",
+                },
+                {
+                    "question": "How do you protect sensitive information?",
+                    "answer": "Public users should see only the information needed to understand a request, such as its category, approximate location and status. Precise addresses, phone numbers and sensitive details should be restricted to authorized responders. Access to private details should be logged.",
                 },
             ],
             "differentiators": [
-                "A fallback channel for when the live board cannot load.",
-                "Duplicate-friendly matching that leaves the final decision with a coordinator.",
-                "A fulfilment trail instead of a status field that anyone can overwrite.",
+                "A fulfilment lifecycle with an auditable event history, not a single status field.",
+                "Offline-first sync with idempotency keys and explicit conflict review.",
+                "Duplicate reports stay visible so coordinators can link or merge them without losing history.",
+                "SMS or WhatsApp fallbacks for users who cannot reliably reach the web app.",
             ],
         },
     ),

@@ -221,71 +221,92 @@ DETAILS = {
     },
     "manabi-web-resume-004": {
         "description": (
-            "The complete hub has a public needs board, a coordinator map, a "
-            "match panel, a fulfilment trail, role management and a daily export. "
-            "Needs and offers store category, quantity, rough location, contact "
-            "visibility and status. Coordinators can propose a match, accept it, "
-            "record delivery and close it with a timestamp and note.\n\n"
-            "Finish with an offline queue for weak networks, a compact SMS or "
-            "WhatsApp fallback message, seeded response data and a drill script. "
-            "The best demo shows a need and an offer being matched on the map, a "
-            "second coordinator joining live, the connection dropping, and the "
-            "match still completing with a full trail."
+            "The finished hub combines a live map and filterable board, nearby "
+            "matching, and a fulfilment lifecycle from proposed to delivered. "
+            "Coordinators work with role-based access, review duplicates and "
+            "keep an audit trail, while offline snapshots, queued actions with "
+            "conflict review, SMS or WhatsApp fallbacks, partial fulfilment and "
+            "daily reports make it usable under real response conditions."
         ),
         "target_roles": [
-            {"role": "Full-stack engineer", "how_it_helps": "You built the live board, matching rules, fulfilment model and fallback channel together."},
-            {"role": "Frontend engineer", "how_it_helps": "The map, live updates and degraded-network states show real operational UI work."},
-            {"role": "Backend engineer", "how_it_helps": "Matching, role checks, delivery tracking and notification fallbacks are practical backend problems."},
+            {
+                "role": "Full-stack engineer",
+                "how_it_helps": "You built the complete coordination workflow: resource matching, fulfilment tracking, offline synchronization and role-based access.",
+            },
+            {
+                "role": "Frontend engineer",
+                "how_it_helps": "The interactive map, real-time board, offline states and conflict-resolution interface demonstrate practical frontend engineering.",
+            },
+            {
+                "role": "Backend engineer",
+                "how_it_helps": "Geospatial queries, matching logic, authorization, event history and reliable synchronization are meaningful backend challenges.",
+            },
         ],
         "build_guide": [
             {
-                "title": "Model needs, offers and response roles",
-                "summary": "A disaster board is a coordination record, not a social feed.",
+                "title": "Design the data model and permissions",
+                "summary": "Start with the records, roles and privacy rules that make the coordination workflow possible.",
                 "steps": [
-                    "Define need, offer, match, delivery event and contact-reveal records with category, quantity, location and status.",
-                    "Choose the role model: public viewer, field worker and coordinator. Write down which role can create, match, reveal contact details and close an item.",
-                    "Separate public fields from coordinator-only fields at the query layer, not with a hidden field in the UI.",
-                    "Seed a realistic response scenario with food, water, shelter, medical and transport records across a few neighbourhoods.",
+                    "Define models for needs, offers, matches, deliveries, users and fulfilment events.",
+                    "Give needs and offers fields for category, quantity, unit, urgency, location, status and timestamps.",
+                    "Define roles such as public reporter, volunteer, coordinator and administrator, and specify what each can create, update, assign and view.",
+                    "Separate public location and contact information from restricted fields at the API and database-query level.",
+                    "Seed a realistic disaster-response scenario with requests and offers across multiple locations.",
                 ],
             },
             {
-                "title": "Build the live board and match flow",
-                "summary": "The board must update for everyone and every match must leave a trail.",
+                "title": "Build the map and matching engine",
+                "summary": "Make it easy to see where resources are needed and where they are available.",
                 "steps": [
-                    "Build the map and list views with category filters, status badges and a clear stale-data indicator.",
-                    "Add WebSocket updates for create, update, match and fulfil events. Fall back to polling when the socket cannot connect.",
-                    "Implement proximity and category matching that suggests complementary needs and offers, with distance and quantity shown.",
-                    "Record proposed, accepted, picked up and delivered events with actor, timestamp and note. Never reduce the trail to one status field.",
+                    "Create map and list views with category, urgency and status filters.",
+                    "Use PostGIS or another geospatial solution to find nearby complementary needs and offers.",
+                    "Rank suggested matches using distance, category compatibility, quantity and urgency.",
+                    "Let coordinators propose and accept matches while reserving available quantities to prevent double allocation.",
+                    "Support partial fulfilment and keep unmatched quantities visible.",
                 ],
             },
             {
-                "title": "Add offline queue and fallback messaging",
-                "summary": "Connectivity is a feature state, not an error page.",
+                "title": "Implement fulfilment and real-time updates",
+                "summary": "A match should represent an actual coordination process, not just two connected records.",
                 "steps": [
-                    "Queue board edits and match updates in the browser when offline and replay them with idempotency keys on reconnect.",
-                    "Keep the last known board snapshot available and label its age so coordinators do not treat old data as live.",
-                    "Generate a compact SMS or WhatsApp message for a match or urgent need, with an item reference and a short status line.",
-                    "Test on a throttled connection: drop the socket, make an edit, reconnect and confirm the board reconciles.",
+                    "Design a lifecycle such as proposed, accepted, assigned, picked up, delivered and cancelled.",
+                    "Record every transition with the responsible user, timestamp and optional note.",
+                    "Add WebSocket or SSE updates so changes appear on other connected clients without refreshing.",
+                    "Fall back to polling when real-time connections are unavailable.",
+                    "Build a coordinator dashboard showing open needs, unmatched offers, active deliveries and completed requests.",
                 ],
             },
             {
-                "title": "Build privacy, verification and exports",
-                "summary": "Contact data and offer quality need explicit controls.",
+                "title": "Add offline support and notification fallbacks",
+                "summary": "This is one of the most important parts of the project: the hub must keep working when the network does not.",
                 "steps": [
-                    "Log every contact-detail reveal with the coordinator, item and time. Show the log to admins.",
-                    "Add a simple offer verification state and a note field. Keep unverified offers visible but clearly marked.",
-                    "Build a daily export with open needs, unmatched offers, active matches and completed deliveries.",
-                    "Add an admin view for duplicate clusters so coordinators can link two reports without deleting either one.",
+                    "Use a service worker to cache the application shell and IndexedDB to store the last known board and pending actions.",
+                    "Queue offline changes with unique IDs and synchronize them when the connection returns.",
+                    "Detect conflicting updates and provide a review workflow instead of silently overwriting data.",
+                    "Add a clear stale-data indicator and show the last successful synchronization time.",
+                    "Integrate an SMS provider or WhatsApp Business API for selected notifications, including delivery status where the provider supports it.",
                 ],
             },
             {
-                "title": "Run a drill, test failures and document it",
-                "summary": "The project is credible only if it works under a realistic failure.",
+                "title": "Add duplicate review, security and reporting",
+                "summary": "Make the platform accountable and safe to use.",
                 "steps": [
-                    "Write tests for role permissions, contact visibility, match transitions and offline replay.",
-                    "Run a two-browser drill: create a need, match an offer, disconnect one browser, complete delivery, then reconnect.",
-                    "Check the daily export against the board after the drill and reconcile any mismatch.",
-                    "Document setup, the fallback message format, the drill script and the privacy model in the README.",
+                    "Suggest possible duplicate reports using location, category and time, but leave the final decision to a coordinator.",
+                    "Preserve original records when reports are linked or merged, including their event history.",
+                    "Log access to private contact details and restrict it to authorized roles.",
+                    "Add offer verification states so unverified resources remain distinguishable from confirmed ones.",
+                    "Generate daily reports for open needs, unmatched offers, active deliveries and completed fulfilments.",
+                ],
+            },
+            {
+                "title": "Test the system under realistic conditions",
+                "summary": "Test failures, not just the happy path.",
+                "steps": [
+                    "Write tests for matching rules, quantity reservations, role permissions and fulfilment transitions.",
+                    "Simulate two coordinators trying to assign the same offer and verify that resources cannot be double-allocated.",
+                    "Test offline edits, repeated submissions, reconnects and conflicting updates.",
+                    "Run a two-browser disaster drill: create a need, match an offer, disconnect one browser, complete a delivery and reconnect.",
+                    "Verify that reports match the board and document the architecture, permissions, offline behavior and notification setup in the README.",
                 ],
             },
         ],
