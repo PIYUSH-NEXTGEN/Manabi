@@ -20,8 +20,8 @@ def test_webdev_learning_pack_matches_schema():
     assert len({p["summary"] for p in PROBLEMS}) == 36
     assert Counter(p["difficulty"] for p in PROBLEMS) == {
         "beginner": 10,
-        "intermediate": 19,
-        "advanced": 7,
+        "intermediate": 18,
+        "advanced": 8,
     }
 
     for problem in PROBLEMS:
@@ -49,6 +49,11 @@ def test_webdev_learning_pack_matches_schema():
                 schemas.BuildGuidePhase.model_validate(phase)
                 assert 4 <= len(phase["steps"]) <= 6
         elif problem["title"] == "Distributed Background Job Queue":
+            assert len(problem["build_guide"]) == 6
+            for phase in problem["build_guide"]:
+                schemas.BuildGuidePhase.model_validate(phase)
+                assert 4 <= len(phase["steps"]) <= 6
+        elif problem["title"] == "Storefront Builder for Local Shops":
             assert len(problem["build_guide"]) == 6
             for phase in problem["build_guide"]:
                 schemas.BuildGuidePhase.model_validate(phase)

@@ -715,70 +715,83 @@ DETAILS = {
     },
     "manabi-web-resume-010": {
         "description": (
-            "The complete builder lets a shop owner create an account, add "
-            "products, upload images, choose a simple theme, preview the store "
-            "and publish it at a branded slug. Shoppers browse the public catalogue "
-            "and start an order through a WhatsApp link or in-store QR code.\n\n"
-            "Finish with draft and published states, tenant-safe ownership checks, "
-            "image size limits and an optional test-mode plan page. The strongest "
-            "demo creates two shops, proves that one owner cannot read or edit the "
-            "other, publishes a storefront and opens the generated WhatsApp order "
-            "from a product page on a phone-sized viewport."
+            "The complete builder adds categories, search, analytics, enquiry "
+            "tracking, optional custom domains and test-mode plan limits, with "
+            "tenant-aware media cleanup. The strongest demo creates two shops, "
+            "proves cross-shop access fails for products, settings, uploads and "
+            "enquiries, then publishes a storefront, scans its QR code and opens "
+            "a prefilled WhatsApp order on a phone-sized viewport."
         ),
         "target_roles": [
-            {"role": "Full-stack engineer", "how_it_helps": "You built tenant-aware data, owner flows and a public storefront in one product."},
-            {"role": "Backend engineer", "how_it_helps": "Ownership checks, tenant isolation and slug routing are practical multi-tenant backend work."},
-            {"role": "Frontend engineer", "how_it_helps": "The editor, live preview and public storefront show both internal and customer-facing UI."},
+            {"role": "Full-stack engineer", "how_it_helps": "You built shop onboarding, catalogue management, public storefronts and customer enquiries in one SaaS-style product."},
+            {"role": "Backend engineer", "how_it_helps": "Tenant isolation, ownership checks, authentication, media handling and subscription limits are practical backend work."},
+            {"role": "Frontend engineer", "how_it_helps": "The storefront editor, live preview, theme customization and responsive public pages show product-focused UI work."},
         ],
         "build_guide": [
             {
-                "title": "Design tenant isolation first",
-                "summary": "One database serves every shop, so ownership must be enforced in every query.",
+                "title": "Design the tenant model and access rules",
+                "summary": "Multi-tenancy is the foundation, so get ownership right before building the storefront.",
                 "steps": [
-                    "Define shop, owner, product, theme and order-enquiry records with a shop id on every tenant-owned row.",
-                    "Choose the slug rules and reserve names that could collide with app routes.",
-                    "Write the ownership check once in a shared access layer instead of repeating it in every handler.",
-                    "Create tests that two owners cannot read, update or delete each other's products.",
+                    "Define shop, owner, product, category, theme, enquiry and subscription records with a shop id on every tenant-owned row.",
+                    "Implement one shared authorization layer that checks the signed-in user's access to a shop before any protected read or write.",
+                    "Define slug validation, uniqueness rules and reserved routes that shop slugs cannot claim.",
+                    "Choose the public and private boundary: a slug identifies a published storefront but never grants owner access.",
+                    "Write automated tests proving one owner cannot read, update or delete another shop's data.",
                 ],
             },
             {
-                "title": "Build owner onboarding and product editing",
+                "title": "Build owner onboarding and catalogue management",
                 "summary": "A non-technical owner should publish a credible catalogue without a manual.",
                 "steps": [
-                    "Build sign-up, shop setup and a dashboard with a clear draft or published state.",
-                    "Add product create, edit, reorder, archive and image upload with file-size and dimension limits.",
-                    "Build a live preview beside the editor so theme and layout changes are visible immediately.",
-                    "Add validation for missing names, prices, images and pickup instructions before publishing.",
+                    "Implement registration, login, shop creation and an owner dashboard with clear draft and published states.",
+                    "Add product create, edit, reorder, archive, category and availability management.",
+                    "Add image uploads with file-size and type limits plus tenant-aware storage paths.",
+                    "Add shop settings for business information, opening hours, contact details and pickup or delivery notes.",
+                    "Validate names, prices, images and contact details before a shop can be published.",
                 ],
             },
             {
-                "title": "Build the public storefront",
-                "summary": "The shopper page should load fast and make the next action obvious.",
+                "title": "Build the storefront editor and public pages",
+                "summary": "Separate the owner's management experience from the customer's browsing experience.",
                 "steps": [
-                    "Create a public shop page by slug with products, about text, hours and pickup instructions.",
-                    "Add product detail pages with images, price, availability and a WhatsApp enquiry button prefilled with the product and shop.",
-                    "Generate QR codes for the shop and individual products that resolve to the correct public URL.",
-                    "Handle unknown, unpublished and archived shops with clear pages instead of a blank storefront.",
+                    "Create reusable themes with configurable colors, layouts, logos and banners.",
+                    "Build a live preview that reflects editor changes before publishing.",
+                    "Resolve public storefront pages by slug and render only published shops.",
+                    "Add product detail pages with images, prices, descriptions and availability.",
+                    "Add categories, search, sorting and responsive mobile layouts.",
                 ],
             },
             {
-                "title": "Add plans, limits and safe publishing",
-                "summary": "Optional monetisation should not become a fake payment flow.",
+                "title": "Add WhatsApp enquiries and QR codes",
+                "summary": "The storefront should do more than display products.",
                 "steps": [
-                    "Add an optional test-mode plan page with product and image limits. Label it as a demo and never charge a card.",
-                    "Enforce limits on the server and show the remaining allowance in the owner dashboard.",
-                    "Log publish, unpublish and plan changes in an owner-visible activity list.",
-                    "Add a tenant-safe media cleanup job for deleted or unused images.",
+                    "Generate prefilled WhatsApp enquiry links with product, shop and product URL details.",
+                    "Generate QR codes for shop pages and individual product pages.",
+                    "Record enquiry clicks with the product, shop, timestamp and source.",
+                    "Build an enquiry history for owners with new, contacted and completed states.",
+                    "Handle archived products, unpublished shops and invalid URLs with clear customer pages.",
                 ],
             },
             {
-                "title": "Demo multi-tenancy and document the model",
-                "summary": "The resume claim is safe isolation, so show the negative test.",
+                "title": "Add plans, analytics and operational controls",
+                "summary": "Extend the builder into a more complete SaaS product without faking payments.",
                 "steps": [
-                    "Create two seeded shops and demonstrate the ownership block in both the UI and an API test.",
-                    "Publish one shop, open its public URL, scan the QR and start a WhatsApp order from a product page.",
-                    "Test slug collisions, image limits and unpublished storefront behavior.",
-                    "Write the tenant model, access rules and local setup in the README, then record the two-shop demo.",
+                    "Add an optional test-mode subscription system with product, image and storefront limits.",
+                    "Enforce plan limits on the server and show remaining allowance in the dashboard.",
+                    "Track storefront visits, popular products and enquiry activity.",
+                    "Add tenant-safe media cleanup for deleted or unused images.",
+                    "Log publish, unpublish, plan and settings changes in an owner-visible activity list.",
+                ],
+            },
+            {
+                "title": "Test tenant isolation and prepare the demo",
+                "summary": "The strongest claim should be demonstrable, not just described.",
+                "steps": [
+                    "Seed two or more shops with different owners, products and themes.",
+                    "Attempt cross-tenant API access with direct product IDs and confirm every request fails.",
+                    "Test ownership checks for image uploads, settings changes and enquiry records.",
+                    "Publish a shop, open its branded URL, scan its QR code and start a WhatsApp enquiry.",
+                    "Test slug collisions, unpublished storefronts, plan limits and image validation, then document the tenant model and demo in the README.",
                 ],
             },
         ],

@@ -1512,7 +1512,7 @@ DIFFICULTIES = {
     20: "intermediate",
     21: "beginner",
     22: "advanced",
-    23: "intermediate",
+    23: "advanced",
     24: "intermediate",
     25: "intermediate",
     26: "advanced",

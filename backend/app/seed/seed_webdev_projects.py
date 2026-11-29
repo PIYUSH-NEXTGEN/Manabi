@@ -1115,100 +1115,159 @@ ALL_PROBLEMS = [
         source_id="manabi-web-resume-010",
         title="Storefront Builder for Local Shops",
         summary=(
-            "Build a multi-tenant storefront builder for small local shops. A "
-            "shop owner signs up, adds products, picks a simple theme and shares "
-            "a branded link. Shoppers browse the catalogue and start an order "
-            "through a WhatsApp enquiry or a QR code placed in the shop.\n\n"
-            "Multi-tenancy is the core engineering problem. Every shop has its "
-            "own slug, products and settings, but one codebase and one database "
-            "serve all of them. Enforce tenant boundaries in every query and "
-            "test that one owner cannot read or edit another shop's data.\n\n"
-            "Add image uploads with size limits, draft and published states, and "
-            "an optional test-mode subscription plan. Do not take real payments "
-            "without proper setup. The resume signal is a clean tenant model, "
-            "safe ownership checks and a shareable storefront that a real shop "
-            "could use."
+            "Build a multi-tenant storefront platform where local shop owners "
+            "create branded online shops, manage products, customize themes and "
+            "share links or QR codes that start WhatsApp order enquiries.\n\n"
+            "Many local shops still take orders through walk-ins, phone calls and "
+            "messaging apps, and they lack the time or budget to build a website, "
+            "so customers cannot browse products or check prices before visiting.\n\n"
+            "Owners register, create a shop with a unique slug, manage products "
+            "and images, customize a theme with a live preview, and publish a "
+            "mobile-friendly storefront. QR codes open the shop or a product, and "
+            "shoppers start a WhatsApp enquiry with the details prefilled. Every "
+            "product, setting, image and enquiry stays isolated by shop, and "
+            "server-side ownership checks plus automated tests prove that one "
+            "owner cannot access another shop's data."
         ),
-        who_affected="Small shop owners without a website, local customers, and freelancers building low-cost commerce tools.",
-        why_matters="A local shop needs a credible online catalogue and a simple order path, not a full marketplace with a heavy setup.",
+        who_affected=(
+            "Independent shop owners, local customers and freelancers building "
+            "affordable online storefronts for small businesses."
+        ),
+        why_matters=(
+            "A local shop needs a credible online catalogue and a simple order "
+            "path without the cost and complexity of a full checkout."
+        ),
         field="web-dev",
         domain="industry",
-        difficulty="intermediate",
-        est_hours=85,
-        tech_tags=["typescript", "react", "postgres", "multi-tenant", "whatsapp", "qr"],
+        difficulty="advanced",
+        est_hours=120,
+        tech_tags=[
+            "typescript",
+            "react",
+            "fastify",
+            "node.js",
+            "postgresql",
+            "multi-tenant",
+            "authentication",
+            "cloudinary",
+            "s3",
+            "qrcode",
+            "whatsapp",
+            "tailwindcss",
+            "vitest",
+            "playwright",
+        ],
         datasets=[{"name": "Synthetic shop catalogue data", "url": None}],
         approaches=[
-            "Give each shop a slug, settings and isolated product records behind an ownership check.",
-            "Support draft and published storefronts with image uploads and size limits.",
-            "Generate WhatsApp order links and QR codes that point at the shop or product.",
-            "Add an optional test-mode subscription plan without real payment processing.",
+            "Model every shop-owned record with a shop id and enforce ownership in one shared access layer.",
+            "Let owners create a shop with a unique slug, manage products, images and settings, and publish draft or live storefronts.",
+            "Build a storefront editor with ready-made themes, a live preview and mobile-first public pages.",
+            "Generate prefilled WhatsApp enquiry links and QR codes for shops and individual products.",
+            "Add tenant-aware image storage, enquiry tracking and optional test-mode plan limits enforced on the server.",
+            "Prove isolation with automated tests that request another shop's products, settings, uploads and enquiries by ID.",
         ],
         source_name="MANABI Curated",
         source_note="Curated web development resume project idea.",
-        original_text="Build a multi-tenant storefront builder for local shops with branded links, product pages, WhatsApp enquiries, QR codes and tenant-safe ownership checks.",
+        original_text=(
+            "Build a multi-tenant storefront platform for local shops with "
+            "branded slugs, product and theme management, a live preview, "
+            "WhatsApp enquiries, QR codes, tenant-safe image storage and "
+            "server-enforced ownership checks."
+        ),
         ai_fields=["field", "domain", "difficulty", "est_hours", "who_affected", "why_matters", "tech_tags"],
         goal="resume",
         resume_kit={
             "scope_levels": [
                 {
                     "level": "Good enough (MVP)",
-                    "text": "One owner can create a shop, add products and share a published storefront link.",
+                    "text": "One owner can create a shop, manage a catalogue, publish it at a branded slug and take WhatsApp enquiries.",
                     "checks": [
-                        "A shop owner signs up, creates a shop and adds products with images.",
-                        "A published storefront is reachable at a clean shop slug.",
-                        "A shopper can start a WhatsApp enquiry from a product.",
-                        "Draft shops are not publicly reachable.",
+                        "Owners register, sign in and create a shop with a unique slug.",
+                        "Products have names, descriptions, prices, categories, images and availability.",
+                        "A few ready-made themes and basic customization options are available.",
+                        "Published storefronts are mobile-friendly and reachable at the shop URL.",
+                        "WhatsApp enquiry buttons prefill the product and shop details.",
+                        "QR codes resolve to the shop and to individual products.",
+                        "Draft, published and unpublished states behave correctly.",
+                        "Every protected API operation enforces shop ownership.",
                     ],
                 },
                 {
                     "level": "Impressive",
-                    "text": "Many shops share the same app with enforced tenant boundaries, QR links and a test-mode plan.",
+                    "text": "Many shops share the app with enforced isolation, a live editor, analytics, plan limits and a tested WhatsApp order path.",
                     "checks": [
-                        "Every query and mutation checks tenant ownership on the server.",
-                        "A test proves one owner cannot read or edit another shop's products.",
-                        "Shop and product QR codes resolve to the right public page.",
-                        "A test-mode subscription state can be changed without touching real payment data.",
+                        "A live preview reflects theme and layout changes before publishing.",
+                        "Product categories, search, sorting and availability filters work on the public storefront.",
+                        "Enquiries are tracked with the product, timestamp and status.",
+                        "Shop branding covers logos, colors, banners and contact details.",
+                        "Optional custom domains work alongside slug-based URLs.",
+                        "Analytics show storefront visits, popular products and enquiry clicks.",
+                        "Business hours, pickup and delivery details are configurable.",
+                        "Tenant-aware image storage and cleanup keep media isolated.",
+                        "Optional test-mode subscription plans enforce product and image limits on the server.",
+                        "Automated tenant-isolation tests cover products, settings, uploads and enquiries.",
                     ],
                 },
             ],
             "target_roles": [
-                {"role": "Full-stack engineer", "how_it_helps": "You built tenant-aware data, owner flows and a public storefront in one product."},
-                {"role": "Backend engineer", "how_it_helps": "Ownership checks, isolation and slug routing are practical multi-tenant backend work."},
-                {"role": "Frontend engineer", "how_it_helps": "The editor, preview and public storefront show both internal and customer-facing UI."},
-                {"role": "Product engineer", "how_it_helps": "You turned a vague local-business need into a narrow, usable product with a clear order handoff."},
+                {
+                    "role": "Full-stack engineer",
+                    "how_it_helps": "You built shop onboarding, catalogue management, public storefronts and customer enquiries in one SaaS-style product.",
+                },
+                {
+                    "role": "Backend engineer",
+                    "how_it_helps": "Tenant isolation, ownership checks, authentication, media handling and subscription limits are practical backend work.",
+                },
+                {
+                    "role": "Frontend engineer",
+                    "how_it_helps": "The storefront editor, live preview, theme customization and responsive public pages show product-focused UI work.",
+                },
             ],
             "resume_bullets": [
                 {
-                    "bullet": "Built a multi-tenant storefront builder serving {N} shops from one codebase with server-enforced ownership checks.",
-                    "example": "Built a multi-tenant storefront builder serving 25 sample shops from one codebase, with server-enforced ownership checks on every product query.",
+                    "bullet": "Built a multi-tenant storefront platform serving {N} shops from a shared application and database with server-enforced tenant isolation.",
+                    "example": "Built a multi-tenant storefront platform serving 25 sample shops from a shared PostgreSQL database, with server-enforced ownership checks across products, settings and media.",
                 },
                 {
-                    "bullet": "Added branded links, WhatsApp enquiries and QR codes that turned a shop catalogue into a shareable order path.",
-                    "example": "Added branded shop links, WhatsApp enquiry links and printable QR codes, giving each shop a shareable catalogue without a full checkout.",
+                    "bullet": "Developed a storefront editor with product management, theme customization, image uploads and branded public URLs.",
+                    "example": "Developed a storefront editor with product management, live theme preview, image uploads and branded public shop URLs.",
                 },
                 {
-                    "bullet": "Tested tenant isolation so no owner could read or edit another shop's catalogue.",
-                    "example": "Added tests proving a shop owner could not read or edit another tenant's products, including direct ID-based requests.",
+                    "bullet": "Integrated WhatsApp enquiries and QR codes so customers can open a shop catalogue and start a product-specific order.",
+                    "example": "Integrated prefilled WhatsApp enquiry links and printable QR codes for shops and products, turning a catalogue into a direct order path.",
+                },
+                {
+                    "bullet": "Implemented automated tenant-isolation tests covering cross-shop access to products, settings, uploads and enquiries.",
+                    "example": "Added API-level tenant-isolation tests that proved one owner could not read, update or delete another shop's products, settings, uploads or enquiries.",
                 },
             ],
             "interview_points": [
                 {
-                    "question": "What does multi-tenant mean in this project?",
-                    "answer": "Many shops share one application and database, but each shop's data is isolated by a tenant ID. Every query includes the tenant, and every mutation checks ownership on the server. A shop slug identifies the public storefront, not a trusted permission.",
+                    "question": "How does multi-tenancy work in this project?",
+                    "answer": "Each shop is a tenant with a unique id. Products, settings, images, enquiries and subscriptions reference that tenant. Authenticated requests derive the current shop permissions from the user's session, and every query enforces ownership. A public slug identifies a storefront but never grants administrative access.",
                 },
                 {
-                    "question": "Why use WhatsApp instead of a cart and checkout?",
-                    "answer": "Small shops often close orders in WhatsApp already. A lightweight enquiry link avoids payment and delivery complexity while still giving the shop an online catalogue. A full checkout would be a later step, not the first version.",
+                    "question": "How do you prevent one shop from accessing another shop's data?",
+                    "answer": "Every protected operation checks the signed-in user's relationship with the requested shop. I enforce tenant filtering in a shared data-access layer and test direct API requests with IDs that belong to another shop. I cover image uploads, updates, deletions, settings and enquiries, not only product reads.",
                 },
                 {
-                    "question": "How do you test tenant isolation?",
-                    "answer": "I sign in as one owner and request another shop's product by ID through the API, not just by clicking the UI. The request must fail. I repeat that for edits, image uploads and settings.",
+                    "question": "Why use WhatsApp instead of building a complete checkout system?",
+                    "answer": "The target shops already handle orders through WhatsApp. A prefilled enquiry gives them a simple ordering path without payment processing, inventory reservation, refunds and delivery integrations. A full checkout can be added later as a separate, well-scoped step.",
+                },
+                {
+                    "question": "How do you handle public storefront URLs?",
+                    "answer": "Each shop gets a unique slug such as /shop/green-grocery. The app resolves the slug to a published shop and loads its public catalogue. Reserved routes and duplicate slugs are rejected during shop creation, and unpublished shops are not reachable through public pages.",
+                },
+                {
+                    "question": "How would you scale the platform as the number of shops grows?",
+                    "answer": "Start with tenant-aware indexes, pagination and caching for published storefronts, then move image storage outside the application server. If traffic grows, storefront rendering and popular catalogue data can be cached independently without weakening tenant isolation.",
                 },
             ],
             "differentiators": [
-                "A real tenant model with isolation tests, not just a shop ID in the URL.",
-                "A shareable WhatsApp and QR order path that fits how small shops already work.",
-                "A narrow first version with billing explicitly optional and test-mode only.",
+                "A real tenant model with API-level isolation tests, not just a shop id in the URL.",
+                "A live storefront editor and mobile-first public pages, not a static catalogue.",
+                "A WhatsApp and QR order handoff that matches how small shops already work.",
+                "Subscription limits and media cleanup enforced on the server, with billing kept in test mode.",
             ],
         },
     ),
