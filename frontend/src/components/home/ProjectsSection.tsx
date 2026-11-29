@@ -395,7 +395,7 @@ export function ProjectsSection() {
                     aria-hidden
                     className="absolute inset-x-0 bottom-1 -z-10 h-3 rounded-full bg-lime/80"
                   />
-                  proving.
+                  building.
                 </span>
               </h2>
             </div>
