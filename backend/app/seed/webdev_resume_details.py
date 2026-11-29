@@ -436,72 +436,96 @@ DETAILS = {
     },
     "manabi-web-resume-007": {
         "description": (
-            "The finished app scans a QR code with the camera or accepts pasted "
-            "payloads, detects the format, validates the fields and shows the "
-            "merchant, amount and currency before routing. It supports UPI, "
-            "Bharat QR, EMV-style merchant payloads and ordinary payment links, "
-            "then opens an app handoff or a clearly labelled sandbox checkout.\n\n"
-            "Ship a merchant QR generator, a local test history, and a fixture "
-            "suite covering valid, malformed, ambiguous and unknown payloads. "
-            "The best demo shows a bad payload being rejected with a reason, a "
-            "valid payload being confirmed field by field, and a generated QR "
-            "round-tripping through the same parser without storing sensitive "
-            "data."
+            "The complete platform adds authenticated shopper and merchant "
+            "experiences on top of the parser. Merchants create and edit "
+            "payment profiles, generate QR codes in the supported formats, "
+            "download or disable them, and follow scan and sandbox activity from "
+            "a dashboard. Every generated code is parsed back through the same "
+            "validation pipeline before it is saved.\n\n"
+            "Finish with a sandbox checkout that simulates success, failure, "
+            "cancellation and pending states, a parser suite built from valid, "
+            "malformed, ambiguous and unsupported fixtures, and a privacy model "
+            "that stores masked references and metadata only. The best demo "
+            "rejects a malformed code with a reason, confirms a valid payment "
+            "field by field, generates a merchant code, round-trips it through "
+            "the parser, and completes a clearly labelled sandbox transaction "
+            "without storing a credential or a raw payload."
         ),
         "target_roles": [
-            {"role": "Frontend engineer", "how_it_helps": "The camera flow, confirmation screen, error states and QR generation are practical browser UI work."},
-            {"role": "Full-stack engineer", "how_it_helps": "You built parsing, routing, QR generation and history in one small, coherent product."},
-            {"role": "Fintech engineer", "how_it_helps": "You can discuss format validation, sandbox boundaries and sensitive-data handling."},
+            {"role": "Frontend engineer", "how_it_helps": "Built camera scanning, QR previews, merchant dashboards, and interactive payment confirmation flows. Handled asynchronous operations, form validation, responsive layouts, and detailed error states."},
+            {"role": "Full-stack engineer", "how_it_helps": "Developed authentication, merchant management, QR generation, parser APIs, and transaction simulation. Designed database models and connected frontend workflows with backend services."},
+            {"role": "Backend engineer", "how_it_helps": "Implemented modular parsers, format detection, validation pipelines, and API endpoints. Handled malformed input, validation errors, data consistency, and external routing rules."},
+            {"role": "Fintech engineer", "how_it_helps": "Worked with UPI and EMV-based payment formats. Implemented payment metadata validation, sandbox boundaries, and privacy-conscious data handling."},
         ],
         "build_guide": [
             {
-                "title": "Define formats and safety boundaries",
-                "summary": "A payment QR router is a parser with a strict no-real-money boundary.",
+                "title": "Understand payment formats and define the architecture",
+                "summary": "Start by understanding the data you're working with before writing the application.",
                 "steps": [
-                    "Collect public format documentation for UPI, Bharat QR, EMV merchant payloads and plain payment links.",
-                    "Write the supported-fields table and a clear rejection rule for missing, conflicting or unsupported fields.",
-                    "Define what is stored: format, masked merchant reference, amount, currency, status and timestamp only.",
-                    "State in the README that the app never processes real payments and every checkout is sandbox or app handoff.",
+                    "Collect public documentation for UPI payment links, Bharat QR, EMV merchant-presented QR codes, and supported payment links.",
+                    "Define the supported fields for each format, including merchant information, amount, currency, reference IDs, and payment destination.",
+                    "Design a shared payment data structure that every parser will return.",
+                    "Define the application's safety boundaries: no real payment processing, no collection of payment credentials, and no storage of complete sensitive payloads.",
+                    "Plan the database entities for users, merchants, generated QR codes, and sandbox activity.",
                 ],
             },
             {
-                "title": "Build the parser pipeline",
-                "summary": "Detect, parse, validate and explain as separate stages.",
+                "title": "Build the backend and parser engine",
+                "summary": "The parser engine is the most important part of the project.",
                 "steps": [
-                    "Implement a format detector that returns a confidence and a reason, not just a best guess.",
-                    "Write one parser per format with typed output and specific validation errors.",
-                    "Add fixtures for valid, malformed, ambiguous and unsupported payloads. Make every rejection return a human-readable reason.",
-                    "Create a shared parsed-payment shape so the confirmation UI and router do not depend on format-specific details.",
+                    "Implement a format detector that identifies the likely format and explains why it was selected.",
+                    "Build independent parsers for each supported format. Keep format-specific logic separate rather than putting everything into one large function.",
+                    "Add validation for required fields, incorrect amounts, unsupported currencies, malformed data, and invalid payment destinations.",
+                    "Convert successfully parsed payloads into a common payment object.",
+                    "Expose REST API endpoints for parsing and validating payment payloads.",
+                    "Write automated tests using valid, malformed, ambiguous, and unsupported payload fixtures.",
                 ],
             },
             {
-                "title": "Build scanning, confirmation and routing",
-                "summary": "The user must see and confirm the payment details before anything opens.",
+                "title": "Build the scanning and payment interface",
+                "summary": "Now connect the parser engine to a usable frontend.",
                 "steps": [
-                    "Add camera scanning plus paste and image-upload fallbacks. Handle permission denial cleanly.",
-                    "Show merchant, amount, currency, format and warnings on a confirmation screen before routing.",
-                    "Route only to an app deep link or sandbox page. Never construct a real payment request from an unconfirmed payload.",
-                    "Add a test-mode label and a visible cancel path on every routed screen.",
+                    "Build a QR scanner using the device camera, with image upload and manual paste as alternatives.",
+                    "Display the detected format and parsed payment details in a clean confirmation screen.",
+                    "Show merchant information, amount, currency, and warnings before allowing the user to continue.",
+                    "Implement payment routing using supported application deep links or sandbox checkout pages.",
+                    "Handle denied camera permissions, unreadable images, invalid QR codes, and unsupported destinations.",
+                    "Make the interface responsive and provide clear feedback for every important action.",
                 ],
             },
             {
-                "title": "Add generator, history and test fixtures",
-                "summary": "Round-tripping your own QR codes proves the parser is internally consistent.",
+                "title": "Add merchant accounts and QR generation",
+                "summary": "This phase turns the scanner into a full-stack platform.",
                 "steps": [
-                    "Build a merchant QR generator for at least two supported formats with a preview and download option.",
-                    "Parse the generated payload back through the same pipeline and show a round-trip success result.",
-                    "Store only test-mode history and mark it clearly. Add a clear-history action.",
-                    "Add a fixture viewer so a reviewer can load a bad payload and see the exact rejection path.",
+                    "Implement user authentication and merchant profile management.",
+                    "Allow merchants to create and edit payment profiles with supported payment details.",
+                    "Build a QR generator that produces codes for the supported payment formats.",
+                    "Add QR previews, downloads, and the ability to disable or delete generated codes.",
+                    "Parse generated QR codes using the same parser pipeline to verify that their contents are valid.",
+                    "Add a merchant dashboard showing generated codes and their usage statistics.",
                 ],
             },
             {
-                "title": "Harden edge cases and document",
-                "summary": "Ambiguous input is the normal case, so the UI must ask instead of guessing.",
+                "title": "Implement sandbox transactions and activity tracking",
+                "summary": "Build a realistic testing environment without handling actual money.",
                 "steps": [
-                    "Test conflicting amount fields, missing currency, unsupported schemes, oversized input and duplicate payloads.",
-                    "Add a manual confirmation step for ambiguous formats and never auto-route when confidence is low.",
-                    "Write the format support matrix, privacy rules and local setup in the README.",
-                    "Record a demo showing a valid parse, an ambiguous confirmation and a rejected malformed payload.",
+                    "Create a sandbox checkout page with simulated success, failure, cancellation, and pending states.",
+                    "Store simulated transaction metadata, including merchant reference, amount, format, status, and timestamp.",
+                    "Build an activity dashboard with filters for date, status, and payment format.",
+                    "Clearly distinguish simulated activity from actual payment processing.",
+                    "Add history management, including the ability to clear test activity.",
+                ],
+            },
+            {
+                "title": "Security, testing, and deployment",
+                "summary": "Finish by making the application reliable and easy to evaluate.",
+                "steps": [
+                    "Validate all incoming API data and enforce payload size and input limits.",
+                    "Prevent unsafe redirects, arbitrary URL schemes, and untrusted destinations.",
+                    "Add rate limiting to public parsing endpoints and authentication protection to merchant operations.",
+                    "Test edge cases such as conflicting amounts, missing fields, duplicate references, unsupported schemes, and malformed QR images.",
+                    "Document supported formats, API endpoints, database structure, privacy rules, and setup instructions.",
+                    "Deploy the frontend and backend, configure the database, and add a demo with sample QR codes and sandbox transactions.",
                 ],
             },
         ],

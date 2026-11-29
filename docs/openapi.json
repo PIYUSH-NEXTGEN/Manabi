@@ -3740,7 +3740,7 @@
               "$ref": "#/components/schemas/ResumeBullet"
             },
             "type": "array",
-            "maxItems": 4,
+            "maxItems": 5,
             "title": "Resume Bullets"
           },
           "interview_points": {

@@ -486,6 +486,23 @@ function DetailView({ problemId }: { problemId: number }) {
                   </div>
                 </Section>
 
+                <Section number={nextSectionNumber()} title="Tech stack">
+                  <p className="max-w-3xl text-body leading-relaxed text-ink-soft">
+                    <GlossaryText text="These tools are a suggestion. Swap the language, database or frontend for whatever you work with best. The project matters more than the exact stack." />
+                  </p>
+                  {data.tech_tags.length > 0 ? (
+                    <div className="mt-4 flex flex-wrap gap-1.5">
+                      {data.tech_tags.map((tag) => (
+                        <Tag key={tag}>
+                          <GlossaryText text={tag} />
+                        </Tag>
+                      ))}
+                    </div>
+                  ) : (
+                    <p className="mt-3 text-body">No stack listed.</p>
+                  )}
+                </Section>
+
                 <Section number={nextSectionNumber()} title="Roles it helps with">
                   <dl className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                     {(resumeKit.target_roles ?? []).map((targetRole) => (

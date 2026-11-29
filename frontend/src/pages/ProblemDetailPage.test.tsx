@@ -517,7 +517,10 @@ describe('ProblemDetailPage', () => {
       screen.queryByRole('heading', { name: 'Why it matters' }),
     ).not.toBeInTheDocument();
     expect(
-      screen.queryByRole('heading', { name: 'Tech stack' }),
+      screen.getByRole('heading', { name: 'Tech stack' }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole('heading', { name: 'Recommended technical scope' }),
     ).not.toBeInTheDocument();
     expect(screen.getByText('Monitoring is the day job.')).toBeInTheDocument();
     expect(screen.getByText('Built a monitor covering 5 feeds.')).toBeInTheDocument();

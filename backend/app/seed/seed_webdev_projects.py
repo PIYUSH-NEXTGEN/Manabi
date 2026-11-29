@@ -629,102 +629,153 @@ PROBLEMS = [
     ),
     dict(
         source_id="manabi-web-resume-007",
-        title="Universal QR Payment Router",
+        title="Universal Payment QR Platform",
         summary=(
-            "Build a web app that scans or pastes a payment QR code, identifies "
-            "its format, and routes the user to the right payment flow. Support "
-            "UPI links, Bharat QR and EMV-style merchant payloads at the parser "
-            "level, plus ordinary payment links. Generate merchant QR codes and "
-            "keep a local transaction history.\n\n"
-            "This is a parsing and safety project, not a payment processor. Build "
-            "a format detector, a validated parser per format and a routing layer "
-            "that opens the right app or a sandbox checkout. Never store real card "
-            "data, and label every sandbox or test-mode result clearly.\n\n"
-            "Add tests with valid, malformed and ambiguous payloads. Show the "
-            "parsed fields before routing so a user can confirm the merchant, "
-            "amount and currency. The resume value comes from the parser design "
-            "and the safety boundaries, not from pretending to move real money."
+            "A unified platform to scan, understand, validate, generate, and "
+            "route payment QR codes across different payment standards. It adds "
+            "merchant QR management and a sandbox checkout, without processing "
+            "real payments. It is a parsing, validation, and routing layer for "
+            "shoppers, merchants, and fintech developers.\n\n"
+            "Payment QR codes don't all work the same way. Different providers "
+            "and payment systems use different formats, and users can run into "
+            "problems when their payment app doesn't recognize a QR code or "
+            "interprets its details incorrectly.\n\n"
+            "Build a platform that understands multiple payment QR formats and "
+            "provides a consistent experience for users and merchants. Users "
+            "should be able to scan, upload, or paste a QR code, inspect its "
+            "payment details, and continue through a supported payment app or "
+            "a sandbox checkout. Merchants should also be able to generate QR "
+            "codes, manage their payment profiles, and view their generated "
+            "codes and test activity.\n\n"
+            "The platform acts as a parsing, validation, and routing layer. It "
+            "does not process real payments or store card information."
         ),
-        who_affected="Shoppers facing mismatched payment apps, small merchants generating QR codes, and fintech developers building payment flows.",
-        why_matters="Payment QR formats are fragmented; a clear parser and safe routing layer prevent failed payments and accidental data leakage.",
+        who_affected=(
+            "Shoppers who want to understand a payment QR code before opening "
+            "an app, small merchants who want to generate and manage payment "
+            "codes from one place, and fintech developers who need a "
+            "consistent interface for different payment formats."
+        ),
+        why_matters=(
+            "Payment QR formats are fragmented, so a clear parser, strong "
+            "validation and safe routing prevent failed payments and "
+            "accidental exposure of payment details."
+        ),
         field="web-dev",
         domain="fintech",
-        difficulty="intermediate",
-        est_hours=80,
-        tech_tags=["typescript", "qr-parsing", "fintech-apis", "sandbox", "security", "rest-api"],
+        difficulty="advanced",
+        est_hours=110,
+        tech_tags=[
+            "typescript",
+            "react",
+            "tailwind-css",
+            "fastapi",
+            "postgresql",
+            "jwt-auth",
+            "qr-scanning",
+            "qr-generation",
+            "rest-api",
+            "pytest",
+            "vitest",
+        ],
         datasets=[{"name": "Synthetic payment QR payloads", "url": None}],
         approaches=[
-            "Detect the payload format before parsing, and reject ambiguous or malformed input.",
-            "Build a validated parser per format with tests for edge cases.",
-            "Route to a payment app or sandbox checkout without handling real card data.",
-            "Generate merchant QR codes and keep a clearly labelled test history.",
+            "Scan, upload, or paste a payment payload and explain the detected format before showing any payment details.",
+            "Keep one validated parser module per format behind a shared payment object, so routing and UI code never branch on format.",
+            "Validate merchant, amount, currency, and destination, and require manual confirmation for ambiguous payloads.",
+            "Route to a supported payment app or a clearly labelled sandbox checkout without processing real money.",
+            "Let merchants generate, manage, and round-trip QR codes through the same parser pipeline, and keep test activity free of credentials.",
         ],
         source_name="MANABI Curated",
         source_note="Curated web development resume project idea.",
-        original_text="Build a payment QR parser and router that identifies formats, validates payloads, routes to sandbox flows and never stores real card data.",
+        original_text="Build a payment QR platform that scans, parses, validates, generates, and routes multiple payment formats without processing real payments or storing card details.",
         ai_fields=["field", "domain", "difficulty", "est_hours", "who_affected", "why_matters", "tech_tags"],
         goal="resume",
         resume_kit={
             "scope_levels": [
                 {
                     "level": "Good enough (MVP)",
-                    "text": "A scanned UPI or payment link is parsed, shown for confirmation and routed to the correct app or sandbox page.",
+                    "text": "A user can scan or upload a payment QR code, understand its contents, and safely continue to a supported payment flow.",
                     "checks": [
-                        "The app reads a QR image and extracts the payload text.",
-                        "A parser identifies at least two formats and shows merchant, amount and currency.",
-                        "Malformed payloads are rejected with a clear reason.",
-                        "Routing opens a sandbox or app link without storing card data.",
+                        "Scan QR codes using a device camera or upload an image.",
+                        "Paste payment links or raw QR payloads as an alternative to scanning.",
+                        "Detect and parse at least two payment formats, such as UPI and EMV-based merchant QR.",
+                        "Display merchant name, amount, currency, payment reference, and supported payment method.",
+                        "Validate inputs and reject malformed, unsupported, or suspicious payloads.",
+                        "Route users to a supported payment app or a clearly labelled sandbox checkout.",
+                        "Provide a responsive interface with useful loading, permission, success, and error states.",
                     ],
                 },
                 {
                     "level": "Impressive",
-                    "text": "Multiple formats share a tested parser pipeline, and merchant QR generation plus history work end to end.",
+                    "text": "Turn the application into a multi-user platform with merchant management and a complete testing workflow.",
                     "checks": [
-                        "Format detection and parsing are separate, tested stages with valid and invalid fixtures.",
-                        "The app generates merchant QR codes and round-trips them through its own parser.",
-                        "Transaction history is clearly marked as test data and stores no sensitive payloads.",
-                        "Ambiguous payloads ask for confirmation instead of guessing silently.",
+                        "User authentication with separate shopper and merchant experiences.",
+                        "Merchant dashboard to create, edit, disable, and manage payment QR codes.",
+                        "Support multiple formats through independent, reusable parser modules.",
+                        "QR generation with custom merchant details, downloadable codes, and format selection.",
+                        "Payment simulation in a sandbox, including success, failure, cancellation, and pending states.",
+                        "Activity dashboard showing scan attempts, generated QR codes, and simulated transactions.",
+                        "API endpoints that allow other applications to validate and interpret payment QR payloads.",
+                        "Parser test suite with valid, invalid, ambiguous, and edge-case fixtures.",
+                        "Privacy controls, input limits, audit events, and safe handling of external links.",
                     ],
                 },
             ],
             "target_roles": [
-                {"role": "Full-stack engineer", "how_it_helps": "You built parsing, routing, QR generation and history in one small product."},
-                {"role": "Frontend engineer", "how_it_helps": "The camera flow, confirmation screen and error states are practical browser UI work."},
-                {"role": "Fintech engineer", "how_it_helps": "You can discuss format validation, sandbox boundaries and sensitive-data handling."},
-                {"role": "Backend engineer", "how_it_helps": "The parser and routing layer need clear contracts, validation and safe error handling."},
+                {"role": "Frontend engineer", "how_it_helps": "Built camera scanning, QR previews, merchant dashboards, and interactive payment confirmation flows. Handled asynchronous operations, form validation, responsive layouts, and detailed error states."},
+                {"role": "Full-stack engineer", "how_it_helps": "Developed authentication, merchant management, QR generation, parser APIs, and transaction simulation. Designed database models and connected frontend workflows with backend services."},
+                {"role": "Backend engineer", "how_it_helps": "Implemented modular parsers, format detection, validation pipelines, and API endpoints. Handled malformed input, validation errors, data consistency, and external routing rules."},
+                {"role": "Fintech engineer", "how_it_helps": "Worked with UPI and EMV-based payment formats. Implemented payment metadata validation, sandbox boundaries, and privacy-conscious data handling."},
             ],
             "resume_bullets": [
                 {
-                    "bullet": "Built a payment QR parser that identifies {N} formats and validates payloads before routing.",
-                    "example": "Built a payment QR parser that identifies UPI, Bharat QR and payment-link payloads, validating merchant, amount and currency before routing.",
+                    "bullet": "Built a payment QR platform supporting {N} formats, with modular parsing, validation, and safe routing.",
+                    "example": "Built a payment QR platform supporting UPI, EMV merchant QR, and payment links through a modular parsing and validation pipeline.",
                 },
                 {
-                    "bullet": "Added {N} parser fixtures covering valid, malformed and ambiguous payloads, with zero unhandled inputs.",
-                    "example": "Added 40 parser fixtures covering valid, malformed and ambiguous payloads; every rejected case returned a specific reason.",
+                    "bullet": "Developed merchant management and QR generation features, allowing {N} merchants to create and manage payment codes.",
+                    "example": "Developed merchant dashboards and QR generation workflows with editable payment profiles and downloadable QR codes.",
                 },
                 {
-                    "bullet": "Kept the app inside sandbox boundaries with no real card storage and explicit test-mode labels.",
-                    "example": "Kept all routing inside sandbox or app-handoff flows, stored no card data and labelled every test transaction in the UI.",
+                    "bullet": "Designed {N} API endpoints for QR parsing, validation, generation, and sandbox transaction simulation.",
+                    "example": "Designed REST APIs for QR parsing, merchant management, validation, and sandbox transaction simulation.",
+                },
+                {
+                    "bullet": "Added {N} automated test cases covering malformed payloads, unsupported formats, and ambiguous payment details.",
+                    "example": "Added 45 automated parser tests covering malformed, ambiguous, and unsupported payment payloads.",
+                },
+                {
+                    "bullet": "Implemented privacy-conscious activity tracking without storing sensitive payment credentials or complete raw payloads.",
+                    "example": "Implemented test-mode activity tracking with masked merchant references and metadata-only transaction records.",
                 },
             ],
             "interview_points": [
                 {
-                    "question": "How do you avoid misrouting a payment?",
-                    "answer": "I detect the format first, validate the fields, and show the parsed merchant, amount and currency before routing. Ambiguous payloads ask the user to confirm. I do not guess when a field is missing or inconsistent.",
+                    "question": "How does your application identify different QR formats?",
+                    "answer": "The application first extracts the QR payload and passes it through a format detection layer. Each supported format has its own parser and validation rules. The parsers return a common payment object, allowing the rest of the application to work without depending on the original format.",
                 },
                 {
-                    "question": "Why not process real payments?",
-                    "answer": "Payment processing needs licensed partners, compliance and real settlement. This project is a parser and router with sandbox or app handoff. Keeping that boundary clear is part of the design, not a missing feature.",
+                    "question": "How do you prevent incorrect payment routing?",
+                    "answer": "The application validates the parsed fields, checks the destination against supported schemes and destinations, and displays payment details before routing. If the payload is ambiguous or incomplete, the user must resolve it manually. Unsupported or suspicious destinations are rejected.",
                 },
                 {
-                    "question": "What do you store in transaction history?",
-                    "answer": "Only test-mode metadata: format, masked merchant reference, amount, status and timestamp. I do not store full QR payloads, card data or anything that would be sensitive in a real payment.",
+                    "question": "Why did you build a sandbox instead of processing real payments?",
+                    "answer": "Real payment processing requires appropriate payment providers, integrations, regulatory compliance, and settlement infrastructure. This project focuses on the compatibility layer: understanding payment formats, validating their contents, and handing off to supported applications.",
+                },
+                {
+                    "question": "How did you design the database?",
+                    "answer": "I separated users, merchant profiles, generated QR codes, and activity records. Transaction simulation records are kept distinct from real payment data. Sensitive credentials and complete raw payment payloads are never stored.",
+                },
+                {
+                    "question": "How would you add support for another payment format?",
+                    "answer": "I'd implement a new parser that follows the existing parser interface, add format-specific validation rules and test fixtures, and convert the output into the shared payment object. This avoids changing the existing routing and UI logic.",
                 },
             ],
             "differentiators": [
-                "A tested parser pipeline with explicit rejection reasons.",
-                "Sandbox boundaries and test-mode labels that match the project scope.",
-                "Merchant QR generation that round-trips through the same parser.",
+                "A shared payment object lets the confirmation UI and routing layer work across UPI, EMV merchant QR, and payment links without format-specific branching.",
+                "Malformed, unsupported, and suspicious payloads are rejected with a human-readable reason instead of a silent failure.",
+                "Merchant-generated QR codes round-trip through the same parser, and sandbox activity never stores credentials or complete raw payloads.",
             ],
         },
     ),
