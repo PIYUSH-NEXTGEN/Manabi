@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useLayoutEffect, useRef, type ReactNode } from "react";
 import { Link, useParams } from "react-router-dom";
 import { motion } from "motion/react";
 import { ArrowUpRight, Star } from "lucide-react";
@@ -218,6 +218,28 @@ export function ProblemDetailPage() {
 
 function DetailView({ problemId }: { problemId: number }) {
   const problem = useProblem(problemId);
+  const pageRef = useRef<HTMLElement>(null);
+
+  // Glossary words appear in several sections. Keep the dotted underline on
+  // the first occurrence of each word in the page and drop it from repeats.
+  useLayoutEffect(() => {
+    const root = pageRef.current;
+    if (!root) return;
+
+    const seen = new Set<string>();
+    root
+      .querySelectorAll<HTMLElement>("[data-glossary-term]")
+      .forEach((term) => {
+        const id = term.dataset.glossaryTerm;
+        if (!id) return;
+        if (seen.has(id)) {
+          term.style.textDecorationLine = "none";
+        } else {
+          seen.add(id);
+          term.style.textDecorationLine = "";
+        }
+      });
+  }, [problem.data]);
 
   if (problem.isPending) {
     return (
@@ -268,7 +290,7 @@ function DetailView({ problemId }: { problemId: number }) {
     String((sectionCounter += 1)).padStart(2, "0");
 
   return (
-    <main className="border-b border-line bg-paper">
+    <main ref={pageRef} className="border-b border-line bg-paper">
       <div className="mx-auto w-full max-w-[1280px] px-5 py-10 sm:px-6 md:py-14 lg:px-8">
         <motion.header
           variants={slideUpReveal}

@@ -149,6 +149,7 @@ export function GlossaryTerm({ entry, children }: GlossaryTermProps) {
       <button
         ref={triggerRef}
         type="button"
+        data-glossary-term={entry.id}
         aria-describedby={open ? popoverId : undefined}
         aria-expanded={open}
         onClick={togglePinned}

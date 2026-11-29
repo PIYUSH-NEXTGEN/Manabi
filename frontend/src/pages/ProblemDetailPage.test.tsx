@@ -261,6 +261,45 @@ describe('ProblemDetailPage', () => {
     ).toBeInTheDocument();
   });
 
+  it('underlines a glossary word only once across the page', async () => {
+    server.use(
+      http.get('*/api/problems/:id', () =>
+        HttpResponse.json({
+          id: 1,
+          title: 'Crop disease triage for small farms',
+          summary: 'The API returns crop cases.',
+          who_affected: 'Smallholder farmers',
+          why_matters: 'This API helps officers act sooner.',
+          field: 'aiml',
+          domain: 'agriculture',
+          difficulty: 'beginner',
+          est_hours: 20,
+          tech_tags: ['python'],
+          datasets: [],
+          approaches: [],
+          source_name: 'SIH 2026',
+          source_id: 'SIH26017',
+          source_url: null,
+          source_note: null,
+          project_count: 0,
+          completed_count: 0,
+          ai_fields: [],
+          projects: [],
+        }),
+      ),
+    );
+
+    renderDetail('/problems/1');
+    await screen.findByRole('heading', { level: 1 });
+
+    const terms = screen.getAllByRole('button', { name: 'API' });
+    expect(terms.length).toBeGreaterThan(1);
+    expect(terms[0].style.textDecorationLine).toBe('');
+    for (const term of terms.slice(1)) {
+      expect(term.style.textDecorationLine).toBe('none');
+    }
+  });
+
   it('does not render a building count line under the description', async () => {
     renderDetail('/problems/1');
     await screen.findByRole('heading', { level: 1 });
