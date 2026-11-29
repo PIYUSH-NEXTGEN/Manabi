@@ -32,7 +32,7 @@ describe('HomePage', () => {
     ).toBeInTheDocument();
     expect(
       screen.getByRole('heading', {
-        name: 'Find a project worth proving.',
+        name: 'Find a project worth building.',
         level: 2,
       }),
     ).toBeInTheDocument();

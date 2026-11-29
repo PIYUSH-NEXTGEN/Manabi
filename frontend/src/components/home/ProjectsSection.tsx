@@ -395,7 +395,7 @@ export function ProjectsSection() {
                     aria-hidden
                     className="absolute inset-x-0 bottom-1 -z-10 h-3 rounded-full bg-lime/80"
                   />
-                  proving.
+                  building.
                 </span>
               </h2>
             </div>
@@ -410,11 +410,6 @@ export function ProjectsSection() {
             viewport={{ once: true, amount: 0.25 }}
             transition={{ duration: reduced ? 0 : 0.45, ease: EASE_SNAP }}
           >
-            <p className="max-w-xl text-lead leading-relaxed text-ink-soft">
-              Find a real problem. Build it yourself. End up with a repo you can
-              show anyone.
-            </p>
-
             <dl className="mt-8 grid grid-cols-3 gap-2">
               {statItems.map((stat) => (
                 <div
