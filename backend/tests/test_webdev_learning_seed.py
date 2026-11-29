@@ -58,6 +58,14 @@ def test_webdev_learning_pack_matches_schema():
             for phase in problem["build_guide"]:
                 schemas.BuildGuidePhase.model_validate(phase)
                 assert 4 <= len(phase["steps"]) <= 6
+        elif (
+            problem["title"]
+            == "Offline-First Field Data Collection PWA with Conflict-Free Sync"
+        ):
+            assert len(problem["build_guide"]) == 6
+            for phase in problem["build_guide"]:
+                schemas.BuildGuidePhase.model_validate(phase)
+                assert 4 <= len(phase["steps"]) <= 6
         else:
             assert len(problem["build_guide"]) == 5
             for phase in problem["build_guide"]:

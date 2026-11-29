@@ -10,103 +10,165 @@ ALL_PROBLEMS = [
         source_id="manabi-web-resume-001",
         title="Offline-First Field Data Collection PWA with Conflict-Free Sync",
         summary=(
-            "Build a progressive web app for field teams who collect forms, "
-            "photos and GPS points where the network is unreliable. Everything "
-            "works offline first: the app shell is cached, drafts and photos "
-            "live in IndexedDB, and a sync queue sends them when connectivity "
-            "returns.\n\n"
-            "The hard part is not storing data locally. It is deciding what "
-            "happens when two field workers edit the same record before either "
-            "one syncs. Give every record a version, keep a per-record change "
-            "log, and detect conflicts on the server instead of silently "
-            "overwriting. When a conflict happens, show both versions side by "
-            "side and let the user merge field by field.\n\n"
-            "The demo runs in airplane mode: create records, reload the app, "
-            "edit the same record from two browser profiles, reconnect, and "
-            "resolve the conflict. Add retries with backoff, idempotency keys "
-            "so repeated uploads do not create duplicates, and a small status "
-            "screen that shows queued, syncing, failed and conflict states."
+            "Build an offline-first field data collection PWA that saves forms, "
+            "photos and GPS points in IndexedDB, syncs queued changes without "
+            "duplicates, and resolves concurrent edits field by field.\n\n"
+            "Field teams often work where connectivity is unreliable, and "
+            "traditional web apps can lose submissions, interrupt uploads or "
+            "overwrite changes when several people edit the same record.\n\n"
+            "The PWA caches its shell, stores forms, drafts, photos and GPS "
+            "points in IndexedDB, and queues every change in an outbox that syncs "
+            "when connectivity returns, even after a reload. The hard part is "
+            "concurrent editing: each record carries a server version and change "
+            "log, stale updates return a conflict instead of overwriting, and a "
+            "merge screen compares original, local and server values field by "
+            "field."
         ),
-        who_affected="Field survey teams, NGO data collectors, and inspection crews working in low-connectivity areas.",
-        why_matters="Lost forms and silent overwrites waste field time and destroy trust in the collected data.",
+        who_affected=(
+            "Field survey teams, NGOs, research organizations and inspection "
+            "crews collecting data where connectivity is unreliable."
+        ),
+        why_matters=(
+            "Lost forms and silent overwrites waste field time and destroy trust "
+            "in the collected data."
+        ),
         field="web-dev",
         domain="social-impact",
         difficulty="advanced",
         est_hours=140,
-        tech_tags=["typescript", "react", "pwa", "indexeddb", "service-worker", "sync"],
+        tech_tags=[
+            "typescript",
+            "react",
+            "pwa",
+            "service-worker",
+            "indexeddb",
+            "dexie",
+            "offline-first",
+            "sync-engine",
+            "postgresql",
+            "s3",
+            "idempotency",
+            "optimistic-concurrency",
+            "vitest",
+            "playwright",
+            "pytest",
+            "web-app-manifest",
+        ],
         datasets=[{"name": "Sample field survey forms", "url": None}],
         approaches=[
-            "Cache the app shell with a service worker and store drafts, photos and GPS points in IndexedDB.",
-            "Queue writes in an outbox with idempotency keys, retry with backoff, and surface failed uploads.",
-            "Version each record and keep a change log so the server can detect conflicting edits.",
-            "Provide a field-by-field merge screen instead of resolving conflicts with last-write-wins.",
+            "Cache the app shell and essential assets with a service worker, and store records, drafts, photo blobs and GPS points in IndexedDB.",
+            "Write every change to a local outbox with a client-generated idempotency key, base version and changed fields.",
+            "Sync automatically on reconnect, app open and manual retry, with exponential backoff and interrupted operations left in the outbox.",
+            "Version each record and keep a change log so the server rejects stale writes with a structured conflict response.",
+            "Show original, local and server values in a field-by-field merge screen, then submit the merged record against the latest version.",
+            "Upload photos independently with progress and resumable retries, and expose sync health in a worker and admin dashboard.",
         ],
         source_name="MANABI Curated",
         source_note="Curated web development resume project idea.",
-        original_text="Build an offline-first PWA for forms, photos and GPS points with a sync queue and a clear conflict-resolution screen.",
+        original_text=(
+            "Build an offline-first field data collection PWA with IndexedDB "
+            "storage, an idempotent sync outbox, versioned records and a "
+            "field-by-field conflict-resolution flow."
+        ),
         ai_fields=["field", "domain", "difficulty", "est_hours", "who_affected", "why_matters", "tech_tags"],
         goal="resume",
         resume_kit={
             "scope_levels": [
                 {
                     "level": "Good enough (MVP)",
-                    "text": "One form schema, offline drafts, queued uploads and a working sync path that survives a page reload.",
+                    "text": "An offline-capable data collection app that preserves submissions and syncs them after reconnecting.",
                     "checks": [
-                        "The app shell and form load with the network disabled.",
-                        "Drafts, photos and GPS points persist in IndexedDB after a reload.",
-                        "Queued records upload when the connection returns, and retries do not create duplicates.",
-                        "A sync status screen shows queued, syncing, failed and completed records.",
+                        "A configurable form supports text, number, date, photo and GPS fields.",
+                        "The app shell and essential resources load from the service worker cache.",
+                        "Drafts, completed forms, photos and location data persist in IndexedDB.",
+                        "Users can create, edit and review records without internet access.",
+                        "An outbox holds pending synchronization operations.",
+                        "Queued records upload automatically when connectivity returns.",
+                        "Idempotency keys prevent duplicate submissions during retries.",
+                        "The sync screen shows queued, syncing, completed and failed states.",
+                        "Unsynchronized records survive page reloads and application restarts.",
                     ],
                 },
                 {
                     "level": "Impressive",
-                    "text": "Two users can edit the same record offline, reconnect and resolve the conflict without losing either version.",
+                    "text": "A reliable sync system that handles concurrent edits, partial failures and independent photo uploads.",
                     "checks": [
-                        "Each record carries a version and a change log that the server checks on write.",
-                        "Conflicting edits open a merge screen with both values and a per-field choice.",
-                        "Idempotency keys make repeated sync requests safe under flaky networks.",
-                        "A test demonstrates airplane-mode use, a forced conflict and a successful merge.",
+                        "Multiple field workers can edit shared records independently.",
+                        "Every record has server-side version checks and change history.",
+                        "Conflicting updates are detected instead of silently overwritten.",
+                        "A field-by-field merge interface shows original, local and server values.",
+                        "Users can resolve conflicts and submit a merged version.",
+                        "Photo uploads are resumable or independently retried.",
+                        "Background sync uses exponential backoff with manual retry controls.",
+                        "Synchronization history, failed operations and conflict details are visible.",
+                        "Form templates can be updated without destroying local drafts.",
+                        "An administrator dashboard monitors workers, records and sync health.",
                     ],
                 },
             ],
             "target_roles": [
-                {"role": "Frontend engineer", "how_it_helps": "Shows you can handle state, storage, service workers and degraded-network UX, not just happy-path screens."},
-                {"role": "Full-stack engineer", "how_it_helps": "You designed the sync API, idempotency and conflict contract across client and server."},
-                {"role": "Mobile web / PWA engineer", "how_it_helps": "Offline storage, caching and reconnect behavior are the core skills in this role."},
-                {"role": "Backend engineer", "how_it_helps": "The server side is real API work: version checks, retries, duplicate suppression and conflict responses."},
+                {
+                    "role": "Frontend engineer",
+                    "how_it_helps": "You handled IndexedDB, service workers, local state, offline forms and conflict-resolution interfaces.",
+                },
+                {
+                    "role": "Full-stack engineer",
+                    "how_it_helps": "You designed the sync API, versioned records, idempotency, change history and conflict workflow across client and server.",
+                },
+                {
+                    "role": "Mobile web / PWA engineer",
+                    "how_it_helps": "Offline caching, local persistence, background sync, photo uploads and network recovery demonstrate practical PWA engineering.",
+                },
+                {
+                    "role": "Backend engineer",
+                    "how_it_helps": "Optimistic concurrency control, sync endpoints, transaction handling and data integrity are meaningful backend challenges.",
+                },
             ],
             "resume_bullets": [
                 {
-                    "bullet": "Built an offline-first PWA that queued {N} field records and synced them without duplicates after reconnects.",
-                    "example": "Built an offline-first PWA that queued 1,200 field records and synced them without duplicates across flaky mobile connections.",
+                    "bullet": "Built an offline-first field data collection PWA that synchronized {N} records using IndexedDB, queued operations and idempotent API requests.",
+                    "example": "Built an offline-first field data collection PWA that queued 1,200 sample records in IndexedDB and synchronized them without duplicate submissions across unreliable connections.",
                 },
                 {
-                    "bullet": "Cut lost field submissions to {X}% by adding IndexedDB drafts, idempotent retries and visible sync states.",
-                    "example": "Cut lost field submissions from 8% to under 1% with IndexedDB drafts, idempotent retries and a sync status screen.",
+                    "bullet": "Implemented version-based conflict detection and field-level merging to prevent concurrent offline edits from silently overwriting data.",
+                    "example": "Implemented version-based conflict detection and field-level merging so two offline edits of the same survey could be reconciled without losing either worker's changes.",
                 },
                 {
-                    "bullet": "Added versioned records and a merge UI so concurrent offline edits no longer overwrote each other.",
-                    "example": "Added versioned records and a field-by-field merge UI; two offline edits of the same survey could be reconciled without data loss.",
+                    "bullet": "Developed a synchronization engine with automatic retries, upload status tracking and recovery from interrupted network requests.",
+                    "example": "Developed a synchronization engine with exponential backoff, operation-level status tracking and recovery from interrupted photo uploads.",
+                },
+                {
+                    "bullet": "Built an offline data collection workflow supporting configurable forms, image capture and GPS coordinates.",
+                    "example": "Built an offline data collection workflow with configurable form templates, image capture and GPS coordinates that still works after a page reload.",
                 },
             ],
             "interview_points": [
                 {
-                    "question": "Why not just use last-write-wins for conflicts?",
-                    "answer": "Last-write-wins is simple but silently discards a real person's work. For field data, one overwritten visit can waste a trip. I version records, detect conflicting edits on the server, and ask the user to merge. I only fall back to a default rule for fields where loss is acceptable.",
+                    "question": "Why not use last-write-wins conflict resolution?",
+                    "answer": "Last-write-wins can silently discard important changes made by another field worker. In field data collection, losing a survey response or inspection update may mean repeating an entire visit. I use record versions to detect concurrent edits and present conflicting fields for manual resolution.",
                 },
                 {
-                    "question": "How do you stop a retry from creating duplicate records?",
-                    "answer": "Each queued write gets a client-generated idempotency key. The server stores the key with the result and returns the same response for a repeat request. The client retries the same key until it receives a success or a conflict.",
+                    "question": "How do you prevent duplicate submissions when a device reconnects?",
+                    "answer": "Every queued operation receives a client-generated idempotency key. The server stores the key alongside the result and returns the existing result when it receives the same operation again. The client retries with the original key instead of creating a new one.",
                 },
                 {
-                    "question": "What did you store in IndexedDB, and why not localStorage?",
-                    "answer": "Forms, drafts, photo blobs, GPS points and the outbox. localStorage is synchronous, string-only and too small for photos. IndexedDB handles blobs, larger records and async access without blocking the UI.",
+                    "question": "Why use IndexedDB instead of localStorage?",
+                    "answer": "IndexedDB supports structured records, asynchronous operations and larger data such as image blobs. It is better suited for complete form drafts, photographs, GPS points and queued sync operations. localStorage is synchronous and designed for small string values.",
+                },
+                {
+                    "question": "How does conflict resolution work?",
+                    "answer": "Each record has a server-managed version. A client submits the version its changes were based on. If that version is outdated, the server returns a conflict with the current version and relevant change history. The client compares both versions and lets the user choose a value for each conflicting field.",
+                },
+                {
+                    "question": "What happens if a photo upload fails but the form submission succeeds?",
+                    "answer": "Text records and file uploads have separate synchronization states. The record can sync successfully while its photo remains pending. The app retries the photo upload independently and links it to the record once the upload completes.",
                 },
             ],
             "differentiators": [
-                "A real airplane-mode demo, not a screenshot of an offline banner.",
-                "An explicit conflict contract across client and server, with a merge screen that keeps both versions.",
-                "Idempotent sync, which is usually missing from tutorial-level offline apps.",
+                "A real airplane-mode and two-profile conflict demo, not an offline banner screenshot.",
+                "An explicit sync contract with idempotency, version checks and a field-by-field merge screen.",
+                "Independent photo uploads so a failed image does not block the text record.",
+                "A sync dashboard and admin view that expose queued, failed and conflicting work.",
             ],
         },
     ),

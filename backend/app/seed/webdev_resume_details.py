@@ -3,73 +3,84 @@
 DETAILS = {
     "manabi-web-resume-001": {
         "description": (
-            "In the complete build, ship a field-ready PWA with a short form "
-            "builder, a draft list, a record editor, an outbox screen and a "
-            "conflict resolver. The sync service stores each record with a "
-            "server version, an idempotency key and a change log, then returns "
-            "a structured conflict response instead of overwriting. Add a small "
-            "seed command that creates two field workers and a record they can "
-            "edit from separate browser profiles.\n\n"
-            "The finished repo should include an airplane-mode walkthrough, a "
-            "two-profile conflict fixture, retry and duplicate-upload tests, "
-            "and a README that explains the sync contract. A reviewer should be "
-            "able to create a record offline, reload, reconnect, see it sync, "
-            "force a conflict and merge it without losing either person's work."
+            "The complete build adds configurable form templates, resumable "
+            "photo uploads, background sync with exponential backoff, an "
+            "operation-level sync dashboard and an admin view of workers and "
+            "failures. The strongest demo runs in airplane mode, reloads the "
+            "app, edits the same record from two profiles, reconnects and merges "
+            "both changes without duplicates or data loss."
         ),
         "target_roles": [
-            {"role": "Frontend engineer", "how_it_helps": "Shows you can own state, IndexedDB, service workers and degraded-network UX, not just happy-path screens."},
-            {"role": "Full-stack engineer", "how_it_helps": "You designed the sync API, idempotency, versioning and conflict contract across client and server."},
-            {"role": "Mobile web / PWA engineer", "how_it_helps": "Offline caching, reconnect behavior and storage limits are the core skills in this role."},
+            {"role": "Frontend engineer", "how_it_helps": "You handled IndexedDB, service workers, local state, offline forms and conflict-resolution interfaces."},
+            {"role": "Full-stack engineer", "how_it_helps": "You designed the sync API, versioned records, idempotency, change history and conflict workflow across client and server."},
+            {"role": "Mobile web / PWA engineer", "how_it_helps": "Offline caching, local persistence, background sync, photo uploads and network recovery demonstrate practical PWA engineering."},
+            {"role": "Backend engineer", "how_it_helps": "Optimistic concurrency control, sync endpoints, transaction handling and data integrity are meaningful backend challenges."},
         ],
         "build_guide": [
             {
-                "title": "Define the record contract and offline shell",
-                "summary": "Start with the data that must survive a dead network, then make the app shell load without one.",
+                "title": "Design the record model and offline application shell",
+                "summary": "Start by deciding what must survive when the network disappears.",
                 "steps": [
-                    "Write one form schema with text, number, date, photo and GPS fields. Decide what a record version means before writing any sync code.",
-                    "Create the React app shell, route table and empty states. Add a service worker that precaches the shell and a visible online/offline indicator.",
-                    "Design the local IndexedDB stores: records, drafts, outbox entries, photo blobs and sync errors. Keep the outbox separate from the record table.",
-                    "Seed two sample workers and a shared record so you can reproduce concurrent edits from two browser profiles.",
+                    "Define a form schema supporting text, number, date, photograph and GPS fields.",
+                    "Define record versions, change events and synchronization states before implementing the sync engine.",
+                    "Create IndexedDB stores for records, drafts, outbox operations, photo blobs and synchronization errors.",
+                    "Build the React application shell, routing and offline indicator.",
+                    "Configure a service worker to cache the app shell and essential resources, then seed two workers and a shared record for conflict testing.",
                 ],
             },
             {
-                "title": "Build the local-first record flow",
-                "summary": "Every user action writes locally first. The network is an optional background step.",
+                "title": "Build local-first data collection",
+                "summary": "Every user action should be saved locally before attempting network synchronization.",
                 "steps": [
-                    "Build the form editor with autosave, validation and a draft list. Persist photo blobs and GPS coordinates without blocking the UI.",
-                    "Add an outbox write on every save: record id, base version, changed fields, timestamp and a client-generated idempotency key.",
-                    "Implement the sync worker with online/offline listeners, exponential backoff and a manual retry button. Show queued, syncing, failed and conflict states.",
-                    "Add a record history view that reads the local change log so the field worker can see what was edited and when.",
+                    "Build the form editor with autosave, validation and draft management.",
+                    "Add photograph capture and GPS collection with appropriate permission handling.",
+                    "Save records and media locally in IndexedDB.",
+                    "Create an outbox entry for every sync operation with record id, base version, changed fields, timestamp and idempotency key.",
+                    "Build a record history view showing local changes and their timestamps.",
                 ],
             },
             {
-                "title": "Build the sync API and conflict protocol",
-                "summary": "The server must reject stale writes explicitly and make repeated requests safe.",
+                "title": "Build the synchronization engine and API",
+                "summary": "The client and server need a clear agreement about how updates are exchanged.",
                 "steps": [
-                    "Create the records and changes tables with a version column and a unique idempotency key per write.",
-                    "On write, compare the client base version with the current server version. Return 409 with both field values and the change history when they differ.",
-                    "Store the idempotency key with the result so a retried request returns the same response instead of creating a duplicate.",
-                    "Add endpoints for pulling updates after a cursor and for submitting a resolved merge with the next version.",
+                    "Create backend endpoints for submitting changes, retrieving updates and checking sync status.",
+                    "Store records with a version number and maintain a separate change history.",
+                    "Implement idempotent writes so repeated requests return the original result.",
+                    "Add automatic sync on reconnect, app open and manual retry, with exponential backoff and interrupted operations left in the outbox.",
+                    "Add incremental sync with cursors so devices retrieve only changes since their last successful sync.",
                 ],
             },
             {
-                "title": "Build the merge and status screens",
-                "summary": "The conflict UI is the product. It must keep both versions visible and make the decision understandable.",
+                "title": "Implement conflict detection and resolution",
+                "summary": "This is the most important feature of the project.",
                 "steps": [
-                    "List every conflicting field with mine, theirs, base and a per-field choice. Show who changed it and when beside each value.",
-                    "Preview the merged record before saving. Disable submit until every conflict has a choice or an explicit keep-both resolution.",
-                    "Build an outbox screen that groups records by queued, syncing, failed and conflict, with a retry action for failed items.",
-                    "Add an airplane-mode demo page with clear instructions so a reviewer can reproduce the flow in two minutes.",
+                    "Include the base server version with every client update.",
+                    "Compare the submitted version with the current server version inside a database transaction.",
+                    "Return a conflict response with current server values and change history when the client submits an outdated version.",
+                    "Build a comparison interface showing original, local and server values for every conflicting field.",
+                    "Let users choose a value per field, preview the merged record, then submit it against the latest version with a new change-history entry.",
                 ],
             },
             {
-                "title": "Harden, test and document the demo",
-                "summary": "Offline apps fail in the seams. Test reconnects, duplicate uploads and partial photo transfers.",
+                "title": "Build the synchronization dashboard and file handling",
+                "summary": "Make synchronization status understandable to field workers and administrators.",
                 "steps": [
-                    "Add tests for idempotent retries, stale-version conflicts, merge submission and service-worker cache updates.",
-                    "Throttle the network in DevTools and verify that a failed photo upload does not block the text record from syncing.",
-                    "Write a README with the sync contract, IndexedDB schema, conflict rules, local setup and a short demo script.",
-                    "Record a short walkthrough showing offline creation, reload, reconnect and conflict resolution. Link it from the repo.",
+                    "Display records grouped by queued, syncing, completed, failed and conflict states.",
+                    "Add operation-level retry controls and useful error messages.",
+                    "Implement independent photo uploads so failed media transfers do not block text synchronization.",
+                    "Add upload progress and resumable uploads for larger files.",
+                    "Build an administrator view of field-worker activity, pending submissions and synchronization failures.",
+                ],
+            },
+            {
+                "title": "Test offline behavior and concurrent editing",
+                "summary": "A successful online demo is not enough; the system must prove it works when the network fails.",
+                "steps": [
+                    "Test form creation, editing and page reloads with the browser offline.",
+                    "Verify that queued operations survive app restarts and repeated sync attempts.",
+                    "Open the same record in two browser profiles, edit different fields offline and reconnect both clients.",
+                    "Verify that the server detects stale updates and the merge interface preserves both workers' changes.",
+                    "Test duplicate requests, interrupted photo uploads and failed sync recovery, then document the IndexedDB schema, sync protocol, conflict rules and demo in the README.",
                 ],
             },
         ],
