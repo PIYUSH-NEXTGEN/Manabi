@@ -1353,103 +1353,172 @@ PROBLEMS = [
     ),
     dict(
         source_id="manabi-web-resume-013",
-        title="Satellite Pass Predictor & Live Sky Tracker",
+        title="Satellite Pass Predictor & Sky Tracker",
         summary=(
-            "Build a browser tool that tells a user when the ISS and other "
-            "bright satellites will pass overhead. Show whether the pass is "
-            "actually visible by checking the observer's darkness and the "
-            "satellite's illumination, then draw the path on a 3D globe and a "
-            "sky chart.\n\n"
-            "Use public orbital elements and a real SGP4 implementation in the "
-            "browser. Cache the element sets, respect the provider's usage "
-            "guidance, and show the age of the data. Compute the observer's "
-            "position from coordinates, compare sun altitude for darkness, and "
-            "check whether the satellite is in sunlight rather than only above "
-            "the horizon.\n\n"
-            "Add pass times, maximum elevation, direction and a simple alert "
-            "before a good pass. Keep the orbital math separate from the "
-            "rendering so the predictions can be tested against known passes."
+            "Knowing when a satellite passes overhead doesn't mean you can see "
+            "it. Visibility depends on the observer's location, sky brightness, "
+            "satellite altitude, and illumination by the Sun.\n\n"
+            "Build an interactive platform to track the ISS and other bright "
+            "satellites, predict upcoming passes, and explore their movement "
+            "across the sky.\n\n"
+            "Users choose a location, browse satellites, and view passes with "
+            "rise time, maximum elevation, direction, and visibility. SGP4 and "
+            "public TLE data calculate positions and determine whether a pass "
+            "is likely visible.\n\n"
+            "Show positions and ground tracks on a 3D globe and a sky chart "
+            "with the path to follow. Users can save satellites, set alerts, "
+            "and revisit predictions; cache orbital data, show its freshness, "
+            "and state prediction limits."
         ),
-        who_affected="Astronomy hobbyists, educators and anyone planning to watch the ISS or a bright satellite pass.",
-        why_matters="Most trackers list every overhead pass, including ones the observer cannot see; visibility logic makes the result actually useful.",
+        who_affected=(
+            "Astronomy enthusiasts planning observations, educators and "
+            "students exploring orbital motion, satellite observers tracking "
+            "the ISS and other bright satellites, and developers working with "
+            "orbital propagation, coordinate systems, and geospatial "
+            "visualization."
+        ),
+        why_matters=(
+            "A satellite can pass overhead while the sky is too bright or the "
+            "satellite is in Earth's shadow, so a tracker that lists every "
+            "pass without checking visibility sends observers out to see "
+            "nothing."
+        ),
         field="web-dev",
         domain="other",
         difficulty="intermediate",
         est_hours=90,
-        tech_tags=["typescript", "satellite-js", "threejs", "sgp4", "astronomy", "caching"],
-        datasets=[{"name": "Public satellite orbital element sets", "url": "https://celestrak.org/"}],
+        tech_tags=[
+            "typescript",
+            "react",
+            "three.js",
+            "react-three-fiber",
+            "satellite.js",
+            "sgp4",
+            "tle",
+            "fastapi",
+            "postgresql",
+            "redis",
+            "celery",
+            "weather-api",
+            "pytest",
+            "vitest",
+            "cloudflare-pages",
+        ],
+        datasets=[{"name": "CelesTrak public TLE feeds", "url": "https://celestrak.org/"}],
         approaches=[
-            "Load and cache public TLE data, and show how old the elements are.",
-            "Propagate orbits in the browser with SGP4 and compute observer-relative passes.",
-            "Check observer darkness and satellite illumination before calling a pass visible.",
-            "Render the ground track on a 3D globe and the pass on a sky chart.",
+            "Track the ISS and other bright satellites using public TLE data.",
+            "Use SGP4 to predict passes for the next 24 hours from the observer's location.",
+            "Check observer darkness and satellite illumination to decide whether a pass is visible.",
+            "Show ground tracks on a 3D globe and the pass path on a sky chart.",
+            "Cache orbital data, expose its age, and alert users before a good pass.",
         ],
         source_name="MANABI Curated",
         source_note="Curated web development resume project idea.",
-        original_text="Build a browser satellite pass predictor with SGP4, visibility checks, a 3D globe and a sky chart.",
+        original_text=(
+            "Build a satellite tracking platform with SGP4 pass prediction, "
+            "visibility checks, a 3D globe, a sky chart, saved locations and "
+            "observation alerts."
+        ),
         ai_fields=["field", "domain", "difficulty", "est_hours", "who_affected", "why_matters", "tech_tags"],
         goal="resume",
         resume_kit={
             "scope_levels": [
                 {
                     "level": "Good enough (MVP)",
-                    "text": "For a location and satellite, show upcoming passes with time, elevation and a sky path.",
+                    "text": "Track bright satellites from a chosen location and predict the next 24 hours of passes with visibility conditions.",
                     "checks": [
-                        "The app loads a TLE set and computes passes for the next 24 hours.",
-                        "Each pass shows start time, maximum elevation and duration.",
-                        "A sky chart draws the pass path for the selected observer.",
-                        "Invalid coordinates or stale TLE data produce a clear warning.",
+                        "Track the ISS and a selection of other bright satellites using public TLE data.",
+                        "Allow users to select their location using geolocation or manual coordinates.",
+                        "Calculate upcoming satellite passes for the next 24 hours using SGP4.",
+                        "Display rise time, maximum elevation, direction, and pass duration.",
+                        "Determine visibility using observer darkness and satellite illumination.",
+                        "Show satellite ground tracks on a 3D globe.",
+                        "Display pass trajectories on a sky chart with cardinal directions.",
+                        "Show TLE freshness and warnings for outdated orbital data.",
                     ],
                 },
                 {
                     "level": "Impressive",
-                    "text": "Visibility is computed from observer darkness and satellite illumination, and predictions are tested against known passes.",
+                    "text": "A complete observation platform with live synchronized views, personal alerts, weather context, and predictions checked against reference data.",
                     "checks": [
-                        "Sun altitude determines whether the observer is dark enough to see the pass.",
-                        "The satellite is checked for sunlight, not just line of sight.",
-                        "A 3D globe shows the ground track and the observer's location.",
-                        "A small test set compares predicted pass times with published results within a tolerance.",
+                        "Support multiple satellite categories with searchable satellite catalogs.",
+                        "Add live satellite tracking with synchronized globe and sky-chart views.",
+                        "Build a personalized observation dashboard with favourite satellites and saved locations.",
+                        "Implement configurable alerts for upcoming visible passes.",
+                        "Add weather and cloud-cover information to help users assess observation conditions.",
+                        "Display orbital details such as inclination, altitude, velocity, and orbital period.",
+                        "Provide historical pass records and prediction comparisons.",
+                        "Add user accounts, saved observation preferences, and shareable tracking pages.",
+                        "Compare predicted pass times against independent published predictions and display accuracy differences.",
                     ],
                 },
             ],
             "target_roles": [
-                {"role": "Frontend engineer", "how_it_helps": "You combined real orbital math with a globe and sky-chart interface in the browser."},
-                {"role": "Full-stack engineer", "how_it_helps": "TLE caching, API handling and client-side prediction form a complete data-to-UI pipeline."},
-                {"role": "Geospatial / visualization engineer", "how_it_helps": "Coordinate transforms, ground tracks and sky projections are practical visualization work."},
-                {"role": "Science software engineer", "how_it_helps": "You can explain the model, its inputs and its validation against known passes."},
+                {
+                    "role": "Full-stack Engineer",
+                    "how_it_helps": "Built satellite data APIs, user accounts, prediction history, caching, and alert management.",
+                },
+                {
+                    "role": "Geospatial Engineer",
+                    "how_it_helps": "Worked with coordinate transformations, orbital positions, ground tracks, and observer-relative calculations.",
+                },
+                {
+                    "role": "Scientific Software Engineer",
+                    "how_it_helps": "Implemented SGP4 propagation, visibility calculations, and prediction validation against reference data.",
+                },
             ],
             "resume_bullets": [
                 {
-                    "bullet": "Built a browser satellite tracker using SGP4 that predicted {N} passes with visibility checks for observer darkness.",
-                    "example": "Built a browser satellite tracker using SGP4 that predicted 40 ISS passes and filtered out passes the observer could not see because of daylight or Earth shadow.",
+                    "bullet": "Built a satellite tracking platform using SGP4 to predict {N} satellite passes with visibility calculations.",
+                    "example": "Built a satellite tracking platform using SGP4 to predict ISS and satellite passes based on observer location, solar altitude, and satellite illumination.",
                 },
                 {
-                    "bullet": "Cut unnecessary API calls by caching TLE sets and showing element age in the UI.",
-                    "example": "Cut TLE API calls by caching element sets locally and showing their age, so users saw when predictions were based on older orbital data.",
+                    "bullet": "Developed interactive 3D globe and sky-chart visualizations displaying satellite positions and orbital paths.",
+                    "example": "",
                 },
                 {
-                    "bullet": "Rendered ground tracks on a 3D globe and pass paths on a sky chart from the same prediction model.",
-                    "example": "Rendered ground tracks on a 3D globe and pass paths on a sky chart from one prediction model, keeping the two views consistent.",
+                    "bullet": "Implemented TLE data caching, reducing unnecessary external requests while tracking orbital data freshness.",
+                    "example": "",
+                },
+                {
+                    "bullet": "Built a prediction engine that calculates rise time, maximum elevation, azimuth, and pass duration.",
+                    "example": "",
+                },
+                {
+                    "bullet": "Developed user accounts, favourite satellite tracking, saved observation locations, and configurable pass alerts.",
+                    "example": "",
+                },
+                {
+                    "bullet": "Validated prediction accuracy against {N} reference passes and documented calculation differences.",
+                    "example": "",
                 },
             ],
             "interview_points": [
                 {
-                    "question": "Why is a pass above the horizon not always visible?",
-                    "answer": "The observer needs darkness and the satellite needs sunlight for a bright pass. A satellite can be overhead in daylight, or in Earth's shadow, so the user would see nothing. I check sun altitude at the observer and illumination at the satellite.",
+                    "question": "Why isn't every overhead satellite pass visible?",
+                    "answer": "A satellite must be above the observer's horizon, the sky must be sufficiently dark, and the satellite must be illuminated by sunlight. A satellite can pass overhead during daylight or enter Earth's shadow. I calculate these conditions before marking a pass as visible.",
                 },
                 {
-                    "question": "Why run SGP4 in the browser?",
-                    "answer": "It keeps the interaction local and avoids a server round trip for every location change. The model is small enough to run client-side, and the TLE data is cached. The cost is showing element age clearly rather than pretending the orbit is current.",
+                    "question": "Why did you use SGP4?",
+                    "answer": "SGP4 is a standard orbital propagation model designed to calculate satellite positions using TLE orbital elements. It provides the foundation for predicting satellite movement over a selected time period.",
                 },
                 {
-                    "question": "How did you validate the predictions?",
-                    "answer": "I compared a small set of passes against published predictions and checked that differences stayed inside a reasonable tolerance. I also tested coordinate edge cases and stale TLE handling. The model is not perfect, so the UI shows the data age.",
+                    "question": "Why run orbital calculations in the browser?",
+                    "answer": "The calculations are relatively lightweight and can run locally without requiring a server request for every position update. I use a Web Worker to keep computation separate from rendering and cache the orbital elements.",
+                },
+                {
+                    "question": "How do you handle outdated TLE data?",
+                    "answer": "Every orbital element set is stored with its retrieval timestamp. The application checks its age, refreshes it when necessary, and warns users when predictions rely on older data.",
+                },
+                {
+                    "question": "How did you validate prediction accuracy?",
+                    "answer": "I compared predicted rise times, maximum elevations, and pass directions against independent published predictions. I also tested coordinate transformations, time calculations, and edge cases.",
                 },
             ],
             "differentiators": [
-                "Real visibility logic, not just a list of overhead passes.",
-                "A 3D globe and a sky chart driven by the same prediction code.",
-                "Element-age awareness built into the UI.",
+                "SGP4 propagation with real visibility logic instead of a list of overhead passes.",
+                "Synchronized 3D globe and sky-chart views of the same predicted pass.",
+                "Predictions validated against reference passes, with TLE freshness shown in the UI.",
             ],
         },
     ),

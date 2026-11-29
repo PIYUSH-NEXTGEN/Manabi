@@ -43,6 +43,11 @@ def test_webdev_learning_pack_matches_schema():
             for phase in problem["build_guide"]:
                 schemas.BuildGuidePhase.model_validate(phase)
                 assert 4 <= len(phase["steps"]) <= 6
+        elif problem["title"] == "Satellite Pass Predictor & Sky Tracker":
+            assert len(problem["build_guide"]) == 6
+            for phase in problem["build_guide"]:
+                schemas.BuildGuidePhase.model_validate(phase)
+                assert 4 <= len(phase["steps"]) <= 6
         else:
             assert len(problem["build_guide"]) == 5
             for phase in problem["build_guide"]:
@@ -74,6 +79,6 @@ def test_seed_inserts_then_updates_without_duplicates(monkeypatch):
         assert all(row.resume_kit is None for row in rows)
         assert all(row.team_plan is None for row in rows)
         assert all(row.pitch_guide is None for row in rows)
-        assert all(len(row.build_guide) in (5, 7) for row in rows)
+        assert all(len(row.build_guide) in (5, 6, 7) for row in rows)
     finally:
         session.close()

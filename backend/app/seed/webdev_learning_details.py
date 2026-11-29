@@ -1556,7 +1556,7 @@ TITLES = {
     24: "Typed NPM Utility Library",
     25: "HTTP Server From Scratch",
     26: "Distributed Task Queue",
-    27: "Satellite Pass Predictor & Live Sky Tracker",
+    27: "Satellite Pass Predictor & Sky Tracker",
     28: "Mission Trajectory Playground",
     29: "Molecule Explorer & Drug-Likeness Checker",
     30: "Sequence Alignment & Gene Finder Lab",

@@ -50,7 +50,7 @@ RESUME_TITLES = {
     10: "Universal Payment QR Platform",
     11: "Click-and-Collect Shopping Platform with Live In-Store Inventory",
     14: "Paperless Scholarship Disbursement System",
-    27: "Satellite Pass Predictor & Live Sky Tracker",
+    27: "Satellite Pass Predictor & Sky Tracker",
     28: "Mission Trajectory Playground",
     29: "Molecule Explorer & Drug-Likeness Checker",
     31: "EpidemicLab – Interactive Disease Spread Simulator",

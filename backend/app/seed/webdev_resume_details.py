@@ -906,71 +906,94 @@ DETAILS = {
     },
     "manabi-web-resume-013": {
         "description": (
-            "The finished tracker accepts an observer location, loads recent TLE "
-            "data for bright satellites, predicts passes and marks only the ones "
-            "the observer can actually see. It renders the ground track on a 3D "
-            "globe and the pass path on a local sky chart, with rise time, maximum "
-            "elevation, direction and duration.\n\n"
-            "Finish with cached elements and a visible data age, a separation "
-            "between orbital math and rendering, tests against known passes, and "
-            "a simple alert for the next good pass. The demo should compare a "
-            "predicted ISS pass with a public reference and explain why a "
-            "high-elevation pass can still be invisible."
+            "The finished platform predicts visible passes from cached TLE "
+            "data and shows them on a synchronized globe and sky chart. Finish "
+            "with accounts, saved locations, alerts, reference-pass validation, "
+            "and tests for coordinate transforms and pass detection."
         ),
         "target_roles": [
-            {"role": "Frontend engineer", "how_it_helps": "You combined real orbital math with a globe and sky-chart interface in the browser."},
-            {"role": "Geospatial / visualization engineer", "how_it_helps": "Coordinate transforms, ground tracks and sky projections are practical visualization work."},
-            {"role": "Science software engineer", "how_it_helps": "You can explain the orbital model, its inputs and its validation against known passes."},
+            {
+                "role": "Full-stack Engineer",
+                "how_it_helps": "Built satellite data APIs, user accounts, prediction history, caching, and alert management.",
+            },
+            {
+                "role": "Geospatial Engineer",
+                "how_it_helps": "Worked with coordinate transformations, orbital positions, ground tracks, and observer-relative calculations.",
+            },
+            {
+                "role": "Scientific Software Engineer",
+                "how_it_helps": "Implemented SGP4 propagation, visibility calculations, and prediction validation against reference data.",
+            },
         ],
         "build_guide": [
             {
-                "title": "Build the orbital data layer",
-                "summary": "Predictions start with fresh elements and a clean observer model.",
+                "title": "Build the satellite data layer",
+                "summary": "Start with reliable TLE data, a clean satellite model, and an observer location.",
                 "steps": [
-                    "Choose a TLE provider and cache the element sets with a fetched-at timestamp.",
-                    "Parse TLE lines into a typed satellite record and reject malformed or stale entries.",
-                    "Convert observer latitude, longitude and elevation into the coordinate frames used by the propagator.",
-                    "Show the element age in the UI and document the provider's usage rules.",
+                    "Select a public TLE data provider and retrieve orbital elements for supported satellites.",
+                    "Parse TLE records into structured satellite objects and reject malformed entries.",
+                    "Store orbital elements with satellite identifiers, source information, and retrieval timestamps.",
+                    "Implement caching and automatic refresh based on data age.",
+                    "Create a location model supporting latitude, longitude, and observer elevation.",
                 ],
             },
             {
-                "title": "Compute passes and visibility",
-                "summary": "Above the horizon is not the same as visible to a person.",
+                "title": "Implement orbital calculations",
+                "summary": "Use SGP4 to turn orbital elements into passes a person can understand.",
                 "steps": [
-                    "Use SGP4 to propagate satellite position over a time window and find rise, culmination and set events.",
-                    "Compute azimuth and elevation relative to the observer for each sample.",
-                    "Compute sun altitude at the observer and whether the satellite is illuminated by the sun.",
-                    "Mark a pass visible only when the observer is dark enough and the satellite is sunlit.",
+                    "Integrate an SGP4 implementation to calculate satellite positions over a selected time window.",
+                    "Convert calculated positions into observer-relative azimuth and elevation.",
+                    "Detect satellite rise, maximum elevation, and set events.",
+                    "Calculate the Sun's position and determine whether the observer has sufficiently dark skies.",
+                    "Check satellite illumination to identify passes that are potentially visible.",
+                    "Move repeated calculations into a Web Worker to avoid blocking the interface.",
                 ],
             },
             {
-                "title": "Render the globe and sky chart",
-                "summary": "Two views answer different questions: where it is and where to look.",
+                "title": "Build the tracking interface",
+                "summary": "Give the observer a searchable catalog and two synchronized views of the pass.",
                 "steps": [
-                    "Render the observer, satellite position and ground track on a 3D globe with time controls.",
-                    "Render the current pass on a sky chart using azimuth and elevation, with labels for the cardinal directions.",
-                    "Add a timeline that scrubs the pass and updates both views together.",
-                    "Keep the orbital computation in a worker or pure module so rendering never owns the math.",
+                    "Create a satellite search and selection interface with basic orbital information.",
+                    "Add location detection and manual coordinate selection.",
+                    "Build an upcoming passes dashboard with time, duration, direction, and maximum elevation.",
+                    "Render satellite positions and ground tracks on a 3D globe.",
+                    "Create a sky chart showing the satellite's path relative to the observer.",
+                    "Add a timeline that synchronizes the globe and sky chart as the satellite moves.",
                 ],
             },
             {
-                "title": "Add alerts, location and degraded states",
-                "summary": "A pass predictor must handle a bad location, stale data and no visible pass.",
+                "title": "Add accounts and observation planning",
+                "summary": "Turn predictions into a personal observation plan.",
                 "steps": [
-                    "Add location search and a manual coordinate fallback, with clear validation.",
-                    "Add an alert for the next visible pass above a chosen elevation threshold.",
-                    "Show empty states for no visible passes in the next 24 hours and for stale elements.",
-                    "Cache the last good prediction so a temporary provider outage does not blank the page.",
+                    "Implement user authentication and profile management.",
+                    "Allow users to save favourite satellites and multiple observation locations.",
+                    "Build configurable alerts for upcoming passes based on visibility and elevation thresholds.",
+                    "Store prediction history and user observation preferences.",
+                    "Add weather and cloud-cover information through a suitable weather API.",
+                    "Create shareable tracking pages for selected satellites and upcoming passes.",
                 ],
             },
             {
-                "title": "Validate against known passes",
-                "summary": "The science claim needs a reference, not a nice animation.",
+                "title": "Add backend APIs and data management",
+                "summary": "Make the platform reliable with cached data, background refreshes, and clear failure states.",
                 "steps": [
-                    "Compare rise time, maximum elevation and direction for one pass against a public tracker or published data.",
-                    "Add unit tests for coordinate transforms and pass-event detection.",
-                    "Document the accuracy limits, TLE freshness and visibility assumptions.",
-                    "Record a demo that explains an invisible but high-elevation pass.",
+                    "Build APIs for satellite catalogs, orbital element retrieval, and prediction metadata.",
+                    "Implement caching to reduce unnecessary requests to external data providers.",
+                    "Add background jobs for refreshing orbital elements and preparing upcoming pass information.",
+                    "Store users, saved satellites, observation locations, and alert configurations in PostgreSQL.",
+                    "Handle external provider failures, stale data, invalid coordinates, and unavailable predictions.",
+                ],
+            },
+            {
+                "title": "Validate, test, and deploy",
+                "summary": "Prove the predictions, test the edge cases, and ship with clear limits.",
+                "steps": [
+                    "Write tests for SGP4 calculations, coordinate transformations, and pass detection.",
+                    "Compare predicted passes against independent reference predictions.",
+                    "Test different observer locations, time zones, and satellite visibility conditions.",
+                    "Benchmark performance with multiple satellites and longer prediction windows.",
+                    "Document orbital data sources, calculation assumptions, accuracy limitations, and API endpoints.",
+                    "Deploy the application and provide sample locations and satellite tracking demonstrations.",
                 ],
             },
         ],
