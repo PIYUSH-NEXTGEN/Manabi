@@ -2448,6 +2448,7 @@ ALL_PROBLEMS = apply_plain_language(ALL_PROBLEMS)
 # no longer part of the resume pack.
 SHARED_BASE_SOURCE_IDS = {
     "manabi-web-resume-003",
+    "manabi-web-resume-009",
     "manabi-web-resume-011",
     "manabi-web-resume-019",
     "manabi-web-resume-020",
