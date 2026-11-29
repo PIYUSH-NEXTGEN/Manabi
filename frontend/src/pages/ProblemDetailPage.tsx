@@ -8,6 +8,7 @@ import { Button, buttonClasses, Tag } from "@/design/primitives";
 import { LoadErrorPanel, PageSkeleton } from "@/pages/detailStates";
 import { NotFoundPage } from "@/pages/NotFoundPage";
 import { ProjectProgressBadge } from "@/components/problems/ProjectProgressBadge";
+import { SubmitProjectDialog } from "@/components/problems/SubmitProjectDialog";
 import { SubmitProjectPanel } from "@/components/problems/SubmitProjectPanel";
 import { GithubMark } from "@/components/icons/GithubMark";
 import { GlossaryHint } from "@/components/glossary/GlossaryHint";
@@ -132,6 +133,92 @@ function ProblemStarButton({
     >
       {label}
     </Button>
+  );
+}
+
+function ProjectsInTheWild({
+  projects,
+}: {
+  projects: ProblemDetail["projects"];
+}) {
+  return (
+    <section>
+      <h2
+        className={cx(
+          panelHeading,
+          "border-b border-line pb-2.5 text-ink-soft",
+        )}
+      >
+        Projects in the wild
+      </h2>
+      <ul className="flex list-none flex-col">
+        {projects.map((project) => {
+          const owner = projectOwnerUsername(project.owner);
+          const completed = project.completed_at != null;
+          return (
+            <li
+              key={project.id}
+              className="flex flex-col gap-2 border-b border-line py-3.5"
+            >
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="flex min-w-0 flex-wrap items-center gap-2">
+                  <GithubMark size={13} className="shrink-0 text-muted" />
+                  <span className="truncate font-mono text-label font-bold">
+                    {project.repo_name}
+                  </span>
+                  {completed ? (
+                    <span
+                      title={
+                        project.demo_url != null
+                          ? `Demo: ${project.demo_url}`
+                          : "Marked as completed"
+                      }
+                      className="font-mono text-label font-bold uppercase tracking-widest text-accent"
+                    >
+                      ✓ Completed
+                    </span>
+                  ) : null}
+                </span>
+                <span className="flex flex-wrap items-center gap-2">
+                  <MiniStarButton project={project} />
+                  <ProjectProgressBadge progress={project.progress} />
+                </span>
+              </div>
+              {owner ? (
+                <p
+                  className={cx(
+                    microLabel,
+                    "normal-case tracking-normal",
+                  )}
+                >
+                  by {owner}
+                  {project.open_for_contributors
+                    ? " · open to contributors"
+                    : null}
+                </p>
+              ) : null}
+              <Link
+                to={`/projects/${project.id}`}
+                className="group inline-flex w-fit items-center gap-1 font-mono text-label font-bold uppercase tracking-[0.16em] text-accent underline decoration-accent/40 underline-offset-4 hover:text-ink"
+              >
+                Open project
+                <ArrowUpRight
+                  aria-hidden
+                  size={11}
+                  strokeWidth={2.6}
+                  className="transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+                />
+              </Link>
+            </li>
+          );
+        })}
+        {projects.length === 0 ? (
+          <li className="border-b border-line py-3 text-body text-ink-soft">
+            No projects linked yet. Be the first.
+          </li>
+        ) : null}
+      </ul>
+    </section>
   );
 }
 
@@ -272,9 +359,6 @@ function DetailView({ problemId }: { problemId: number }) {
     data.who_affected,
     data.why_matters,
   );
-  const projectCount = data.project_count ?? data.projects.length;
-  const completedCount = data.completed_count ?? 0;
-  const buildingCount = projectCount - completedCount;
   const learningConcepts = data.learning_concepts ?? [];
   const guide = data.build_guide?.length
     ? data.build_guide
@@ -397,6 +481,15 @@ function DetailView({ problemId }: { problemId: number }) {
                 starCount={data.star_count ?? 0}
                 starredByMe={Boolean(data.starred_by_me)}
               />
+            </div>
+
+            <div className="mt-6 md:hidden">
+              <div className="rounded-card border border-line bg-sheet p-5 shadow-soft">
+                <SubmitProjectDialog problemId={data.id} />
+                <div className="mt-5 border-t border-line pt-5">
+                  <ProjectsInTheWild projects={data.projects} />
+                </div>
+              </div>
             </div>
           </div>
 
@@ -707,88 +800,13 @@ function DetailView({ problemId }: { problemId: number }) {
           </article>
 
           <aside className="flex flex-col gap-9 md:sticky md:top-24 md:self-start">
-            <SubmitProjectPanel problemId={data.id} />
+            <div className="hidden md:block">
+              <SubmitProjectPanel problemId={data.id} />
+            </div>
 
-            <section>
-              <h2 className={cx(panelHeading, "border-b border-line pb-2.5 text-ink-soft")}>
-                Projects in the wild
-                {buildingCount === 1 && completedCount === 0
-                  ? " (1)"
-                  : ` (${buildingCount} building${
-                      completedCount > 0 ? ` · ${completedCount} completed` : ""
-                    })`}
-              </h2>
-              <ul className="flex list-none flex-col">
-                {data.projects.map((project) => {
-                  const owner = projectOwnerUsername(project.owner);
-                  const completed = project.completed_at != null;
-                  return (
-                    <li
-                      key={project.id}
-                      className="flex flex-col gap-2 border-b border-line py-3.5"
-                    >
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <span className="flex min-w-0 flex-wrap items-center gap-2">
-                          <GithubMark
-                            size={13}
-                            className="shrink-0 text-muted"
-                          />
-                          <span className="truncate font-mono text-label font-bold">
-                            {project.repo_name}
-                          </span>
-                          {completed ? (
-                            <span
-                              title={
-                                project.demo_url != null
-                                  ? `Demo: ${project.demo_url}`
-                                  : "Marked as completed"
-                              }
-                              className="font-mono text-label font-bold uppercase tracking-widest text-accent"
-                            >
-                              ✓ Completed
-                            </span>
-                          ) : null}
-                        </span>
-                        <span className="flex flex-wrap items-center gap-2">
-                          <MiniStarButton project={project} />
-                          <ProjectProgressBadge progress={project.progress} />
-                        </span>
-                      </div>
-                      {owner ? (
-                        <p
-                          className={cx(
-                            microLabel,
-                            "normal-case tracking-normal",
-                          )}
-                        >
-                          by {owner}
-                          {project.open_for_contributors
-                            ? " · open to contributors"
-                            : null}
-                        </p>
-                      ) : null}
-                      <Link
-                        to={`/projects/${project.id}`}
-                        className="group inline-flex w-fit items-center gap-1 font-mono text-label font-bold uppercase tracking-[0.16em] text-accent underline decoration-accent/40 underline-offset-4 hover:text-ink"
-                      >
-                        Open project
-                        <ArrowUpRight
-                          aria-hidden
-                          size={11}
-                          strokeWidth={2.6}
-                          className="transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
-                        />
-                      </Link>
-                    </li>
-                  );
-                })}
-                {data.projects.length === 0 ? (
-                  <li className="border-b border-line py-3 text-body text-ink-soft">
-                    No projects linked yet. Be the first.
-                  </li>
-                ) : null}
-              </ul>
-            </section>
+            <div className="hidden md:block">
+              <ProjectsInTheWild projects={data.projects} />
+            </div>
           </aside>
         </div>
       </div>

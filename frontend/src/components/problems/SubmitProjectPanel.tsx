@@ -78,7 +78,13 @@ function statusLabel(status: ProjectOut['verification_status']): string {
   }
 }
 
-export function SubmitProjectPanel({ problemId }: { problemId: number }) {
+export function SubmitProjectPanel({
+  problemId,
+  embedded = false,
+}: {
+  problemId: number;
+  embedded?: boolean;
+}) {
   const me = useMe();
   const toast = useToast();
 
@@ -95,9 +101,8 @@ export function SubmitProjectPanel({ problemId }: { problemId: number }) {
 
   const submit = useSubmitProject(problemId);
 
-  // On narrow screens the panel sits below the whole brief, so a rejection
-  // would otherwise sit at the very bottom out of view. Pull the panel back
-  // into sight as soon as a result lands (and while the checks run).
+  // Pull the active panel into view as soon as a result lands, whether it is
+  // the desktop card or the mobile dialog.
   const panelRef = useRef<HTMLElement | null>(null);
   const scrollToPanel = () =>
     panelRef.current?.scrollIntoView?.({ behavior: 'smooth', block: 'center' });
@@ -120,10 +125,14 @@ export function SubmitProjectPanel({ problemId }: { problemId: number }) {
     );
   }
 
+  const panelClassName = embedded
+    ? 'flex flex-col gap-3'
+    : 'flex flex-col gap-3 rounded-card border border-line bg-sheet p-5 shadow-soft';
+
   if (!me.data) {
     return (
       <aside className="flex flex-col gap-3">
-        <h2 className={panelHeading}>Submit a project</h2>
+        {embedded ? null : <h2 className={panelHeading}>Submit a project</h2>}
         <p className="text-body leading-snug">
           Log in with GitHub to claim this problem and submit your repository.
         </p>
@@ -209,7 +218,7 @@ export function SubmitProjectPanel({ problemId }: { problemId: number }) {
 
   if (submitted) {
     return (
-      <aside ref={panelRef} className="flex flex-col gap-3 rounded-card border border-line bg-sheet p-5 shadow-soft">
+      <aside ref={panelRef} className={panelClassName}>
         <h2 className={panelHeading}>Submitted</h2>
         <p className="text-body leading-snug">{statusLabel(submitted.verification_status)}</p>
         {submitted.relevance_offline ? (
@@ -233,11 +242,8 @@ export function SubmitProjectPanel({ problemId }: { problemId: number }) {
   }
 
   return (
-    <aside
-      ref={panelRef}
-      className="flex flex-col gap-3 rounded-card border border-line bg-sheet p-5 shadow-soft"
-    >
-      <h2 className={panelHeading}>Submit a project</h2>
+    <aside ref={panelRef} className={panelClassName}>
+      {embedded ? null : <h2 className={panelHeading}>Submit a project</h2>}
       {submit.isPending ? (
         <SubmittingCard />
       ) : (

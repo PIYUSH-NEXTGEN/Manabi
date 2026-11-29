@@ -1,13 +1,15 @@
 import type { ReactNode } from 'react';
 import * as DialogPrimitive from '@radix-ui/react-dialog';
 import { cx } from '@/lib/cx';
-import { Button } from './Button';
+import { Button, type ButtonVariant } from './Button';
 
 interface DialogProps {
   title: string;
   triggerLabel: string;
   children: ReactNode;
   className?: string;
+  triggerVariant?: ButtonVariant;
+  triggerClassName?: string;
   /** Optional controlled state; omit both for the uncontrolled default. */
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
@@ -18,20 +20,24 @@ export function Dialog({
   triggerLabel,
   children,
   className,
+  triggerVariant = 'secondary',
+  triggerClassName,
   open,
   onOpenChange,
 }: DialogProps) {
   return (
     <DialogPrimitive.Root open={open} onOpenChange={onOpenChange}>
       <DialogPrimitive.Trigger asChild>
-        <Button variant="secondary">{triggerLabel}</Button>
+        <Button variant={triggerVariant} className={triggerClassName}>
+          {triggerLabel}
+        </Button>
       </DialogPrimitive.Trigger>
       <DialogPrimitive.Portal>
         <DialogPrimitive.Overlay className="fixed inset-0 z-40 bg-ink/35" />
         <DialogPrimitive.Content
           aria-describedby={undefined}
           className={cx(
-            'fixed left-1/2 top-1/2 z-50 w-[min(560px,92vw)] -translate-x-1/2 -translate-y-1/2 rounded-xl border border-line bg-sheet p-6 shadow-lift',
+            'fixed left-1/2 top-1/2 z-50 w-[min(560px,92vw)] -translate-x-1/2 -translate-y-1/2 rounded-xl border border-line bg-sheet p-5 shadow-lift sm:p-6',
             className,
           )}
         >

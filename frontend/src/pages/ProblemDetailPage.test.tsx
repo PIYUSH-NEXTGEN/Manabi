@@ -1,5 +1,5 @@
 import { Routes, Route } from 'react-router-dom';
-import { screen } from '@testing-library/react';
+import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { describe, expect, it } from 'vitest';
@@ -197,9 +197,13 @@ describe('ProblemDetailPage', () => {
     renderDetail('/problems/1');
 
     expect(
-      await screen.findByText(/Projects in the wild \(1\)/i),
-    ).toBeInTheDocument();
-    expect(await screen.findByText(/active/i)).toBeInTheDocument();
+      (
+        await screen.findAllByRole('heading', {
+          name: 'Projects in the wild',
+        })
+      ).length,
+    ).toBeGreaterThan(0);
+    expect((await screen.findAllByText(/active/i)).length).toBeGreaterThan(0);
   });
 
   it('shows the login CTA when logged out', async () => {
@@ -209,6 +213,31 @@ describe('ProblemDetailPage', () => {
       name: 'Log in with GitHub',
     });
     expect(login).toHaveAttribute('href', '/api/auth/github/login');
+  });
+
+  it('opens the submit panel from the description action', async () => {
+    server.use(
+      http.get('*/api/auth/me', () =>
+        HttpResponse.json({
+          id: 9,
+          username: 'tester',
+          name: 'Testa User',
+          avatar_url: null,
+        }),
+      ),
+    );
+
+    const user = userEvent.setup();
+    renderDetail('/problems/1');
+    await screen.findByRole('heading', { level: 1 });
+
+    await user.click(screen.getByRole('button', { name: 'Submit a project' }));
+
+    const dialog = await screen.findByRole('dialog');
+    expect(
+      within(dialog).getByRole('heading', { name: 'Submit a project' }),
+    ).toBeVisible();
+    expect(within(dialog).getByLabelText('GitHub repo URL')).toBeInTheDocument();
   });
 
   it('renders a multi-paragraph description from the summary', async () => {
@@ -643,10 +672,10 @@ describe('ProblemDetailPage', () => {
     renderDetail('/problems/42');
     await screen.findByRole('heading', { level: 1 });
 
-    const button = await screen.findByRole('button', {
+    const [button] = await screen.findAllByRole('button', {
       name: 'Star this project',
     });
-    expect(screen.getByText('1')).toBeInTheDocument();
+    expect(screen.getAllByText('1').length).toBeGreaterThan(0);
     await user.click(button);
 
     expect(
