@@ -1540,7 +1540,7 @@ TITLES = {
     3: "Skill Exchange Matching Platform",
     4: "Open-Source Contribution Finder",
     7: "Nonprofit Volunteer & Donor Management Hub",
-    9: "Public Transit Journey Planner (GTFS)",
+    9: "Public Transit Journey Planner",
     12: "Green Shopping Platform with Environmental Scores",
     13: "Earth Change Explorer",
     14: "Paperless Scholarship Disbursement System",

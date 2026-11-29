@@ -364,72 +364,91 @@ DETAILS = {
     },
     "manabi-web-resume-006": {
         "description": (
-            "The complete planner imports one city's GTFS feed, exposes a trip "
-            "API and renders an itinerary with legs, walking transfers and "
-            "waiting time on a map. It compares fastest arrival with fewest "
-            "transfers in the same query and returns both options. A benchmark "
-            "page reports travel time, transfer count and query duration against "
-            "a naive baseline.\n\n"
-            "Finish with calendar and overnight-trip tests, feed validation, a "
-            "small origin-destination benchmark set and a README that explains "
-            "why the algorithm is timetable-aware. A reviewer should be able to "
-            "enter two stops, see a valid trip, switch objectives and understand "
-            "exactly when the next vehicle departs."
+            "The complete planner imports one or more GTFS feeds, exposes a "
+            "journey API, and renders each itinerary with vehicle legs, "
+            "walking transfers, departure and arrival times, and waiting "
+            "periods on an interactive map. A single query returns both the "
+            "fastest arrival and the fewest-transfer option so the trade-off "
+            "is visible instead of hidden in one score.\n\n"
+            "Finish with feed validation, service-calendar and overnight-trip "
+            "tests, saved journeys and recent searches, and a benchmark that "
+            "compares routing performance against a baseline. A reviewer "
+            "should be able to choose two stops and a departure time, see a "
+            "valid multi-leg journey, compare alternatives, and understand "
+            "exactly when each vehicle departs."
         ),
         "target_roles": [
-            {"role": "Backend engineer", "how_it_helps": "Timetable modelling, graph algorithms and API design are the core of this project."},
-            {"role": "Data engineer", "how_it_helps": "GTFS ingestion, calendar handling, feed validation and benchmark data are practical pipeline work."},
-            {"role": "Full-stack engineer", "how_it_helps": "You connected a real algorithm to a map UI and an API without hiding the data model."},
+            {
+                "role": "Frontend engineer",
+                "how_it_helps": "Interactive maps, route search, itinerary visualization, and responsive interfaces are the visible core of the product.",
+            },
+            {
+                "role": "Backend engineer",
+                "how_it_helps": "Timetable-aware routing, REST APIs, scheduling logic, and database design carry the correctness of every journey.",
+            },
+            {
+                "role": "Data engineer",
+                "how_it_helps": "GTFS ingestion, feed validation, calendar processing, and data indexing turn a raw feed into a usable timetable.",
+            },
+            {
+                "role": "Full-stack engineer",
+                "how_it_helps": "You connected transit data, routing algorithms, user accounts, and journey management in one system.",
+            },
         ],
         "build_guide": [
             {
-                "title": "Import and validate GTFS",
-                "summary": "The algorithm is only as correct as the feed model underneath it.",
+                "title": "Import and process transit data",
+                "summary": "A correct routing engine starts with a clean, validated timetable.",
                 "steps": [
-                    "Download one city feed and load stops, routes, trips, stop_times and calendar records into a staging schema.",
-                    "Validate required files, missing stop times, duplicate ids and calendar ranges. Fail loudly with a readable report.",
-                    "Normalize dates and time zones. Keep GTFS times as seconds from noon-minus-twelve so after-midnight trips do not wrap.",
-                    "Build a queryable timetable index of stop events, route ids and service dates.",
+                    "Find a public GTFS feed and import stops, routes, trips, stop times, and service calendars.",
+                    "Validate missing files, duplicate IDs, invalid references, and inconsistent schedules.",
+                    "Normalize service dates, time zones, and overnight trip times.",
+                    "Build indexed timetable data for efficient route searches.",
                 ],
             },
             {
-                "title": "Implement a timetable-aware search",
-                "summary": "Use RAPTOR or Connection Scan, not a static Dijkstra graph.",
+                "title": "Implement the routing engine",
+                "summary": "Use RAPTOR or Connection Scan so every journey respects departure times and transfers.",
                 "steps": [
-                    "Represent a trip as an ordered list of stop events and a route as a sequence of stops.",
-                    "Implement round-based RAPTOR or a connection scan that tracks arrival time and transfers for each stop.",
-                    "Carry two labels through the search: earliest arrival and fewest transfers. Keep them separate rather than blending them into one score.",
-                    "Add walking transfers with a configurable maximum distance and transfer time.",
+                    "Model stops, routes, trips, and individual timetable connections.",
+                    "Implement RAPTOR or Connection Scan for time-dependent route discovery.",
+                    "Support fastest-arrival and fewest-transfer objectives.",
+                    "Add walking transfers with configurable distance and transfer-time limits.",
+                    "Test routes against a small dataset with known expected results.",
                 ],
             },
             {
-                "title": "Expose the planner API",
-                "summary": "A thin UI needs a clear, testable contract.",
+                "title": "Build the backend APIs",
+                "summary": "Return structured itineraries that a thin frontend can render without rebuilding the timetable.",
                 "steps": [
-                    "Create an endpoint that accepts origin, destination, departure date and time, plus an objective.",
-                    "Return both fastest and fewest-transfer itineraries with legs, departure, arrival, waiting time and transfer walk.",
-                    "Handle no-service, invalid stop and missing-feed cases with specific errors rather than empty results.",
-                    "Add a benchmark endpoint or script that runs stored origin-destination pairs and reports time and transfer counts.",
+                    "Create endpoints for stop search, journey planning, and GTFS feed management.",
+                    "Return structured itineraries containing vehicle legs, walking transfers, departure times, arrival times, and waiting periods.",
+                    "Add endpoints for fastest and fewest-transfer alternatives.",
+                    "Handle invalid stops, unavailable services, and missing feed data with meaningful errors.",
+                    "Add caching for frequently requested routes.",
                 ],
             },
             {
-                "title": "Build the map itinerary UI",
-                "summary": "The map should explain the trip, not decorate it.",
+                "title": "Build the journey planning interface",
+                "summary": "The map and itinerary list should explain the journey, not just draw lines.",
                 "steps": [
-                    "Build stop search with keyboard selection and a clear origin-destination swap control.",
-                    "Render each leg in a different style and separate walking transfers, waiting time and vehicle time in the itinerary list.",
-                    "Add an objective toggle for fastest versus fewest transfers and keep both results visible for comparison.",
-                    "Show service-date warnings when the selected day has no service or the feed is stale.",
+                    "Create origin and destination search with autocomplete.",
+                    "Add departure date and time selection.",
+                    "Display alternative journeys with total duration, transfers, and walking distance.",
+                    "Visualize transit routes and walking connections on an interactive map.",
+                    "Add saved journeys, favourite stops, and recent searches.",
                 ],
             },
             {
-                "title": "Validate correctness and performance",
-                "summary": "Transit demos break on calendars, midnight and transfers. Test those first.",
+                "title": "Add feed management and performance analysis",
+                "summary": "Operational feeds and measured performance are what make this production-shaped.",
                 "steps": [
-                    "Add tests for a normal trip, a weekend trip, an overnight trip and a trip with no service.",
-                    "Compare the planner against a brute-force scan on a small extracted feed to prove correctness.",
-                    "Run the benchmark against a naive time-expanded graph and record query time and transfer accuracy.",
-                    "Document feed setup, algorithm choice and limits in the README, then record a short itinerary demo.",
+                    "Build a dashboard for importing and monitoring GTFS feeds.",
+                    "Add automatic feed validation and update checks.",
+                    "Support GTFS-Realtime service alerts if available.",
+                    "Benchmark routing performance against a baseline implementation.",
+                    "Test weekend schedules, overnight trips, missing services, and complex transfers.",
+                    "Document the routing algorithm, feed format, API, and deployment process.",
                 ],
             },
         ],

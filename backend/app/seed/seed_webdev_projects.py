@@ -526,104 +526,169 @@ PROBLEMS = [
     ),
     dict(
         source_id="manabi-web-resume-006",
-        title="Public Transit Journey Planner (GTFS)",
+        title="Public Transit Journey Planner",
         summary=(
-            "Build a journey planner that reads public transit schedules from "
-            "GTFS feeds and returns multi-leg trips. Compare at least two "
-            "objectives: fastest arrival and fewest transfers. Show the result "
-            "on a map, with each leg, walking transfer and waiting time clearly "
-            "separated.\n\n"
-            "Start with a correct graph and timetable model. Load stops, routes, "
-            "trips and stop times, then implement a real algorithm such as "
-            "RAPTOR or Connection Scan instead of a shortest-path shortcut that "
-            "ignores departure times. Handle service calendars, time zones and "
-            "feeds that cover more than one day.\n\n"
-            "Expose the planner through an API and keep the web UI thin. Add a "
-            "small benchmark set of origin-destination pairs so changes to the "
-            "algorithm can be compared by travel time and transfer count. The "
-            "resume signal is that you can explain why the algorithm is correct "
-            "on a timetable, not just that it returns a route."
+            "Public transportation often involves multiple buses, trains, "
+            "transfers, and waiting periods, making convenient routes hard to "
+            "find. Existing planners can also produce unreliable results when "
+            "they don't properly account for departure times, service "
+            "calendars, or transfer constraints.\n\n"
+            "Build a full-stack public transit journey planner that uses real "
+            "GTFS data to find and compare journeys across bus and train "
+            "networks. Users choose an origin, destination, and departure "
+            "time, then explore options by travel duration, number of "
+            "transfers, and walking distance.\n\n"
+            "Use timetable-aware routing such as RAPTOR or Connection Scan "
+            "to produce valid multi-leg journeys. Each result should show "
+            "vehicle routes, departure and arrival times, transfer points, "
+            "and waiting periods on an interactive map.\n\n"
+            "Users should also be able to save favourite routes, revisit "
+            "recent searches, and receive service updates when supported "
+            "transit data is available. The planner must stay accurate through "
+            "schedule changes, overnight journeys, and unavailable services, "
+            "combining real-world data with an intuitive planning experience."
         ),
-        who_affected="Commuters, transit agencies, and city planners comparing route quality across a network.",
-        why_matters="A planner that ignores transfer time or service calendars sends people on trips that do not exist.",
+        who_affected=(
+            "Commuters finding practical bus and train connections, transit "
+            "agencies exploring route connectivity and service coverage, and "
+            "city planners understanding journey times and network "
+            "accessibility."
+        ),
+        why_matters=(
+            "A planner that ignores departure times, service calendars, or "
+            "transfer constraints can suggest journeys that are not actually "
+            "possible."
+        ),
         field="web-dev",
         domain="transport",
         difficulty="advanced",
         est_hours=150,
-        tech_tags=["typescript", "gtfs", "raptor", "postgis", "rest-api", "map-ui"],
+        tech_tags=[
+            "typescript",
+            "react",
+            "fastapi",
+            "postgresql",
+            "postgis",
+            "gtfs",
+            "gtfs-realtime",
+            "raptor",
+            "connection-scan",
+            "maplibre-gl",
+            "leaflet",
+            "celery",
+            "redis",
+            "pytest",
+            "vitest",
+        ],
         datasets=[{"name": "Public GTFS transit feeds", "url": "https://gtfs.org/"}],
         approaches=[
-            "Import GTFS stops, routes, trips, stop times and calendars into a queryable model.",
+            "Import and validate GTFS stops, routes, trips, stop times, and service calendars.",
             "Implement RAPTOR or Connection Scan over timetable events instead of static edge weights.",
-            "Compare fastest arrival and fewest transfers as separate objectives.",
-            "Render legs and transfers on a map and expose the same planner through an API.",
+            "Compare fastest-arrival and fewest-transfer journeys as separate objectives.",
+            "Render transit legs, walking transfers, and waiting periods on an interactive map.",
+            "Add saved journeys, favourite stops, recent searches, and feed freshness handling.",
         ],
         source_name="MANABI Curated",
         source_note="Curated web development resume project idea.",
-        original_text="Build a GTFS journey planner with a timetable-aware algorithm, fastest and fewest-transfer options, a map UI and an API.",
+        original_text=(
+            "Build a GTFS-based public transit journey planner with "
+            "timetable-aware routing, fastest and fewest-transfer options, "
+            "an interactive map, and feed management."
+        ),
         ai_fields=["field", "domain", "difficulty", "est_hours", "who_affected", "why_matters", "tech_tags"],
         goal="resume",
         resume_kit={
             "scope_levels": [
                 {
                     "level": "Good enough (MVP)",
-                    "text": "One GTFS feed produces a correct multi-leg trip with walking transfers and a map preview.",
+                    "text": "A user can import one GTFS feed and get a valid, timetable-aware journey with transfers, waiting periods, and a map.",
                     "checks": [
-                        "GTFS stops, trips and stop times import without losing service-calendar data.",
-                        "A query returns a valid itinerary with departure, arrival and transfer times.",
-                        "The map shows each transit leg and walking transfer separately.",
-                        "A missing or invalid feed produces a clear error instead of a broken route.",
+                        "Import and validate a GTFS feed containing stops, routes, trips, and schedules.",
+                        "Search journeys using origin, destination, date, and departure time.",
+                        "Implement RAPTOR or Connection Scan for timetable-aware routing.",
+                        "Return fastest and fewest-transfer journey options.",
+                        "Display vehicle legs, walking transfers, departure times, and waiting periods.",
+                        "Show complete itineraries on an interactive map.",
+                        "Handle unavailable services, overnight trips, and invalid schedules.",
                     ],
                 },
                 {
                     "level": "Impressive",
-                    "text": "The planner compares fastest and fewest-transfer trips and beats a naive graph search on a benchmark set.",
+                    "text": "The planner becomes a multi-network product with saved journeys, service alerts, accessibility filters, and measured routing performance.",
                     "checks": [
-                        "RAPTOR or Connection Scan respects departure times and service calendars.",
-                        "The API returns both fastest and fewest-transfer options for the same query.",
-                        "A benchmark compares travel time and transfer counts against a baseline.",
-                        "Time zones, overnight trips and feed validity are handled explicitly.",
+                        "Support multiple GTFS feeds and transit networks.",
+                        "Add user accounts, saved journeys, favourite stops, and search history.",
+                        "Compare routes based on arrival time, number of transfers, and total walking distance.",
+                        "Implement nearby-stop discovery using the user's location.",
+                        "Add accessibility filters for wheelchair-accessible stops and vehicles where feed data supports them.",
+                        "Provide service alerts and schedule disruption information when a supported GTFS-Realtime feed is available.",
+                        "Build an admin dashboard for managing feeds, monitoring imports, and checking feed freshness.",
+                        "Benchmark routing performance against a baseline algorithm.",
                     ],
                 },
             ],
             "target_roles": [
-                {"role": "Backend engineer", "how_it_helps": "Timetable modelling, graph algorithms and API design are the core of this project."},
-                {"role": "Full-stack engineer", "how_it_helps": "You connected a real algorithm to a map UI and an API without hiding the data model."},
-                {"role": "Data engineer", "how_it_helps": "GTFS ingestion, calendar handling and feed validation are practical data-pipeline work."},
-                {"role": "Geospatial engineer", "how_it_helps": "Stops, transfers and map rendering require real geospatial reasoning."},
+                {
+                    "role": "Frontend engineer",
+                    "how_it_helps": "Interactive maps, route search, itinerary visualization, and responsive interfaces are the visible core of the product.",
+                },
+                {
+                    "role": "Backend engineer",
+                    "how_it_helps": "Timetable-aware routing, REST APIs, scheduling logic, and database design carry the correctness of every journey.",
+                },
+                {
+                    "role": "Data engineer",
+                    "how_it_helps": "GTFS ingestion, feed validation, calendar processing, and data indexing turn a raw feed into a usable timetable.",
+                },
+                {
+                    "role": "Full-stack engineer",
+                    "how_it_helps": "You connected transit data, routing algorithms, user accounts, and journey management in one system.",
+                },
             ],
             "resume_bullets": [
                 {
-                    "bullet": "Built a GTFS journey planner using {ALGO} over timetables, returning fastest and fewest-transfer routes.",
-                    "example": "Built a GTFS journey planner using RAPTOR over timetable events, returning fastest and fewest-transfer routes for the same origin-destination query.",
+                    "bullet": "Built a GTFS-based journey planner supporting {N} stops and {N} routes using RAPTOR or Connection Scan.",
+                    "example": "Built a GTFS-based journey planner using RAPTOR to find fastest and fewest-transfer routes across a city's transit network.",
                 },
                 {
-                    "bullet": "Cut average query time to {MS} ms on a benchmark of {N} trips while preserving transfer correctness.",
-                    "example": "Cut average query time to 180 ms on a 2,000-trip benchmark by scanning timetable events instead of running a time-expanded graph search.",
+                    "bullet": "Implemented timetable-aware routing handling service calendars, overnight journeys, and walking transfers.",
+                    "example": "",
                 },
                 {
-                    "bullet": "Handled service calendars, time zones and overnight trips that a naive shortest-path planner breaks on.",
-                    "example": "Handled service calendars, time zones and overnight trips, so weekend and after-midnight queries returned valid itineraries instead of phantom routes.",
+                    "bullet": "Optimized route searches to achieve {N} ms average response time across {N} benchmark queries.",
+                    "example": "",
+                },
+                {
+                    "bullet": "Developed an interactive map interface displaying transit legs, transfer points, and estimated journey times.",
+                    "example": "",
+                },
+                {
+                    "bullet": "Implemented GTFS feed management with automated validation and schedule updates.",
+                    "example": "",
                 },
             ],
             "interview_points": [
                 {
-                    "question": "Why not use Dijkstra on a static graph?",
-                    "answer": "A transit network is time-dependent: an edge is only usable at a specific departure. Dijkstra on a static graph can return a path that cannot be travelled. RAPTOR or Connection Scan works over timetable events and respects waiting and transfer time.",
+                    "question": "Why not use Dijkstra on a normal graph?",
+                    "answer": "Transit routes depend on departure times and service availability. A static graph ignores these constraints and can suggest journeys that aren't possible. RAPTOR and Connection Scan account for timetable events.",
                 },
                 {
-                    "question": "How do you compare fastest and fewest transfers?",
-                    "answer": "They are different objectives, so I keep separate labels during the search rather than collapsing them into one score. The API returns both, and the UI lets the user choose. A single weighted score hides the trade-off.",
+                    "question": "How do you handle overnight journeys?",
+                    "answer": "GTFS allows times beyond 24:00. I preserve these values relative to the service day instead of treating midnight as the end of a trip.",
                 },
                 {
-                    "question": "What was the hardest part of the GTFS import?",
-                    "answer": "Service calendars and time zones. A trip can cross midnight, and the same route can run on different days. I normalize calendar dates before building events and test overnight and weekend cases explicitly.",
+                    "question": "How do you find the fastest and fewest-transfer routes?",
+                    "answer": "I maintain separate routing objectives and return both results. This allows users to understand the trade-off instead of hiding it inside one combined score.",
+                },
+                {
+                    "question": "How do you keep schedules updated?",
+                    "answer": "The feed ingestion process checks for updated GTFS data, validates it, and refreshes the timetable index without exposing partially imported data to route queries.",
                 },
             ],
             "differentiators": [
-                "A real timetable-aware algorithm instead of a static shortest-path demo.",
-                "Two explicit objectives, fastest and fewest transfers, returned side by side.",
-                "A benchmark that shows correctness and performance, not just a screenshot.",
+                "Timetable-aware routing with RAPTOR or Connection Scan instead of a static shortest-path graph.",
+                "Fastest and fewest-transfer journeys returned as separate, comparable options.",
+                "Real GTFS ingestion with feed validation, service calendars, and overnight trips handled explicitly.",
             ],
         },
     ),

@@ -38,6 +38,11 @@ def test_webdev_learning_pack_matches_schema():
             for phase in problem["build_guide"]:
                 schemas.BuildGuidePhase.model_validate(phase)
                 assert 6 <= len(phase["steps"]) <= 7
+        elif problem["title"] == "Public Transit Journey Planner":
+            assert len(problem["build_guide"]) == 5
+            for phase in problem["build_guide"]:
+                schemas.BuildGuidePhase.model_validate(phase)
+                assert 4 <= len(phase["steps"]) <= 6
         else:
             assert len(problem["build_guide"]) == 5
             for phase in problem["build_guide"]:
