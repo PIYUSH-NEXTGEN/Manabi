@@ -47,7 +47,7 @@ RESUME_TITLES = {
     4: "Open-Source Contribution Finder",
     5: "Disaster Response Resource Coordination Hub",
     6: "Export Readiness Assistant for Small Businesses",
-    10: "Universal QR Payment Router",
+    10: "Universal Payment QR Platform",
     11: "Click-and-Collect Shopping Platform with Live In-Store Inventory",
     14: "Paperless Scholarship Disbursement System",
     27: "Satellite Pass Predictor & Live Sky Tracker",
