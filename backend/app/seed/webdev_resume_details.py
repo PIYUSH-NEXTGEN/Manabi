@@ -856,71 +856,94 @@ DETAILS = {
     },
     "manabi-web-resume-012": {
         "description": (
-            "The complete job system has an enqueue API, a persistent Postgres "
-            "queue, a worker pool, scheduled jobs, retry backoff, a dead-letter "
-            "queue and an operator dashboard. Jobs store attempts, lease and "
-            "heartbeat data, so a crashed worker can be detected and its work "
-            "redelivered safely.\n\n"
-            "Finish with idempotent example handlers, a failure-injection mode, "
-            "a load test and a README that states the delivery guarantee honestly. "
-            "The demo should show a worker dying mid-job, the job being reclaimed, "
-            "a retry succeeding and a permanently failing job landing in the "
-            "dead-letter queue with enough context to debug it."
+            "The finished queue has a persistent Postgres job store, independent "
+            "workers, retries with backoff, delayed and recurring schedules, "
+            "named queues, priorities and a dead-letter path. Row-level locking "
+            "keeps claims exclusive, while heartbeats and lease expiry reclaim "
+            "work from crashed workers. It also includes idempotent handlers, an "
+            "operator dashboard with replay controls, fault-injection tools and "
+            "a k6 load test that records throughput, queue latency and recovery "
+            "time."
         ),
         "target_roles": [
-            {"role": "Backend engineer", "how_it_helps": "Queue state, retries, timeouts and worker coordination are core backend work."},
-            {"role": "Distributed systems engineer", "how_it_helps": "You can discuss delivery guarantees, failure recovery and idempotency from a real test."},
-            {"role": "DevOps / SRE", "how_it_helps": "The dashboard, health signals and failure drills map directly to operating a job system."},
+            {
+                "role": "Backend engineer",
+                "how_it_helps": "You built job persistence, worker coordination, retries, scheduling and execution guarantees.",
+            },
+            {
+                "role": "Distributed systems engineer",
+                "how_it_helps": "You can explain delivery semantics, worker leases, concurrency control, idempotency and crash recovery.",
+            },
+            {
+                "role": "DevOps / SRE engineer",
+                "how_it_helps": "Worker monitoring, failure injection, load testing and operational dashboards demonstrate practical reliability engineering.",
+            },
         ],
         "build_guide": [
             {
-                "title": "Model jobs and worker leases",
-                "summary": "The database is the source of truth; the queue is a claim on a row.",
+                "title": "Design the job model and state machine",
+                "summary": "Start with the database because it is the source of truth.",
                 "steps": [
-                    "Define job, attempt, worker, schedule and dead-letter records with status, run time, lease expiry and payload.",
-                    "Choose the delivery guarantee: at-least-once, with handlers required to be idempotent.",
-                    "Design the claim query so two workers cannot take the same job at the same time.",
-                    "Write the state machine: queued, claimed, running, succeeded, retry-wait, dead and cancelled.",
+                    "Define job, attempt, worker, schedule and dead-letter records.",
+                    "Store the payload, handler name, priority, scheduled time, attempt count, lease expiry and execution timestamps.",
+                    "Define job states: queued, running, retry-wait, succeeded, dead and cancelled.",
+                    "Design the claim operation using PostgreSQL transactions and FOR UPDATE SKIP LOCKED.",
+                    "Define the delivery guarantee as at-least-once and document the responsibilities of job handlers.",
                 ],
             },
             {
-                "title": "Build the worker loop and retries",
-                "summary": "The hard parts are abandonment, backoff and duplicate side effects.",
+                "title": "Build the worker engine",
+                "summary": "Workers should be independent processes that can start, stop and recover without losing persisted work.",
                 "steps": [
-                    "Implement claim, heartbeat, complete and fail operations with lease expiry checks.",
-                    "Reclaim expired leases and increment attempts without losing the original payload.",
-                    "Add exponential backoff with jitter and a maximum-attempts rule that moves the job to dead-letter.",
-                    "Add a scheduler path for delayed and recurring jobs using the same claim table.",
+                    "Implement the worker lifecycle: claim, execute, heartbeat, complete and fail.",
+                    "Add lease expiry and reclamation so abandoned jobs become available again.",
+                    "Implement exponential backoff with jitter and configurable maximum attempts.",
+                    "Support multiple workers claiming jobs concurrently without processing the same active lease.",
+                    "Add graceful shutdown so workers stop accepting new jobs and handle in-progress work safely.",
+                ],
+            },
+            {
+                "title": "Add scheduling and execution controls",
+                "summary": "Extend the queue beyond immediate execution.",
+                "steps": [
+                    "Add delayed jobs that execute at a specified time.",
+                    "Support recurring schedules using a scheduler that creates or releases due jobs.",
+                    "Add priority levels and named queues for different workloads.",
+                    "Configure worker concurrency and maximum execution time.",
+                    "Prevent recurring schedules from accidentally creating duplicate jobs when multiple scheduler instances run.",
                 ],
             },
             {
                 "title": "Build the operator dashboard",
-                "summary": "Operators need to see stuck work before users report it.",
+                "summary": "Give operators enough information to understand what the system is doing.",
                 "steps": [
-                    "Show queue depth, oldest queued job, retry counts, dead-letter count and worker heartbeats.",
-                    "Add job detail with attempts, errors, payload preview and a safe retry or cancel action.",
-                    "Add filters by queue, status, handler and time range.",
-                    "Show an alert when no heartbeat has arrived within the expected window.",
+                    "Show queued, running, completed, retrying and dead-letter job counts.",
+                    "Display worker status, heartbeat age, active jobs and processing capacity.",
+                    "Create a job detail page with payload preview, attempt history, execution duration and error information.",
+                    "Add filters for queue, handler, status, priority and time range.",
+                    "Allow authorized operators to retry, replay, cancel or inspect failed jobs.",
                 ],
             },
             {
-                "title": "Add failure injection and idempotency",
-                "summary": "A queue that has never lost a worker is not evidence.",
+                "title": "Test failures and duplicate execution",
+                "summary": "This is where the project demonstrates real distributed-systems knowledge.",
                 "steps": [
-                    "Provide example handlers: one idempotent write, one always-fails job and one slow job with a heartbeat.",
-                    "Add a fault-injection mode that kills workers, delays completion and drops connections on demand.",
-                    "Verify that a repeated job does not duplicate the side effect by using an idempotency key in the handler.",
-                    "Run a load test and record throughput, p95 wait time and recovery time after worker loss.",
+                    "Create sample handlers for database writes, slow jobs and jobs that consistently fail.",
+                    "Add a fault-injection mode that kills workers during execution and simulates dropped database connections.",
+                    "Verify that expired leases are reclaimed and unfinished jobs are eventually processed again.",
+                    "Test idempotency by delivering the same job multiple times and checking that its side effect occurs only once.",
+                    "Test concurrent workers claiming jobs and verify that active leases are not assigned twice.",
                 ],
             },
             {
-                "title": "Document guarantees and the failure demo",
-                "summary": "The resume value is reasoning about failure, not a loop with sleep.",
+                "title": "Load-test and document reliability",
+                "summary": "Measure actual behavior instead of simply claiming the queue is scalable.",
                 "steps": [
-                    "Write a README section on at-least-once delivery, idempotency and the dead-letter policy.",
-                    "Add integration tests for lease expiry, retry, exhaustion and duplicate delivery.",
-                    "Record a demo of a worker dying, a job being reclaimed and a final success.",
-                    "Include the load-test numbers and the known limits of the implementation.",
+                    "Use k6 or a similar tool to submit thousands of jobs under different workloads.",
+                    "Measure throughput, queue wait time, execution duration, failure rate and recovery time.",
+                    "Kill workers during a load test and observe how quickly the queue returns to a healthy state.",
+                    "Write integration tests for lease expiry, retries, dead-letter transitions, scheduling and duplicate delivery.",
+                    "Document delivery guarantees, failure scenarios, benchmark results, architecture decisions and known limitations.",
                 ],
             },
         ],

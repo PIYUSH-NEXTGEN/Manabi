@@ -1555,7 +1555,7 @@ TITLES = {
     23: "Storefront Builder for Local Shops",
     24: "Typed NPM Utility Library",
     25: "HTTP Server From Scratch",
-    26: "Distributed Task Queue",
+    26: "Distributed Background Job Queue",
     27: "Satellite Pass Predictor & Sky Tracker",
     28: "Mission Trajectory Playground",
     29: "Molecule Explorer & Drug-Likeness Checker",

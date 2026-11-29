@@ -1315,102 +1315,165 @@ ALL_PROBLEMS = [
     ),
     dict(
         source_id="manabi-web-resume-012",
-        title="Distributed Task Queue",
+        title="Distributed Background Job Queue",
         summary=(
-            "Build a background job system with a persistent queue, a worker "
-            "pool and a dashboard. Jobs should retry with backoff, support "
-            "scheduled runs, move to a dead-letter queue after repeated failure "
-            "and expose enough state to debug a stuck worker.\n\n"
-            "The important guarantees are at-least-once delivery and idempotent "
-            "job handlers. A worker can crash after taking a job and before "
-            "recording success, so the queue must be able to redeliver without "
-            "duplicating side effects. Add visibility timeouts, heartbeats and a "
-            "clear rule for when a job is considered abandoned.\n\n"
-            "Load-test the system while workers fail on purpose. Show queue "
-            "depth, retry counts and worker health in a monitoring view. The "
-            "resume signal is that you can reason about failure and recovery, "
-            "not just run a job in a loop."
+            "Build a distributed background job queue where applications submit, "
+            "schedule and monitor jobs that independent workers process from "
+            "PostgreSQL with retries, priorities and at-least-once delivery.\n\n"
+            "Applications often rely on background jobs to send emails, generate "
+            "reports, process media and synchronize data. Running these tasks "
+            "outside the main request cycle keeps applications responsive, but "
+            "introduces another problem: what happens when a worker crashes "
+            "halfway through a job?\n\n"
+            "Jobs are persisted in PostgreSQL and processed by a pool of "
+            "independent workers across processes or machines. The queue "
+            "supports retries, delayed execution, priorities, configurable "
+            "concurrency, heartbeats, visibility timeouts and a dead-letter "
+            "queue for repeated failures.\n\n"
+            "The system provides at-least-once delivery with idempotency keys to "
+            "make duplicate execution safe. An operator dashboard shows queue "
+            "depth, worker health, execution history and stuck jobs, while "
+            "fault-injection and load-testing tools demonstrate recovery from "
+            "crashes, dropped connections and slow jobs."
         ),
-        who_affected="Backend teams running email, report, media or sync jobs, and on-call engineers who debug stuck work.",
-        why_matters="Background jobs fail in partial ways; retries, timeouts and dead-letter handling decide whether a failure is recoverable or silent.",
+        who_affected=(
+            "Backend developers, platform engineers, DevOps and SRE engineers, "
+            "and teams operating applications that depend on background "
+            "processing."
+        ),
+        why_matters=(
+            "Background jobs fail in partial ways, so retries, leases and "
+            "dead-letter handling decide whether a worker crash becomes a "
+            "recoverable retry or a silently lost job."
+        ),
         field="web-dev",
         domain="distributed-systems",
         difficulty="advanced",
         est_hours=150,
-        tech_tags=["typescript", "nodejs", "postgres", "workers", "retries", "observability"],
+        tech_tags=[
+            "typescript",
+            "node.js",
+            "fastify",
+            "postgresql",
+            "row-locking",
+            "workers",
+            "websockets",
+            "server-sent-events",
+            "react",
+            "prometheus",
+            "grafana",
+            "vitest",
+            "testcontainers",
+            "k6",
+        ],
         datasets=[{"name": "Synthetic job payloads", "url": None}],
         approaches=[
-            "Persist jobs with state, attempts, visibility timeout and scheduled run time.",
-            "Run a worker pool with heartbeats and reclaim abandoned jobs.",
-            "Retry with exponential backoff and move exhausted jobs to a dead-letter queue.",
-            "Expose queue depth, retry counts and worker health in a dashboard.",
+            "Persist jobs in PostgreSQL with task type, payload, priority, scheduled time, attempts, lease expiry and status.",
+            "Claim jobs with transactions and FOR UPDATE SKIP LOCKED so concurrent workers never take the same active lease.",
+            "Run independent workers with heartbeats, visibility timeouts and lease reclamation for crashed processes.",
+            "Retry with exponential backoff and jitter, then move exhausted jobs to a dead-letter queue with their error history.",
+            "Expose queue depth, worker health, execution history and replay controls in an operator dashboard.",
+            "Add fault-injection and k6 load tests that measure throughput, queue latency and recovery time.",
         ],
         source_name="MANABI Curated",
         source_note="Curated web development resume project idea.",
-        original_text="Build a distributed task queue with persistent jobs, worker heartbeats, retries with backoff, a dead-letter queue and a monitoring dashboard.",
+        original_text=(
+            "Build a PostgreSQL-backed distributed job queue with independent "
+            "workers, at-least-once delivery, retries, scheduling, a dead-letter "
+            "queue and an operator dashboard."
+        ),
         ai_fields=["field", "domain", "difficulty", "est_hours", "who_affected", "why_matters", "tech_tags"],
         goal="resume",
         resume_kit={
             "scope_levels": [
                 {
                     "level": "Good enough (MVP)",
-                    "text": "Workers pull persisted jobs, retry failures and show queue depth in a dashboard.",
+                    "text": "A working job queue with independent workers, retries and a dashboard.",
                     "checks": [
-                        "Jobs are stored before a worker picks them up.",
-                        "A failed job retries with backoff and eventually stops.",
-                        "Exhausted jobs move to a dead-letter state instead of disappearing.",
-                        "The dashboard shows queued, running, failed and completed counts.",
+                        "Submit jobs through a REST API with a task type, payload, priority and optional scheduled time.",
+                        "Persist jobs in PostgreSQL before processing them.",
+                        "Run multiple workers that safely claim and execute available jobs.",
+                        "Support configurable retries with exponential backoff.",
+                        "Move repeatedly failing jobs into a dead-letter state.",
+                        "Track job states such as queued, running, completed, failed and cancelled.",
+                        "Provide a dashboard showing queue depth, job status and execution history.",
                     ],
                 },
                 {
                     "level": "Impressive",
-                    "text": "Abandoned jobs are reclaimed, side effects stay idempotent, and a failure test shows the system recovering.",
+                    "text": "A reliable queue that recovers from partial failures, handles real workloads and proves its behavior under fault injection and load.",
                     "checks": [
-                        "Visibility timeouts and worker heartbeats reclaim jobs from crashed workers.",
-                        "Job handlers use idempotency keys so redelivery does not duplicate side effects.",
-                        "Scheduled jobs run once at the intended time under multiple workers.",
-                        "A load test kills workers mid-job and the queue returns to a healthy state without losing work.",
+                        "Implement worker heartbeats and visibility timeouts to detect abandoned jobs.",
+                        "Reclaim jobs when workers crash or lose their leases.",
+                        "Support at-least-once delivery with idempotency keys to prevent duplicate side effects.",
+                        "Add job priorities, delayed execution and recurring schedules.",
+                        "Support configurable worker concurrency and multiple named queues.",
+                        "Provide dead-letter inspection, retry and replay controls.",
+                        "Add structured logs, execution metrics and worker health monitoring.",
+                        "Build fault-injection tools that terminate workers and simulate database failures.",
+                        "Run load tests to measure throughput, queue latency and recovery time.",
                     ],
                 },
             ],
             "target_roles": [
-                {"role": "Backend engineer", "how_it_helps": "Queue state, retries, timeouts and worker coordination are core backend work."},
-                {"role": "Distributed systems engineer", "how_it_helps": "You can discuss delivery guarantees, failure recovery and idempotency from a real test."},
-                {"role": "DevOps / SRE", "how_it_helps": "The dashboard, health signals and failure tests map directly to operating a job system."},
-                {"role": "Full-stack engineer", "how_it_helps": "You built both the worker infrastructure and the operator-facing monitoring UI."},
+                {
+                    "role": "Backend engineer",
+                    "how_it_helps": "You built job persistence, worker coordination, retries, scheduling and execution guarantees.",
+                },
+                {
+                    "role": "Distributed systems engineer",
+                    "how_it_helps": "You can explain delivery semantics, worker leases, concurrency control, idempotency and crash recovery.",
+                },
+                {
+                    "role": "DevOps / SRE engineer",
+                    "how_it_helps": "Worker monitoring, failure injection, load testing and operational dashboards demonstrate practical reliability engineering.",
+                },
             ],
             "resume_bullets": [
                 {
-                    "bullet": "Built a distributed task queue that processed {N} jobs with retries, visibility timeouts and a dead-letter path.",
-                    "example": "Built a distributed task queue that processed 100,000 sample jobs with exponential retries, visibility timeouts and a dead-letter queue.",
+                    "bullet": "Built a PostgreSQL-backed distributed task queue that processed {N} jobs using independent workers, retries and visibility timeouts.",
+                    "example": "Built a PostgreSQL-backed distributed task queue that processed 100,000 sample jobs using independent workers, exponential retries and a dead-letter queue.",
                 },
                 {
-                    "bullet": "Kept job side effects idempotent under at-least-once delivery and worker crashes.",
-                    "example": "Kept email-style job side effects idempotent under at-least-once delivery, so a worker crash and redelivery did not send duplicates.",
+                    "bullet": "Implemented at-least-once job delivery with heartbeat-based lease recovery and idempotency protection against duplicate execution.",
+                    "example": "",
                 },
                 {
-                    "bullet": "Load-tested worker failure and recovered abandoned jobs without losing queued work.",
-                    "example": "Load-tested with workers killed mid-job; heartbeat-based reclamation returned abandoned jobs to the queue without losing work.",
+                    "bullet": "Developed an operator dashboard for monitoring queue depth, worker health, execution history and dead-letter jobs.",
+                    "example": "",
+                },
+                {
+                    "bullet": "Load-tested worker failure scenarios and measured {X} recovery time while maintaining job durability.",
+                    "example": "",
                 },
             ],
             "interview_points": [
                 {
-                    "question": "What delivery guarantee does your queue provide?",
-                    "answer": "At-least-once. A worker can crash after doing the work but before acknowledging it, so redelivery is possible. That is why handlers use idempotency keys. Exactly-once delivery is much harder and usually the wrong promise.",
+                    "question": "Why does the queue provide at-least-once delivery instead of exactly-once delivery?",
+                    "answer": "A worker can complete a job's side effect and crash before acknowledging success. The queue cannot always know whether the operation completed, so it may deliver the job again. At-least-once delivery accepts this possibility and relies on idempotent handlers to make repeated execution safe.",
                 },
                 {
-                    "question": "How do you know a worker is stuck rather than slow?",
-                    "answer": "Workers send heartbeats while processing. A visibility timeout extends while heartbeats arrive. If the timeout expires, the job is considered abandoned and can be reclaimed. The dashboard shows both heartbeat age and attempts.",
+                    "question": "How do you prevent two workers from claiming the same job?",
+                    "answer": "Use PostgreSQL transactions and row-level locking. A worker claims available jobs using FOR UPDATE SKIP LOCKED, updates their lease information and commits the transaction. Other workers skip rows that are already locked.",
                 },
                 {
-                    "question": "Why keep a dead-letter queue?",
-                    "answer": "A job that fails repeatedly should stop consuming worker time and become visible to an operator. The dead-letter queue keeps the payload, attempts and last error so the failure can be inspected and replayed after a fix.",
+                    "question": "How do you detect crashed workers?",
+                    "answer": "Workers periodically send heartbeats while processing jobs. Each claimed job has a lease expiry time. If a worker stops renewing its lease, the job becomes eligible for reclamation by another worker.",
+                },
+                {
+                    "question": "What happens when a job repeatedly fails?",
+                    "answer": "The queue retries it according to a configured policy, usually exponential backoff with jitter. After the maximum number of attempts, it moves to the dead-letter queue with its error history and payload preserved. An operator can inspect the failure and replay it after fixing the underlying issue.",
+                },
+                {
+                    "question": "How do you prevent duplicate side effects?",
+                    "answer": "Each job or logical operation has an idempotency key. The handler records successful execution against that key and checks it before repeating an operation. For database operations, this can be enforced using unique constraints and transactions. External APIs require their own idempotency support or a carefully designed outbox or reconciliation strategy.",
                 },
             ],
             "differentiators": [
-                "Heartbeat-based recovery for crashed workers, tested under load.",
-                "Idempotent side effects under at-least-once delivery.",
-                "An operator dashboard with queue depth, retries and worker health.",
+                "A PostgreSQL-backed queue that uses row-level locking instead of adding Redis or Kafka for appearance.",
+                "At-least-once delivery with heartbeat leases and idempotent handlers, proven under fault injection.",
+                "An operator dashboard with dead-letter replay and worker health, not just queue counts.",
+                "Load-test numbers for throughput, queue latency and recovery time after worker loss.",
             ],
         },
     ),
