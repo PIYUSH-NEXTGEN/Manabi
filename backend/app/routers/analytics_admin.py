@@ -4,7 +4,7 @@ from datetime import UTC, date, datetime, time, timedelta, timezone
 from typing import Literal
 
 from fastapi import APIRouter, Query, Response
-from sqlalchemy import case, func, select, union
+from sqlalchemy import Date, case, cast, func, select, text, union
 
 from app import schemas
 from app.config import get_settings
@@ -196,13 +196,24 @@ def analytics(
         )
     ) or 0
     if period == "all":
-        all_time_returning = db.scalar(
-            select(func.count()).select_from(
-                select(VisitorActivity.visitor_id)
-                .group_by(VisitorActivity.visitor_id)
-                .having(func.count(func.distinct(VisitorActivity.day)) > 1)
-                .subquery()
+        if db.get_bind().dialect.name == "postgresql":
+            first_seen_day = cast(
+                Visitor.first_seen + text("INTERVAL '330 minutes'"), Date
             )
+            last_seen_day = cast(
+                Visitor.last_seen + text("INTERVAL '330 minutes'"), Date
+            )
+        else:
+            first_seen_day = func.date(Visitor.first_seen, "+330 minutes")
+            last_seen_day = func.date(Visitor.last_seen, "+330 minutes")
+        returning_visitors = union(
+            select(VisitorActivity.visitor_id)
+            .group_by(VisitorActivity.visitor_id)
+            .having(func.count(func.distinct(VisitorActivity.day)) > 1),
+            select(Visitor.visitor_id).where(last_seen_day > first_seen_day),
+        ).subquery()
+        all_time_returning = db.scalar(
+            select(func.count()).select_from(returning_visitors)
         ) or 0
         current = {
             "label": "All time",
@@ -333,7 +344,7 @@ def analytics(
     return {
         "period": period,
         "timezone": "Asia/Kolkata",
-        "history_note": "Old daily rows retain UTC date labels because the database did not store individual event timestamps. All new activity and page views use IST day buckets.",
+        "history_note": "Old daily rows retain UTC date labels because the database did not store individual event timestamps. All new activity and page views use IST day buckets. For older visitors without daily activity markers, returning visits are inferred when first_seen and last_seen fall on different IST dates; a session spanning midnight can count as a return.",
         "current": current,
         "online_now": int(online),
         "all_time_visitors": int(all_time_visitors),

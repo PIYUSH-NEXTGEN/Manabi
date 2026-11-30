@@ -159,3 +159,50 @@ def test_analytics_requires_admin(client, db_session):
 
     res = client.get("/api/admin/analytics?period=day&page_limit=25")
     assert res.status_code == 401
+
+
+def test_all_time_returning_includes_legacy_visitor_timestamps(
+    client, db_session, admin
+):
+    now = datetime.now(UTC).replace(tzinfo=None)
+    today_ist = datetime.now(UTC).astimezone(INDIA_TIMEZONE).date()
+    db_session.add_all(
+        [
+            Visitor(
+                visitor_id="legacy-returner",
+                first_seen=now - timedelta(days=10),
+                last_seen=now,
+            ),
+            Visitor(
+                visitor_id="activity-returner",
+                first_seen=now,
+                last_seen=now,
+            ),
+            VisitorActivity(
+                visitor_id="activity-returner",
+                day=today_ist - timedelta(days=1),
+                day_timezone="IST",
+            ),
+            VisitorActivity(
+                visitor_id="activity-returner",
+                day=today_ist,
+                day_timezone="IST",
+            ),
+            Visitor(
+                visitor_id="same-day-heartbeat",
+                first_seen=now,
+                last_seen=now + timedelta(minutes=1),
+            ),
+            VisitorActivity(
+                visitor_id="same-day-heartbeat",
+                day=today_ist,
+                day_timezone="IST",
+            ),
+        ]
+    )
+    db_session.commit()
+
+    response = client.get("/api/admin/analytics?period=all&page_limit=25")
+
+    assert response.status_code == 200
+    assert response.json()["current"]["returning_visitors"] == 2
