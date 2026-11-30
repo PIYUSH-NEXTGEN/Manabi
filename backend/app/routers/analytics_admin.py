@@ -9,7 +9,20 @@ from sqlalchemy import func, select
 from app import schemas
 from app.config import get_settings
 from app.deps import AdminUser, DB
-from app.models import PageView, Visitor, VisitorActivity
+from app.models import (
+    STATUS_PUBLISHED,
+    VERIFICATION_NEEDS_REVIEW,
+    VERIFICATION_VERIFIED,
+    PageView,
+    Problem,
+    ProblemStar,
+    Project,
+    ProjectReport,
+    ProjectStar,
+    User,
+    Visitor,
+    VisitorActivity,
+)
 from app.routers.visitors import _utcnow
 from app.services.ratelimit import RateLimiter, rate_limited
 
@@ -98,7 +111,14 @@ def analytics(
             )
             .scalar_subquery()
         )
-        unique, new, views = db.execute(select(active, new_visitors, page_views)).one()
+        new_users = (
+            select(func.count(User.id))
+            .where(User.created_at >= start_dt, User.created_at < end_dt)
+            .scalar_subquery()
+        )
+        unique, new, views, signups = db.execute(
+            select(active, new_visitors, page_views, new_users)
+        ).one()
         series.append(
             {
                 "label": label,
@@ -106,6 +126,7 @@ def analytics(
                 "new_visitors": int(new or 0),
                 "returning_visitors": max(0, int(unique or 0) - int(new or 0)),
                 "page_views": int(views or 0),
+                "new_users": int(signups or 0),
             }
         )
 
@@ -116,8 +137,65 @@ def analytics(
     ) or 0
     all_time_visitors = db.scalar(select(func.count()).select_from(Visitor)) or 0
     all_time_views = db.scalar(select(func.coalesce(func.sum(PageView.count), 0))) or 0
+    online_users = db.scalar(
+        select(func.count(func.distinct(Visitor.user_id))).where(
+            Visitor.last_seen >= online_since,
+            Visitor.user_id.is_not(None),
+        )
+    ) or 0
     current = series[-1]
     active_start, active_end, _ = buckets[-1]
+    active_start_dt = datetime.combine(
+        active_start, time.min, tzinfo=INDIA_TIMEZONE
+    ).astimezone(UTC).replace(tzinfo=None)
+    active_end_dt = datetime.combine(
+        active_end, time.min, tzinfo=INDIA_TIMEZONE
+    ).astimezone(UTC).replace(tzinfo=None)
+    signed_in_visitors = db.scalar(
+        select(func.count(func.distinct(VisitorActivity.visitor_id)))
+        .join(Visitor, Visitor.visitor_id == VisitorActivity.visitor_id)
+        .where(
+            VisitorActivity.day >= active_start,
+            VisitorActivity.day < active_end,
+            VisitorActivity.day_timezone.in_(("UTC", "IST")),
+            Visitor.user_id.is_not(None),
+        )
+    ) or 0
+    community = db.execute(
+        select(
+            select(func.count(User.id)).scalar_subquery(),
+            select(func.count(Project.id))
+            .where(
+                Project.created_at >= active_start_dt,
+                Project.created_at < active_end_dt,
+            )
+            .scalar_subquery(),
+            select(func.count(Project.id)).scalar_subquery(),
+            select(func.count(Project.id))
+            .where(Project.verification_status == VERIFICATION_VERIFIED)
+            .scalar_subquery(),
+            select(func.count(Project.id))
+            .where(Project.verification_status == VERIFICATION_NEEDS_REVIEW)
+            .scalar_subquery(),
+            select(func.count(Problem.id))
+            .where(Problem.status == STATUS_PUBLISHED)
+            .scalar_subquery(),
+            select(func.count(ProjectStar.id)).scalar_subquery(),
+            select(func.count(ProblemStar.id)).scalar_subquery(),
+            select(func.count(ProjectReport.id)).scalar_subquery(),
+        )
+    ).one()
+    (
+        total_users,
+        new_projects,
+        all_time_projects,
+        verified_projects,
+        pending_projects,
+        all_time_problems,
+        project_stars,
+        problem_stars,
+        all_time_reports,
+    ) = (int(value or 0) for value in community)
     top_pages = db.execute(
         select(PageView.path, func.sum(PageView.count).label("views"))
         .where(
@@ -150,6 +228,16 @@ def analytics(
         "online_now": int(online),
         "all_time_visitors": int(all_time_visitors),
         "all_time_page_views": int(all_time_views),
+        "online_users": int(online_users),
+        "signed_in_visitors": int(signed_in_visitors),
+        "total_users": int(total_users),
+        "new_projects": int(new_projects),
+        "all_time_projects": int(all_time_projects),
+        "verified_projects": int(verified_projects),
+        "pending_projects": int(pending_projects),
+        "all_time_problems": int(all_time_problems),
+        "all_time_stars": int(project_stars) + int(problem_stars),
+        "all_time_reports": int(all_time_reports),
         "series": series,
         "top_pages": [
             {"path": path, "page_views": int(views)} for path, views in top_pages

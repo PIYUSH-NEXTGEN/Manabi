@@ -383,6 +383,7 @@ class AdminAnalyticsBucket(BaseModel):
     new_visitors: int
     returning_visitors: int
     page_views: int
+    new_users: int
 
 
 class AdminAnalyticsPage(BaseModel):
@@ -401,6 +402,18 @@ class AdminAnalyticsOut(BaseModel):
     series: list[AdminAnalyticsBucket]
     top_pages: list[AdminAnalyticsPage]
     top_pages_total: int
+
+    # Community and audience counters, all derived from the same database.
+    online_users: int
+    signed_in_visitors: int
+    total_users: int
+    new_projects: int
+    all_time_projects: int
+    verified_projects: int
+    pending_projects: int
+    all_time_problems: int
+    all_time_stars: int
+    all_time_reports: int
 
 
 class PageViewIn(BaseModel):

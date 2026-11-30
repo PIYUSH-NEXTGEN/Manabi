@@ -1613,6 +1613,10 @@
           "page_views": {
             "type": "integer",
             "title": "Page Views"
+          },
+          "new_users": {
+            "type": "integer",
+            "title": "New Users"
           }
         },
         "type": "object",
@@ -1621,7 +1625,8 @@
           "unique_visitors",
           "new_visitors",
           "returning_visitors",
-          "page_views"
+          "page_views",
+          "new_users"
         ],
         "title": "AdminAnalyticsBucket"
       },
@@ -1676,6 +1681,46 @@
           "top_pages_total": {
             "type": "integer",
             "title": "Top Pages Total"
+          },
+          "online_users": {
+            "type": "integer",
+            "title": "Online Users"
+          },
+          "signed_in_visitors": {
+            "type": "integer",
+            "title": "Signed In Visitors"
+          },
+          "total_users": {
+            "type": "integer",
+            "title": "Total Users"
+          },
+          "new_projects": {
+            "type": "integer",
+            "title": "New Projects"
+          },
+          "all_time_projects": {
+            "type": "integer",
+            "title": "All Time Projects"
+          },
+          "verified_projects": {
+            "type": "integer",
+            "title": "Verified Projects"
+          },
+          "pending_projects": {
+            "type": "integer",
+            "title": "Pending Projects"
+          },
+          "all_time_problems": {
+            "type": "integer",
+            "title": "All Time Problems"
+          },
+          "all_time_stars": {
+            "type": "integer",
+            "title": "All Time Stars"
+          },
+          "all_time_reports": {
+            "type": "integer",
+            "title": "All Time Reports"
           }
         },
         "type": "object",
@@ -1689,7 +1734,17 @@
           "all_time_page_views",
           "series",
           "top_pages",
-          "top_pages_total"
+          "top_pages_total",
+          "online_users",
+          "signed_in_visitors",
+          "total_users",
+          "new_projects",
+          "all_time_projects",
+          "verified_projects",
+          "pending_projects",
+          "all_time_problems",
+          "all_time_stars",
+          "all_time_reports"
         ],
         "title": "AdminAnalyticsOut"
       },

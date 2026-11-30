@@ -559,6 +559,8 @@ export interface components {
             returning_visitors: number;
             /** Page Views */
             page_views: number;
+            /** New Users */
+            new_users: number;
         };
         /** AdminAnalyticsOut */
         AdminAnalyticsOut: {
@@ -584,6 +586,26 @@ export interface components {
             top_pages: components["schemas"]["AdminAnalyticsPage"][];
             /** Top Pages Total */
             top_pages_total: number;
+            /** Online Users */
+            online_users: number;
+            /** Signed In Visitors */
+            signed_in_visitors: number;
+            /** Total Users */
+            total_users: number;
+            /** New Projects */
+            new_projects: number;
+            /** All Time Projects */
+            all_time_projects: number;
+            /** Verified Projects */
+            verified_projects: number;
+            /** Pending Projects */
+            pending_projects: number;
+            /** All Time Problems */
+            all_time_problems: number;
+            /** All Time Stars */
+            all_time_stars: number;
+            /** All Time Reports */
+            all_time_reports: number;
         };
         /** AdminAnalyticsPage */
         AdminAnalyticsPage: {
