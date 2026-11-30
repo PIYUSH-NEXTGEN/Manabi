@@ -129,13 +129,26 @@ async def _fetch_json(path: str, token: str | None, params: dict | None = None):
                 },
             )
             raise GitHubError(502, "GitHub returned an invalid response")
+    if response.status_code == 401:
+        logger.warning(
+            "GitHub authorization rejected path=%s",
+            path,
+            extra={
+                "event": "external_api_auth_failed",
+                "operation": "github_fetch",
+                "path": path,
+                "status": response.status_code,
+            },
+        )
+        raise GitHubError(401, "GitHub authorization expired")
     if response.status_code == 404:
         logger.debug("GitHub not found path=%s", path)
         raise GitHubError(404, "Not found on GitHub")
-    if response.status_code == 403:
+    if response.status_code in (403, 429):
         logger.warning(
-            "GitHub rate limit reached path=%s",
+            "GitHub rate limit reached path=%s status=%s",
             path,
+            response.status_code,
             extra={
                 "event": "external_api_rate_limited",
                 "operation": "github_fetch",
@@ -230,13 +243,26 @@ async def fetch_contributors(owner: str, name: str, token: str | None = None) ->
     if response.status_code in (200, 204):
         data = response.json() if response.status_code == 200 else []
         return data if isinstance(data, list) else []
-    if response.status_code == 404:
-        return []
-    if response.status_code == 403:
+    if response.status_code == 401:
         logger.warning(
-            "GitHub rate limit reached repo=%s/%s",
+            "GitHub authorization rejected repo=%s/%s",
             owner,
             name,
+            extra={
+                "event": "external_api_auth_failed",
+                "operation": "github_contributors",
+                "status": response.status_code,
+            },
+        )
+        raise GitHubError(401, "GitHub authorization expired")
+    if response.status_code == 404:
+        return []
+    if response.status_code in (403, 429):
+        logger.warning(
+            "GitHub rate limit reached repo=%s/%s status=%s",
+            owner,
+            name,
+            response.status_code,
             extra={
                 "event": "external_api_rate_limited",
                 "operation": "github_contributors",

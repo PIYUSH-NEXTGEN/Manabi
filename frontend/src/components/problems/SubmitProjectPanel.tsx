@@ -30,6 +30,8 @@ const ERROR_MESSAGES: Record<string, string> = {
   repo_not_available: 'This repository is archived or disabled and cannot accept submissions.',
   not_repo_owner: 'You can only submit repositories you own',
   github_rate_limited: 'GitHub rate limit reached. Try again in a few minutes.',
+  github_reauth_required:
+    'Your GitHub authorization has expired. Sign in with GitHub again, then retry.',
   github_unavailable: 'GitHub is not reachable right now. Try again shortly.',
   not_relevant: 'Your project was rejected by the automatic relevance check. The reasons below explain everything that can cause a rejection.',
   readme_required: 'Your project was rejected: the repository has no README. Add one that explains the project, then submit again.',
@@ -95,6 +97,7 @@ export function SubmitProjectPanel({
   const [repoError, setRepoError] = useState<string | null>(null);
   const [demoError, setDemoError] = useState<string | null>(null);
   const [submitError, setSubmitError] = useState<string | null>(null);
+  const [submitErrorCode, setSubmitErrorCode] = useState<string | null>(null);
   const [submitRetryAfter, setSubmitRetryAfter] = useState<number | null>(null);
   const [submitReasons, setSubmitReasons] = useState<string[]>([]);
   const [submitted, setSubmitted] = useState<ProjectOut | null>(null);
@@ -163,6 +166,7 @@ export function SubmitProjectPanel({
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setSubmitError(null);
+    setSubmitErrorCode(null);
     setSubmitReasons([]);
     setRepoError(null);
     setDemoError(null);
@@ -202,11 +206,13 @@ export function SubmitProjectPanel({
           setDemoUrl('');
           setRepoError(null);
           setDemoError(null);
+          setSubmitErrorCode(null);
           setOpenForContributors(false);
           toast('Submission received.');
         },
         onError: (error) => {
           setSubmitError(errorMessageFor(error));
+          setSubmitErrorCode(error instanceof ApiError ? error.code : null);
           setSubmitReasons(rejectReasons(error));
           setSubmitRetryAfter(
             error instanceof ApiError ? error.retryAfterSeconds : null,
@@ -309,6 +315,14 @@ export function SubmitProjectPanel({
               {submitReasons.length > 0 ? 'Your project was rejected' : 'Submission failed'}
             </p>
             <p className="text-body leading-snug">{submitError}</p>
+            {submitErrorCode === 'github_reauth_required' ? (
+              <a
+                href={loginUrl()}
+                className={cx(buttonClasses('secondary'), 'self-start')}
+              >
+                Sign in with GitHub again
+              </a>
+            ) : null}
             {submitRetryAfter != null ? (
               <RetryCountdown seconds={submitRetryAfter} />
             ) : null}

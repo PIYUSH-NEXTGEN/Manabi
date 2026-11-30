@@ -357,6 +357,32 @@ def test_submit_project_github_rate_limited_503(db_session, client, user, proble
         assert res.json()["detail"]["code"] == "github_rate_limited"
 
 
+def test_submit_project_github_unauthorized_requires_reauth(db_session, client, user, problem):
+    with respx.mock(assert_all_called=False) as mock:
+        mock.get("https://api.github.com/repos/octocat/expired").mock(
+            return_value=HTTPResponse(401, json={"message": "Bad credentials"})
+        )
+        res = client.post(
+            f"/api/problems/{problem.id}/projects",
+            json={"repo_url": "https://github.com/octocat/expired", "solution_summary": SUMMARY},
+        )
+        assert res.status_code == 401
+        assert res.json()["detail"]["code"] == "github_reauth_required"
+
+
+def test_submit_project_github_secondary_rate_limit_429(db_session, client, user, problem):
+    with respx.mock(assert_all_called=False) as mock:
+        mock.get("https://api.github.com/repos/octocat/throttled").mock(
+            return_value=HTTPResponse(429, json={"message": "secondary rate limit"})
+        )
+        res = client.post(
+            f"/api/problems/{problem.id}/projects",
+            json={"repo_url": "https://github.com/octocat/throttled", "solution_summary": SUMMARY},
+        )
+        assert res.status_code == 503
+        assert res.json()["detail"]["code"] == "github_rate_limited"
+
+
 def test_submit_project_fork_rejected_422(db_session, client, user, problem):
     payload = dict(REPO_PAYLOAD, fork=True)
     with respx.mock(assert_all_called=False) as mock:

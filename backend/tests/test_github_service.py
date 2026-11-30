@@ -47,6 +47,28 @@ async def test_fetch_json_maps_transport_failure_to_502():
 
 
 @pytest.mark.anyio
+async def test_fetch_json_maps_unauthorized_to_401():
+    with respx.mock(assert_all_called=False) as mock:
+        mock.get("https://api.github.com/repos/o/r").mock(
+            return_value=HTTPResponse(401, json={"message": "Bad credentials"})
+        )
+        with pytest.raises(GitHubError) as caught:
+            await github.get_repo("o", "r", token="expired")
+    assert caught.value.status == 401
+
+
+@pytest.mark.anyio
+async def test_fetch_json_maps_429_to_rate_limit():
+    with respx.mock(assert_all_called=False) as mock:
+        mock.get("https://api.github.com/repos/o/r").mock(
+            return_value=HTTPResponse(429, json={"message": "secondary rate limit"})
+        )
+        with pytest.raises(GitHubError) as caught:
+            await github.get_repo("o", "r", token="tok")
+    assert caught.value.status == 403
+
+
+@pytest.mark.anyio
 async def test_user_signals_aggregate_languages_and_topics():
     repos = [
         {"name": "alpha", "language": "Python", "owner": {"login": "octo"}},

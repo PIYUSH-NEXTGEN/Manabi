@@ -192,6 +192,36 @@ describe('SubmitProjectPanel', () => {
     );
   });
 
+  it('offers GitHub re-login when the stored authorization has expired', async () => {
+    const user = userEvent.setup();
+    server.use(
+      http.get('*/api/auth/me', () => HttpResponse.json(LOGGED_IN)),
+      http.post('*/api/problems/1/projects', () =>
+        HttpResponse.json(
+          {
+            detail: {
+              code: 'github_reauth_required',
+              message: 'Your GitHub authorization has expired. Sign in with GitHub again, then retry.',
+            },
+          },
+          { status: 401 },
+        ),
+      ),
+    );
+    renderPanel();
+
+    await screen.findByLabelText(REPO_LABEL);
+    await user.type(screen.getByLabelText(REPO_LABEL), 'https://github.com/owner/name');
+    await user.click(screen.getByRole('button', { name: 'Submit project' }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Your GitHub authorization has expired',
+    );
+    expect(
+      screen.getByRole('link', { name: 'Sign in with GitHub again' }),
+    ).toHaveAttribute('href', '/api/auth/github/login');
+  });
+
   it('shows the accepted panel with a link to the project page', async () => {
     const user = userEvent.setup();
     server.use(

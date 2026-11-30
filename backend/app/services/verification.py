@@ -203,6 +203,8 @@ async def _repo_facts(owner: str, name: str, token: str | None) -> RepoFacts:
     try:
         repo = await github.get_repo(owner, name, token)
     except GitHubError as exc:
+        if exc.status == 401:
+            raise github_reauth_required()
         if exc.status == 404:
             raise SubmissionError(
                 422, "repo_not_found", "Repository not found on GitHub or not public."
@@ -265,6 +267,8 @@ async def _ownership_via_contributors(facts: RepoFacts, user: User, token: str |
     try:
         contributors = await github.fetch_contributors(facts.owner_login, facts.name, token)
     except GitHubError as exc:
+        if exc.status == 401:
+            raise github_reauth_required()
         if exc.status == 403:
             raise SubmissionError(
                 503, "github_rate_limited", "GitHub rate limit reached. Try again shortly."
@@ -296,6 +300,14 @@ def reject_not_owner() -> SubmissionError:
         403,
         "not_repo_owner",
         "You can only submit repositories you own",
+    )
+
+
+def github_reauth_required() -> SubmissionError:
+    return SubmissionError(
+        401,
+        "github_reauth_required",
+        "Your GitHub authorization has expired. Sign in with GitHub again, then retry.",
     )
 
 
@@ -976,6 +988,12 @@ async def reverify_after_summary_edit(db, project: Project, problem: Problem, us
             project.verification_status = VERIFICATION_NEEDS_REVIEW
             db.commit()
             return
+        if exc.status == 401:
+            raise github_reauth_required()
+        if exc.status == 403:
+            raise SubmissionError(
+                503, "github_rate_limited", "GitHub rate limit reached. Try again shortly."
+            )
         raise SubmissionError(503, "github_unavailable", "GitHub is not reachable right now. Try again shortly.")
     facts = RepoFacts.from_repo(repo)
     readme = await github.fetch_readme_text(facts.owner_login, facts.name, token)
