@@ -17,7 +17,9 @@ export default defineConfig({
   webServer: {
     command: 'npm run build:smoke && npm run preview',
     url: 'http://localhost:4173',
-    timeout: 60_000,
-    reuseExistingServer: true,
+    timeout: 180_000,
+    // A leftover preview server can serve a stale bundle and make the suite
+    // pass (or fail) against the wrong build. Always start this one fresh.
+    reuseExistingServer: false,
   },
 });

@@ -14,6 +14,7 @@ from sqlalchemy.exc import OperationalError, TimeoutError as SATimeoutError
 from app.config import get_settings
 from app.db import get_engine
 from app.logging_config import configure_logging, request_id_var
+from app.services.alerting import notify
 
 logger = logging.getLogger(__name__)
 
@@ -94,6 +95,23 @@ def guard_deploy_secrets(settings) -> None:
         )
 
 
+def guard_test_database(settings) -> None:
+    """Tests must never migrate a real database.
+
+    ``pytest`` sets APP_ENV=test in ``tests/conftest.py``. If a developer's
+    shell or ``.env`` still supplies a Postgres URL, startup would otherwise
+    run Alembic against that database. Fail loudly instead.
+    """
+    if getattr(settings, "APP_ENV", "") != "test":
+        return
+    database_url = str(getattr(settings, "DATABASE_URL", "")).strip().lower()
+    if not database_url.startswith("sqlite"):
+        raise RuntimeError(
+            "APP_ENV=test requires a SQLite DATABASE_URL. Refusing to touch a "
+            "non-SQLite database from the test suite."
+        )
+
+
 def _database_kind() -> str:
     """Deployment-safe database label: never include credentials or the URL."""
     url = str(get_settings().DATABASE_URL).strip().lower()
@@ -110,7 +128,9 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
     from app.db import Base, normalized_database_url
 
     try:
-        database_url = normalized_database_url(get_settings().DATABASE_URL)
+        settings = get_settings()
+        guard_test_database(settings)
+        database_url = normalized_database_url(settings.DATABASE_URL)
         if database_url.startswith("sqlite"):
             # Local dev / tests keep the create-all convenience. Production
             # (Postgres) must never silently diverge from migrations (§6.1).
@@ -200,6 +220,11 @@ async def unhandled_exception_handler(request: Request, exc: Exception) -> JSONR
         },
         exc_info=(type(exc), exc, exc.__traceback__),
     )
+    notify(
+        "unhandled_exception",
+        f"{type(exc).__name__} on {getattr(request, 'method', '?')} {_safe_path(request)}",
+        request_id,
+    )
     return JSONResponse(
         status_code=500,
         content={
@@ -226,6 +251,11 @@ async def database_unavailable_handler(
             "error_type": type(exc).__name__,
         },
         exc_info=(type(exc), exc, exc.__traceback__),
+    )
+    notify(
+        "database_unavailable",
+        f"{type(exc).__name__} on {getattr(request, 'method', '?')} {_safe_path(request)}",
+        request_id,
     )
     return JSONResponse(
         status_code=503,

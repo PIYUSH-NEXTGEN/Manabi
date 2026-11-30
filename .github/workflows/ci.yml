@@ -26,8 +26,10 @@ jobs:
         working-directory: backend
         env:
           DATABASE_URL: "sqlite:////tmp/ci-smoke.db"
-      - name: Backend tests (mock LLM, in-memory SQLite)
-        run: python -m pytest -q
+      - name: Backend tests (mock LLM, SQLite, coverage gate)
+        run: >
+          python -m pytest -q
+          --cov=app --cov-report=term-missing --cov-fail-under=90
         working-directory: backend
         env:
           LLM_PROVIDER: mock
@@ -69,6 +71,27 @@ jobs:
         env:
           DATABASE_URL: postgresql://manabi:manabi-ci-only@localhost:5432/manabi_ci
 
+  keepalive-worker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@eef61447b9ff4aafe5dcd4e0bbf5d482be7e7871 # v4.2.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .node-version
+          cache: npm
+          cache-dependency-path: keepalive-worker/package-lock.json
+      - name: Install worker deps
+        run: npm ci
+        working-directory: keepalive-worker
+      - name: Typecheck worker
+        run: npm run typecheck
+        working-directory: keepalive-worker
+      - name: Worker tests
+        run: npm test
+        working-directory: keepalive-worker
+
   frontend:
     runs-on: ubuntu-latest
     steps:
@@ -86,8 +109,8 @@ jobs:
       - name: Typecheck + production build
         run: npm run build
         working-directory: frontend
-      - name: Unit tests
-        run: npm test
+      - name: Unit tests with coverage gate
+        run: npm run test:coverage
         working-directory: frontend
       - name: Install Playwright browser
         run: npx playwright install --with-deps chromium

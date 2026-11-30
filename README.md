@@ -271,6 +271,7 @@ people touch:
 | `CLIENT_ERROR_RATE_LIMIT_PER_HOUR` | 60 | Browser error reports per client IP per hour |
 | `LOG_LEVEL` / `LOG_FORMAT` | `INFO` / auto | Structured logs: JSON in production, text elsewhere |
 | `SLOW_REQUEST_MS` / `APP_VERSION` | 2000 / empty | Slow-request warning threshold and release stamp for log correlation |
+| `ALERT_WEBHOOK_URL` / `ALERT_MIN_INTERVAL_SECONDS` | empty / 60 | Optional Slack-compatible webhook for unhandled 5xx and database outages; delivery is throttled and never blocks a response |
 
 Rate limits are stored in the database (`rate_limit_hits` table), so they
 survive restarts and hold under multiple workers. Every 429 response carries a
@@ -294,6 +295,7 @@ documented in `backend/.env.example`; change them only for a deliberate reason.
 # Frontend (from frontend/)
 npm run typecheck   # tsc --noEmit
 npm test            # Vitest unit/integration
+npm run test:coverage  # Vitest with coverage thresholds
 npm run build       # typecheck + production bundle
 npm run e2e         # Playwright smoke; builds and serves an MSW-mocked app
 ```
@@ -314,9 +316,10 @@ match the surrounding style. The frontend type check is `npm run typecheck`
 
 `.github/workflows/ci.yml` runs on every push and pull request: SQLite and
 Postgres Alembic migration smoke checks, the backend suite (Python 3.12, mock
-LLM, in-memory SQLite), plus the frontend `npm run build` (typecheck + bundle),
-Vitest, and the Playwright smoke test on Chromium. The frontend job reads the
-pinned Node version from `.node-version`.
+LLM, SQLite, 90% coverage floor), plus the frontend `npm run build` (typecheck
++ bundle), Vitest with coverage thresholds, and the Playwright tests on
+Chromium. A separate job typechecks and tests the keepalive worker. The
+frontend and worker jobs read the pinned Node version from `.node-version`.
 
 ## Deploy
 

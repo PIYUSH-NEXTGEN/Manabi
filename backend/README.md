@@ -108,7 +108,7 @@ an LLM outage.
 - **Stats:** `GET /api/stats`
 - **Admin analytics:** `GET /api/admin/analytics?period=day|week|month` (admin only; aggregate visitor, return-visit and page-view counts)
 - **Admin:** `GET /api/admin/submissions`, `POST /api/admin/submissions/{id}/approve|reject`, `POST /api/admin/problems/{id}/goal` (admin)
-- **Observability:** `POST /api/client-errors` (public, rate limited; logs only)
+- **Observability:** `POST /api/client-errors` (public, rate limited; logs only); optional `ALERT_WEBHOOK_URL` for throttled 5xx alerts
 
 Full machine-readable contract: `docs/openapi.json` (regenerate from `backend/`
 with `.venv/bin/python scripts/export_openapi.py`).

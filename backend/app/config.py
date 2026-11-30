@@ -123,6 +123,11 @@ class Settings(BaseSettings):
     # Public client-error reports are bounded, truncated, and rate limited per
     # IP so the reporting channel cannot be used to flood logs.
     CLIENT_ERROR_RATE_LIMIT_PER_HOUR: int = 60
+    # Optional Slack-compatible webhook for unhandled 5xx and database
+    # outages. Empty disables alerts; delivery is fire-and-forget and
+    # throttled per event so an outage cannot flood the channel.
+    ALERT_WEBHOOK_URL: str = ""
+    ALERT_MIN_INTERVAL_SECONDS: int = 60
     # Anonymous presence heartbeat: a browser pings once a minute, and a
     # visitor counts as online while last_seen is inside this window.
     PRESENCE_ONLINE_WINDOW_SECONDS: int = 300

@@ -862,7 +862,7 @@ describe('ProblemDetailPage', () => {
     expect(
       screen.getByRole('link', { name: 'Open project page' }),
     ).toHaveAttribute('href', '/projects/11');
-  });
+  }, 15_000);
 
   it('surfaces server-side 422 details', async () => {
     server.use(

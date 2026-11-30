@@ -28,6 +28,7 @@ Note any docs that need an update in the same PR. The usual suspects are README.
 
 - [ ] The change is scoped to one reasonable goal
 - [ ] Backend and/or frontend tests cover the changed behavior
+- [ ] If this fixes a reported bug, I added a regression test that fails without the fix, and linked the issue (or explained why a test is not practical)
 - [ ] I ran the relevant test, typecheck, and build commands for the side I changed
 - [ ] If the API changed, I regenerated `docs/openapi.json` and the frontend types
 - [ ] I did not introduce public tests that touch other people's accounts or data

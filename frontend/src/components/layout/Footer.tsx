@@ -126,7 +126,7 @@ export function Footer() {
         >
           {FOOTER_COLUMNS.map((column) => (
             <div key={column.heading}>
-              <h2 className="text-[0.8125rem] font-normal text-[#a6a49b]">
+              <h2 className="text-[0.8125rem] font-normal text-muted">
                 {column.heading}
               </h2>
 

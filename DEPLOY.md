@@ -485,6 +485,14 @@ text. Every line carries `timestamp`, `level`, `service`, `environment`,
   production builds to `POST /api/client-errors`. Reports are bounded, logged,
   and rate limited per IP; nothing is persisted.
 - `/api/health*` exposes only a status string.
+- Set `ALERT_WEBHOOK_URL` to a Slack-compatible webhook to receive a short
+  message for unhandled 5xx responses and database outages. Delivery is
+  fire-and-forget and throttled per event (`ALERT_MIN_INTERVAL_SECONDS`), so a
+  broken webhook cannot delay an error response or flood the channel. Alerts
+  are optional; logs remain the source of truth.
+- Client-side crashes are logged through `POST /api/client-errors`, not sent to
+  the webhook. Alert on the `client_error` log event at the platform level if
+  you need paging for browser failures.
 - There are no metrics, tracing, or bundled APM. Use the platform (or an
   external monitor) for availability, latency, 5xx-rate, and database alerts on
   `/api/health/ready`. Log retention and alerting are platform responsibilities.

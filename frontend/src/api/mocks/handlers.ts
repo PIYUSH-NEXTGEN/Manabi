@@ -2,6 +2,29 @@ import { http, HttpResponse } from 'msw';
 import { GITHUB_REPO_URL_PATTERN, stripGitSuffix } from '@/lib/repoUrl';
 import { SOLUTION_SUMMARY_MAX } from '@/lib/limits';
 
+// E2E-only session switch. The smoke build runs with MSW, so a Playwright
+// test opts into a logged-in or admin session by seeding this key before the
+// app loads. Unit tests never set it, so they keep the logged-out default.
+const MOCK_USER_KEY = 'manabi-e2e-user';
+
+interface MockUser {
+  id: number;
+  username: string;
+  name: string;
+  avatar_url: string | null;
+  is_admin?: boolean;
+}
+
+function mockUser(): MockUser | null {
+  if (typeof window === 'undefined') return null;
+  try {
+    const raw = window.localStorage.getItem(MOCK_USER_KEY);
+    return raw ? (JSON.parse(raw) as MockUser) : null;
+  } catch {
+    return null;
+  }
+}
+
 const stats = {
   problems: 5,
   sources: 3,
@@ -326,9 +349,12 @@ function changeSubmissionStatus(id: number, status: string) {
 
 export const handlers = [
   http.get('*/api/health', () => HttpResponse.json({ status: 'ok' })),
-  http.get('*/api/auth/me', () =>
-    HttpResponse.json({ detail: 'Not authenticated' }, { status: 401 }),
-  ),
+  http.get('*/api/auth/me', () => {
+    const user = mockUser();
+    return user
+      ? HttpResponse.json(user)
+      : HttpResponse.json({ detail: 'Not authenticated' }, { status: 401 });
+  }),
   http.post('*/api/auth/logout', () => HttpResponse.json({})),
   http.get('*/api/stats', () => HttpResponse.json(stats)),
   http.post('*/api/visitors/heartbeat', () =>
@@ -561,9 +587,12 @@ export const handlers = [
         })),
     });
   }),
-  http.get('*/api/me/projects', () =>
-    HttpResponse.json({ detail: 'Not logged in' }, { status: 401 }),
-  ),
+  http.get('*/api/me/projects', () => {
+    const user = mockUser();
+    return user
+      ? HttpResponse.json([])
+      : HttpResponse.json({ detail: 'Not logged in' }, { status: 401 });
+  }),
   http.get('*/api/admin/submissions', ({ request }) =>
     HttpResponse.json(adminSubmissionsResponse(request)),
   ),
