@@ -590,6 +590,14 @@ export interface components {
             online_users: number;
             /** Signed In Visitors */
             signed_in_visitors: number;
+            /** Anonymous Visitors */
+            anonymous_visitors: number;
+            /** Problem Page Views */
+            problem_page_views: number;
+            /** Project Page Views */
+            project_page_views: number;
+            /** Other Page Views */
+            other_page_views: number;
             /** Total Users */
             total_users: number;
             /** New Projects */
@@ -600,6 +608,12 @@ export interface components {
             verified_projects: number;
             /** Pending Projects */
             pending_projects: number;
+            /** Rejected Projects */
+            rejected_projects: number;
+            /** Open Contributor Projects */
+            open_contributor_projects: number;
+            /** Completed Projects */
+            completed_projects: number;
             /** All Time Problems */
             all_time_problems: number;
             /** All Time Stars */

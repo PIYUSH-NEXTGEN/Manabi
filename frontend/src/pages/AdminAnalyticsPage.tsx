@@ -10,12 +10,15 @@ import {
   CalendarDays,
   ChartNoAxesCombined,
   ChevronDown,
+  CheckCircle2,
+  CircleX,
   Clock,
   Eye,
   Flag,
   FolderGit2,
   Gauge,
   Info,
+  GitPullRequest,
   RefreshCw,
   RotateCcw,
   ShieldCheck,
@@ -366,18 +369,20 @@ function KpiCard({
 function AudiencePanel({
   current,
   signedInVisitors,
+  anonymousVisitors,
   allTimeVisitors,
   reducedMotion,
 }: {
   current: AdminAnalyticsBucket;
   signedInVisitors: number;
+  anonymousVisitors: number;
   allTimeVisitors: number;
   reducedMotion: boolean;
 }) {
   const unique = current.unique_visitors;
-  const newShare = unique ? (current.new_visitors / unique) * 100 : 0;
-  const returningShare = unique ? 100 - newShare : 0;
-  const returningRate = unique ? (current.returning_visitors / unique) * 100 : 0;
+  const returningShare = unique ? (current.returning_visitors / unique) * 100 : 0;
+  const newShare = unique ? 100 - returningShare : 0;
+  const pagesPerVisitor = unique ? current.page_views / unique : 0;
 
   return (
     <motion.section
@@ -444,26 +449,167 @@ function AudiencePanel({
         </div>
       </div>
 
-      <dl className="mt-4 grid grid-cols-3 divide-x divide-line border-t border-line pt-4">
-        <div className="pr-3">
+      <dl className="mt-4 grid grid-cols-2 gap-y-4 border-t border-line pt-4 sm:grid-cols-4 sm:divide-x sm:divide-line">
+        <div className="sm:pr-3">
           <dt className={labelStyle}>Signed in</dt>
           <dd className="mt-1 font-display text-lg leading-none tabular-nums text-ink">
             {integer(signedInVisitors)}
           </dd>
         </div>
-        <div className="px-3">
-          <dt className={labelStyle}>Return rate</dt>
+        <div className="sm:px-3">
+          <dt className={labelStyle}>Anonymous</dt>
           <dd className="mt-1 font-display text-lg leading-none tabular-nums text-ink">
-            {percent(returningRate)}
+            {integer(anonymousVisitors)}
           </dd>
         </div>
-        <div className="pl-3">
+        <div className="sm:px-3">
+          <dt className={labelStyle}>Pages / visitor</dt>
+          <dd className="mt-1 font-display text-lg leading-none tabular-nums text-ink">
+            {pagesPerVisitor.toFixed(1)}
+          </dd>
+        </div>
+        <div className="sm:pl-3">
           <dt className={labelStyle}>All-time</dt>
           <dd className="mt-1 font-display text-lg leading-none tabular-nums text-ink">
             {integer(allTimeVisitors)}
           </dd>
         </div>
       </dl>
+    </motion.section>
+  );
+}
+
+function ContentInsightsPanel({
+  data,
+  period,
+  reducedMotion,
+}: {
+  data: AdminAnalyticsOut;
+  period: Period;
+  reducedMotion: boolean;
+}) {
+  const total = data.current.page_views;
+  const rows = [
+    { label: 'Problem pages', value: data.problem_page_views, icon: BookOpen },
+    { label: 'Project pages', value: data.project_page_views, icon: FolderGit2 },
+    { label: 'Other routes', value: data.other_page_views, icon: ChartNoAxesCombined },
+  ];
+  const periodLabel =
+    period === 'all' ? 'all time' : period === 'day' ? 'today' : period === 'week' ? 'this week' : 'this month';
+
+  return (
+    <motion.section
+      initial={reducedMotion ? false : { opacity: 0, y: 10 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.42, delay: 0.22, ease: entranceEase }}
+      className="rounded-card border border-line bg-sheet p-5 shadow-soft sm:p-6"
+    >
+      <div className="flex items-start justify-between gap-3">
+        <div>
+          <p className={labelStyle}>Content interest</p>
+          <h2 className="mt-1 font-display text-xl leading-tight tracking-[-0.02em] text-ink">
+            Where views go
+          </h2>
+        </div>
+        <span className="grid size-9 place-items-center rounded-xl border border-line bg-paper text-ink">
+          <Eye aria-hidden="true" size={16} strokeWidth={1.8} />
+        </span>
+      </div>
+      <div className="mt-4 flex h-2.5 overflow-hidden rounded-full bg-tint" aria-label={`Page view mix ${periodLabel}`}>
+        {rows.map((row) => (
+          <motion.span
+            key={row.label}
+            initial={reducedMotion ? false : { width: 0 }}
+            animate={{ width: `${total ? (row.value / total) * 100 : 0}%` }}
+            transition={{ duration: 0.55, ease: entranceEase }}
+            className="h-full bg-accent even:bg-sky-strong"
+          />
+        ))}
+      </div>
+      <div className="mt-3 space-y-1.5">
+        {rows.map(({ label, value, icon: Icon }, index) => (
+          <div key={label} className="flex items-center justify-between gap-3 rounded-lg px-2 py-1.5">
+            <span className="flex min-w-0 items-center gap-2 text-[0.75rem] text-ink-soft">
+              <Icon aria-hidden="true" size={14} className={index === 1 ? 'text-sky-strong' : 'text-muted'} />
+              <span className="truncate">{label}</span>
+            </span>
+            <span className="shrink-0 font-mono text-[0.75rem] font-semibold tabular-nums text-ink">
+              {integer(value)} <span className="font-normal text-muted">{percent(total ? (value / total) * 100 : 0)}</span>
+            </span>
+          </div>
+        ))}
+      </div>
+      <p className="mt-3 border-t border-line pt-3 text-[0.6875rem] leading-relaxed text-muted">
+        Route totals are grouped by URL pattern. Views are aggregate counts and are not linked to individual visitors.
+      </p>
+    </motion.section>
+  );
+}
+
+function ProjectOutcomesPanel({
+  data,
+  reducedMotion,
+}: {
+  data: AdminAnalyticsOut;
+  reducedMotion: boolean;
+}) {
+  const total = data.all_time_projects;
+  const verifiedRate = total ? (data.verified_projects / total) * 100 : 0;
+  const rows = [
+    { label: 'Verified', value: data.verified_projects, icon: CheckCircle2 },
+    { label: 'In review', value: data.pending_projects, icon: Clock },
+    { label: 'Rejected', value: data.rejected_projects, icon: CircleX },
+  ];
+
+  return (
+    <motion.section
+      initial={reducedMotion ? false : { opacity: 0, y: 10 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.42, delay: 0.26, ease: entranceEase }}
+      className="rounded-card border border-line bg-sheet p-5 shadow-soft sm:p-6"
+    >
+      <div className="flex items-start justify-between gap-3">
+        <div>
+          <p className={labelStyle}>Project outcomes · all time</p>
+          <h2 className="mt-1 font-display text-xl leading-tight tracking-[-0.02em] text-ink">
+            Submission health
+          </h2>
+        </div>
+        <span className="grid size-9 place-items-center rounded-xl border border-line bg-paper text-ink">
+          <GitPullRequest aria-hidden="true" size={16} strokeWidth={1.8} />
+        </span>
+      </div>
+      <div className="mt-4 flex h-2.5 overflow-hidden rounded-full bg-tint" aria-label={`${percent(verifiedRate)} of submissions verified`}>
+        <motion.span
+          initial={reducedMotion ? false : { width: 0 }}
+          animate={{ width: `${Math.min(100, verifiedRate)}%` }}
+          transition={{ duration: 0.55, ease: entranceEase }}
+          className="h-full bg-lime"
+        />
+      </div>
+      <div className="mt-3 space-y-1.5">
+        {rows.map(({ label, value, icon: Icon }) => (
+          <div key={label} className="flex items-center justify-between gap-3 rounded-lg px-2 py-1.5">
+            <span className="flex items-center gap-2 text-[0.75rem] text-ink-soft">
+              <Icon aria-hidden="true" size={14} className="text-muted" /> {label}
+            </span>
+            <span className="font-mono text-[0.75rem] font-semibold tabular-nums text-ink">{integer(value)}</span>
+          </div>
+        ))}
+      </div>
+      <div className="mt-3 grid grid-cols-2 gap-2 border-t border-line pt-3">
+        <div className="rounded-lg bg-paper px-3 py-2">
+          <p className={labelStyle}>Open to contributors</p>
+          <p className="mt-1 font-display text-lg leading-none tabular-nums text-ink">{integer(data.open_contributor_projects)}</p>
+        </div>
+        <div className="rounded-lg bg-paper px-3 py-2">
+          <p className={labelStyle}>Completed</p>
+          <p className="mt-1 font-display text-lg leading-none tabular-nums text-ink">{integer(data.completed_projects)}</p>
+        </div>
+      </div>
+      <p className="mt-3 text-[0.6875rem] leading-relaxed text-muted">
+        Verification counts show each submission’s current status; they are not a historical conversion funnel.
+      </p>
     </motion.section>
   );
 }
@@ -486,7 +632,7 @@ function CommunityPanel({
     { label: 'Reports', value: data.all_time_reports, icon: Flag },
   ];
   const periodLabel =
-    period === 'day' ? 'today' : period === 'week' ? 'this week' : 'this month';
+    period === 'all' ? 'all time' : period === 'day' ? 'today' : period === 'week' ? 'this week' : 'this month';
 
   return (
     <motion.section
@@ -967,7 +1113,8 @@ function InsightsPanel({
           Live from the database
         </p>
         <p className="mt-1 text-[0.6875rem] leading-relaxed text-ink-soft">
-          Counts refresh every 10 seconds. Day boundaries follow IST.
+          Counts refresh every {period === 'all' ? '60 seconds' : '10 seconds'}.{' '}
+          {period === 'all' ? 'History includes all stored records.' : 'Day boundaries follow IST.'}
         </p>
       </div>
     </motion.aside>
@@ -1153,6 +1300,10 @@ function DashboardSkeleton() {
         <Skeleton className="h-52" />
         <Skeleton className="h-52" />
       </div>
+      <div className="grid gap-3 lg:grid-cols-2">
+        <Skeleton className="h-64" />
+        <Skeleton className="h-64" />
+      </div>
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <Skeleton className="h-[26rem]" />
         <Skeleton className="h-[26rem]" />
@@ -1264,7 +1415,7 @@ export function AdminAnalyticsPage() {
               </span>
               <div>
                 <p className="text-[0.8125rem] font-semibold leading-tight text-ink">
-                  Live · every 10 sec
+                  Live · every {period === 'all' ? '60 sec' : '10 sec'}
                 </p>
                 <p className="mt-0.5 font-mono text-[0.625rem] uppercase tracking-[0.1em] text-muted">
                   {lastUpdated ? `Updated ${lastUpdated} IST` : 'Connecting'}
@@ -1381,12 +1532,28 @@ export function AdminAnalyticsPage() {
             <AudiencePanel
               current={data.current}
               signedInVisitors={data.signed_in_visitors}
+              anonymousVisitors={data.anonymous_visitors}
               allTimeVisitors={data.all_time_visitors}
               reducedMotion={prefersReducedMotion}
             />
             <CommunityPanel
               data={data}
               period={period}
+              reducedMotion={prefersReducedMotion}
+            />
+          </section>
+
+          <section
+            aria-label="Engagement and project insights"
+            className="mt-3 grid gap-3 lg:grid-cols-2"
+          >
+            <ContentInsightsPanel
+              data={data}
+              period={period}
+              reducedMotion={prefersReducedMotion}
+            />
+            <ProjectOutcomesPanel
+              data={data}
               reducedMotion={prefersReducedMotion}
             />
           </section>

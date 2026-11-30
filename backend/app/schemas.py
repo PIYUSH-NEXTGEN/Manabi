@@ -406,11 +406,18 @@ class AdminAnalyticsOut(BaseModel):
     # Community and audience counters, all derived from the same database.
     online_users: int
     signed_in_visitors: int
+    anonymous_visitors: int
+    problem_page_views: int
+    project_page_views: int
+    other_page_views: int
     total_users: int
     new_projects: int
     all_time_projects: int
     verified_projects: int
     pending_projects: int
+    rejected_projects: int
+    open_contributor_projects: int
+    completed_projects: int
     all_time_problems: int
     all_time_stars: int
     all_time_reports: int

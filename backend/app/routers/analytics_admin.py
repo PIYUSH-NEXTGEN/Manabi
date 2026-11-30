@@ -4,7 +4,7 @@ from datetime import UTC, date, datetime, time, timedelta, timezone
 from typing import Literal
 
 from fastapi import APIRouter, Query, Response
-from sqlalchemy import func, select, union
+from sqlalchemy import case, func, select, union
 
 from app import schemas
 from app.config import get_settings
@@ -19,6 +19,7 @@ from app.models import (
     Project,
     ProjectReport,
     ProjectStar,
+    VERIFICATION_REJECTED,
     User,
     Visitor,
     VisitorActivity,
@@ -206,18 +207,13 @@ def analytics(
         current = {
             "label": "All time",
             "unique_visitors": int(all_time_visitors),
-            "new_visitors": int(all_time_visitors),
+            "new_visitors": max(0, int(all_time_visitors) - int(all_time_returning)),
             "returning_visitors": int(all_time_returning),
             "page_views": int(all_time_views),
             "new_users": int(db.scalar(select(func.count(User.id))) or 0),
         }
         active_start_dt = datetime.min
         active_end_dt = datetime.max
-        signed_in_visitors = db.scalar(
-            select(func.count(func.distinct(VisitorActivity.visitor_id)))
-            .join(Visitor, Visitor.visitor_id == VisitorActivity.visitor_id)
-            .where(Visitor.user_id.is_not(None))
-        ) or 0
     community = db.execute(
         select(
             select(func.count(User.id)).scalar_subquery(),
@@ -234,6 +230,15 @@ def analytics(
             select(func.count(Project.id))
             .where(Project.verification_status == VERIFICATION_NEEDS_REVIEW)
             .scalar_subquery(),
+            select(func.count(Project.id))
+            .where(Project.verification_status == VERIFICATION_REJECTED)
+            .scalar_subquery(),
+            select(func.count(Project.id))
+            .where(Project.open_for_contributors.is_(True))
+            .scalar_subquery(),
+            select(func.count(Project.id))
+            .where(Project.completed_at.is_not(None))
+            .scalar_subquery(),
             select(func.count(Problem.id))
             .where(Problem.status == STATUS_PUBLISHED)
             .scalar_subquery(),
@@ -248,6 +253,9 @@ def analytics(
         all_time_projects,
         verified_projects,
         pending_projects,
+        rejected_projects,
+        open_contributor_projects,
+        completed_projects,
         all_time_problems,
         project_stars,
         problem_stars,
@@ -260,6 +268,52 @@ def analytics(
         PageView.day < active_end,
         PageView.day_timezone.in_(("UTC", "IST")),
     )
+    content_views = db.execute(
+        select(
+            func.coalesce(
+                func.sum(case((PageView.path.like("/problems/%"), PageView.count), else_=0)), 0
+            ),
+            func.coalesce(
+                func.sum(case((PageView.path.like("/projects/%"), PageView.count), else_=0)), 0
+            ),
+            func.coalesce(
+                func.sum(
+                    case(
+                        (
+                            PageView.path.not_like("/problems/%")
+                            & PageView.path.not_like("/projects/%"),
+                            PageView.count,
+                        ),
+                        else_=0,
+                    )
+                ),
+                0,
+            ),
+        ).where(*page_range_filters)
+    ).one()
+    problem_page_views, project_page_views, other_page_views = (
+        int(value or 0) for value in content_views
+    )
+    active_visitor_filters = (
+        VisitorActivity.day_timezone.in_(("UTC", "IST")),
+    ) if period == "all" else (
+        VisitorActivity.day >= active_start,
+        VisitorActivity.day < active_end,
+        VisitorActivity.day_timezone.in_(("UTC", "IST")),
+    )
+    first_seen_filters = () if period == "all" else (
+        Visitor.first_seen >= active_start_dt,
+        Visitor.first_seen < active_end_dt,
+    )
+    active_visitors = union(
+        select(VisitorActivity.visitor_id).where(*active_visitor_filters),
+        select(Visitor.visitor_id).where(*first_seen_filters),
+    ).subquery()
+    signed_in_visitors = db.scalar(
+        select(func.count(func.distinct(Visitor.visitor_id)))
+        .join(active_visitors, active_visitors.c.visitor_id == Visitor.visitor_id)
+        .where(Visitor.user_id.is_not(None))
+    ) or 0
     top_pages = db.execute(
         select(PageView.path, func.sum(PageView.count).label("views"))
         .where(*page_range_filters)
@@ -286,11 +340,18 @@ def analytics(
         "all_time_page_views": int(all_time_views),
         "online_users": int(online_users),
         "signed_in_visitors": int(signed_in_visitors),
+        "anonymous_visitors": max(0, int(current["unique_visitors"]) - int(signed_in_visitors)),
+        "problem_page_views": problem_page_views,
+        "project_page_views": project_page_views,
+        "other_page_views": other_page_views,
         "total_users": int(total_users),
         "new_projects": int(new_projects),
         "all_time_projects": int(all_time_projects),
         "verified_projects": int(verified_projects),
         "pending_projects": int(pending_projects),
+        "rejected_projects": int(rejected_projects),
+        "open_contributor_projects": int(open_contributor_projects),
+        "completed_projects": int(completed_projects),
         "all_time_problems": int(all_time_problems),
         "all_time_stars": int(project_stars) + int(problem_stars),
         "all_time_reports": int(all_time_reports),

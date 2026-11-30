@@ -1692,6 +1692,22 @@
             "type": "integer",
             "title": "Signed In Visitors"
           },
+          "anonymous_visitors": {
+            "type": "integer",
+            "title": "Anonymous Visitors"
+          },
+          "problem_page_views": {
+            "type": "integer",
+            "title": "Problem Page Views"
+          },
+          "project_page_views": {
+            "type": "integer",
+            "title": "Project Page Views"
+          },
+          "other_page_views": {
+            "type": "integer",
+            "title": "Other Page Views"
+          },
           "total_users": {
             "type": "integer",
             "title": "Total Users"
@@ -1711,6 +1727,18 @@
           "pending_projects": {
             "type": "integer",
             "title": "Pending Projects"
+          },
+          "rejected_projects": {
+            "type": "integer",
+            "title": "Rejected Projects"
+          },
+          "open_contributor_projects": {
+            "type": "integer",
+            "title": "Open Contributor Projects"
+          },
+          "completed_projects": {
+            "type": "integer",
+            "title": "Completed Projects"
           },
           "all_time_problems": {
             "type": "integer",
@@ -1739,11 +1767,18 @@
           "top_pages_total",
           "online_users",
           "signed_in_visitors",
+          "anonymous_visitors",
+          "problem_page_views",
+          "project_page_views",
+          "other_page_views",
           "total_users",
           "new_projects",
           "all_time_projects",
           "verified_projects",
           "pending_projects",
+          "rejected_projects",
+          "open_contributor_projects",
+          "completed_projects",
           "all_time_problems",
           "all_time_stars",
           "all_time_reports"
