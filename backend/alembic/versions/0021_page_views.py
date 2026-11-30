@@ -6,8 +6,8 @@ Upgrade creates `page_views`, one row per route path per UTC day:
 
 A unique constraint on (day, path) lets the API increment `count` with an
 upsert; `day` is indexed for "views per day" queries. Rows carry no visitor
-identifier, IP, or account data. Nothing reads this table through the API: it
-exists so total view counts stay in the database (and therefore Supabase).
+identifier, IP, or account data. The private admin analytics endpoint reads
+aggregate counts only.
 
 Revision ID: 0021_page_views
 Revises: 0020_visitors

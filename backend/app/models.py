@@ -288,13 +288,28 @@ class Visitor(Base):
     )
 
 
+class VisitorActivity(Base):
+    """One privacy-preserving activity marker per visitor per UTC day."""
+
+    __tablename__ = "visitor_activity"
+    __table_args__ = (
+        UniqueConstraint("visitor_id", "day", name="uq_visitor_activity_visitor_day"),
+        Index("ix_visitor_activity_day", "day"),
+    )
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    visitor_id: Mapped[str] = mapped_column(
+        ForeignKey("visitors.visitor_id", ondelete="CASCADE"), nullable=False
+    )
+    day: Mapped[date] = mapped_column(Date, nullable=False)
+
+
 class PageView(Base):
     """Aggregate page views: one row per route path per UTC day.
 
     No visitor id, IP, cookie or account data is stored, only the running
-    count for a path. Nothing in the API reads this table: it exists so total
-    views live in the database (and therefore Supabase) without being shown
-    anywhere in the app.
+    count for a path. The private admin analytics endpoint reads aggregate
+    counts; it never associates a view with a visitor or account.
     """
 
     __tablename__ = "page_views"

@@ -76,7 +76,7 @@ On Windows, use `.\.venv\Scripts\python.exe` instead.
 | `GEMINI_API_KEY_CHAT`, `GEMINI_MODEL_CHAT` | Optional second Gemini project for the chat (default model: `gemini-3.5-flash-lite`); empty falls back to the shared key |
 | `ANTHROPIC_API_KEY`, `LLM_MODEL_FAST` | Optional Anthropic provider |
 | `CHAT_RATE_LIMIT_PER_DAY` | Chat messages per account per rolling 24 h (login-only; anonymous users are rejected) |
-| `ADMIN_GITHUB_USERNAMES` | Comma separated GitHub logins allowed into the `/admin/review` page |
+| `ADMIN_GITHUB_USERNAMES` | Comma-separated GitHub logins allowed into private admin pages, including `/admin/review` and `/admin/analytics` |
 | `LOG_LEVEL`, `LOG_FORMAT`, `SLOW_REQUEST_MS`, `APP_VERSION` | Structured logging controls; see `../DEPLOY.md` |
 
 The full list with defaults and comments is `backend/.env.example`; the
@@ -105,6 +105,7 @@ an LLM outage.
 - **Recommendations:** `GET /api/recommendations` (auth; GitHub signals cached 10 min)
 - **Profiles:** `GET /api/u/{username}` (public), `GET /api/me/github-heatmap` (auth)
 - **Stats:** `GET /api/stats`
+- **Admin analytics:** `GET /api/admin/analytics?period=day|week|month` (admin only; aggregate visitor, return-visit and page-view counts)
 - **Admin:** `GET /api/admin/submissions`, `POST /api/admin/submissions/{id}/approve|reject`, `POST /api/admin/problems/{id}/goal` (admin)
 - **Observability:** `POST /api/client-errors` (public, rate limited; logs only)
 

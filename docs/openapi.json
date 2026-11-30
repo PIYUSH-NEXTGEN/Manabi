@@ -1241,6 +1241,55 @@
         }
       }
     },
+    "/api/admin/analytics": {
+      "get": {
+        "tags": [
+          "admin-analytics"
+        ],
+        "summary": "Analytics",
+        "description": "Return aggregate counts only; visitor identifiers never leave the DB.",
+        "operationId": "analytics_api_admin_analytics_get",
+        "parameters": [
+          {
+            "name": "period",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "day",
+                "week",
+                "month"
+              ],
+              "type": "string",
+              "default": "day",
+              "title": "Period"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminAnalyticsOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/admin/problems/{problem_id}/goal": {
       "post": {
         "tags": [
@@ -1531,6 +1580,120 @@
   },
   "components": {
     "schemas": {
+      "AdminAnalyticsBucket": {
+        "properties": {
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "unique_visitors": {
+            "type": "integer",
+            "title": "Unique Visitors"
+          },
+          "new_visitors": {
+            "type": "integer",
+            "title": "New Visitors"
+          },
+          "returning_visitors": {
+            "type": "integer",
+            "title": "Returning Visitors"
+          },
+          "page_views": {
+            "type": "integer",
+            "title": "Page Views"
+          }
+        },
+        "type": "object",
+        "required": [
+          "label",
+          "unique_visitors",
+          "new_visitors",
+          "returning_visitors",
+          "page_views"
+        ],
+        "title": "AdminAnalyticsBucket"
+      },
+      "AdminAnalyticsOut": {
+        "properties": {
+          "period": {
+            "type": "string",
+            "enum": [
+              "day",
+              "week",
+              "month"
+            ],
+            "title": "Period"
+          },
+          "timezone": {
+            "type": "string",
+            "title": "Timezone"
+          },
+          "history_note": {
+            "type": "string",
+            "title": "History Note"
+          },
+          "current": {
+            "$ref": "#/components/schemas/AdminAnalyticsBucket"
+          },
+          "online_now": {
+            "type": "integer",
+            "title": "Online Now"
+          },
+          "all_time_visitors": {
+            "type": "integer",
+            "title": "All Time Visitors"
+          },
+          "all_time_page_views": {
+            "type": "integer",
+            "title": "All Time Page Views"
+          },
+          "series": {
+            "items": {
+              "$ref": "#/components/schemas/AdminAnalyticsBucket"
+            },
+            "type": "array",
+            "title": "Series"
+          },
+          "top_pages": {
+            "items": {
+              "$ref": "#/components/schemas/AdminAnalyticsPage"
+            },
+            "type": "array",
+            "title": "Top Pages"
+          }
+        },
+        "type": "object",
+        "required": [
+          "period",
+          "timezone",
+          "history_note",
+          "current",
+          "online_now",
+          "all_time_visitors",
+          "all_time_page_views",
+          "series",
+          "top_pages"
+        ],
+        "title": "AdminAnalyticsOut"
+      },
+      "AdminAnalyticsPage": {
+        "properties": {
+          "path": {
+            "type": "string",
+            "title": "Path"
+          },
+          "page_views": {
+            "type": "integer",
+            "title": "Page Views"
+          }
+        },
+        "type": "object",
+        "required": [
+          "path",
+          "page_views"
+        ],
+        "title": "AdminAnalyticsPage"
+      },
       "AdminGoalOut": {
         "properties": {
           "ok": {

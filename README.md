@@ -30,8 +30,8 @@ seed files fill in web and AI/ML briefs.
   honest mock provider so it runs without an LLM key
 - `GET /api/recommendations` scores briefs against your GitHub profile signals
   (topics and languages)
-- Admin submissions queue at `/admin/review` (approve/reject), gated by
-  `ADMIN_GITHUB_USERNAMES`
+- Admin pages at `/admin/review` (approve/reject) and `/admin/analytics`
+  (private traffic reports), gated by `ADMIN_GITHUB_USERNAMES`
 - Night mode with a persisted toggle (falls back to the OS preference)
 
 ## How it fits together
@@ -266,7 +266,7 @@ people touch:
 | `AUTH_LOGIN_RATE_LIMIT_PER_HOUR` | 20 | Login redirect + OAuth callback per IP per hour |
 | `PROGRESS_REFRESH_RATE_LIMIT_PER_HOUR` | 10 | Forced progress refreshes per user per hour (owners exempt) |
 | `ADMIN_RATE_LIMIT_PER_HOUR` | 100 | Shared hourly sanity cap for admin actions |
-| `ADMIN_GITHUB_USERNAMES` | empty | Comma-separated GitHub logins allowed into `/admin/review` |
+| `ADMIN_GITHUB_USERNAMES` | `PIYUSH-NEXTGEN` | Comma-separated GitHub logins allowed into private admin pages; Render Blueprint and `.env.example` set the owner account |
 | `CLIENT_ERROR_RATE_LIMIT_PER_HOUR` | 60 | Browser error reports per client IP per hour |
 | `LOG_LEVEL` / `LOG_FORMAT` | `INFO` / auto | Structured logs: JSON in production, text elsewhere |
 | `SLOW_REQUEST_MS` / `APP_VERSION` | 2000 / empty | Slow-request warning threshold and release stamp for log correlation |

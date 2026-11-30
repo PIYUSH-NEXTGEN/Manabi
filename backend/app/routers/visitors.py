@@ -26,7 +26,7 @@ from sqlalchemy.exc import IntegrityError
 from app import schemas
 from app.config import get_settings
 from app.deps import DB, OptionalUser
-from app.models import Visitor
+from app.models import Visitor, VisitorActivity
 from app.services.ratelimit import RateLimiter, rate_limited
 
 router = APIRouter(prefix="/api", tags=["presence"])
@@ -112,7 +112,7 @@ def _find_device(db, device_key: str) -> Visitor | None:
 
 def _touch_visitor(
     db, device_key: str, legacy_id: str, now: datetime, user_id: int | None
-) -> None:
+) -> str:
     """Record one heartbeat, adopting a pre-existing browser-id row if any.
 
     Adoption keeps `first_seen` and the row's original primary key, so a
@@ -134,12 +134,37 @@ def _touch_visitor(
                 user_id=user_id,
             )
         )
-        return
+        return device_key
     row.last_seen = now
     if user_id is not None:
         # A visitor who later logs in keeps their anonymous first_seen but is
         # linked to the account for aggregate reporting.
         row.user_id = user_id
+    return row.visitor_id
+
+
+def _record_activity(db, visitor_id: str, day) -> None:
+    """Keep one activity marker per visitor and UTC day, despite minute heartbeats."""
+    dialect = db.get_bind().dialect.name
+    if dialect == "postgresql":
+        from sqlalchemy.dialects.postgresql import insert
+    elif dialect == "sqlite":
+        from sqlalchemy.dialects.sqlite import insert
+    else:
+        exists = db.scalar(
+            select(VisitorActivity.id).where(
+                VisitorActivity.visitor_id == visitor_id,
+                VisitorActivity.day == day,
+            )
+        )
+        if exists is None:
+            db.add(VisitorActivity(visitor_id=visitor_id, day=day))
+        return
+
+    stmt = insert(VisitorActivity).values(visitor_id=visitor_id, day=day)
+    db.execute(
+        stmt.on_conflict_do_nothing(index_elements=["visitor_id", "day"])
+    )
 
 
 def _totals(db, now: datetime) -> schemas.PresenceOut:
@@ -170,7 +195,9 @@ def heartbeat(
     now = _utcnow()
     user_id = user.id if user else None
     try:
-        _touch_visitor(db, device_key, body.visitor_id, now, user_id)
+        activity_visitor_id = _touch_visitor(db, device_key, body.visitor_id, now, user_id)
+        db.flush()
+        _record_activity(db, activity_visitor_id, now.date())
         db.commit()
     except IntegrityError:
         # Two heartbeats for a new device raced; the other one inserted the
@@ -181,6 +208,7 @@ def heartbeat(
             row.last_seen = now
             if user_id is not None:
                 row.user_id = user_id
+            _record_activity(db, row.visitor_id, now.date())
             db.commit()
 
     return _totals(db, now)

@@ -377,6 +377,31 @@ class PresenceOut(BaseModel):
     total: int
 
 
+class AdminAnalyticsBucket(BaseModel):
+    label: str
+    unique_visitors: int
+    new_visitors: int
+    returning_visitors: int
+    page_views: int
+
+
+class AdminAnalyticsPage(BaseModel):
+    path: str
+    page_views: int
+
+
+class AdminAnalyticsOut(BaseModel):
+    period: Literal["day", "week", "month"]
+    timezone: str
+    history_note: str
+    current: AdminAnalyticsBucket
+    online_now: int
+    all_time_visitors: int
+    all_time_page_views: int
+    series: list[AdminAnalyticsBucket]
+    top_pages: list[AdminAnalyticsPage]
+
+
 class PageViewIn(BaseModel):
     """Route path to count. No visitor identifier is sent or stored."""
 

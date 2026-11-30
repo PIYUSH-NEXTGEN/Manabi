@@ -11,6 +11,9 @@ export type Facet = Schemas['Facet'];
 export type StatsOut = Schemas['StatsOut'];
 export type PresenceOut = Schemas['PresenceOut'];
 
+export type AdminAnalyticsBucket = Schemas['AdminAnalyticsBucket'];
+export type AdminAnalyticsOut = Schemas['AdminAnalyticsOut'];
+
 /** Coarse, version-free device hints the server folds into its device key. */
 export type DeviceHints = {
   screen?: string;
@@ -213,6 +216,14 @@ export interface ProblemsQuery {
 
 export function getStats(): Promise<StatsOut> {
   return apiFetch<StatsOut>('/api/stats');
+}
+
+export function getAdminAnalytics(
+  period: AdminAnalyticsOut['period'],
+): Promise<AdminAnalyticsOut> {
+  return apiFetch<AdminAnalyticsOut>(
+    `/api/admin/analytics?period=${encodeURIComponent(period)}`,
+  );
 }
 
 export function sendHeartbeat(

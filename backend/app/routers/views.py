@@ -1,9 +1,8 @@
 """Aggregate page-view counters.
 
 Every recorded view increments one row per (UTC day, path). Rows carry no IP,
-cookie, visitor id or account data, and no endpoint reads this table: the
-numbers are kept in the database (and so in Supabase) for the owner to query,
-never rendered in the app.
+cookie, visitor id or account data. The private admin analytics endpoint reads
+the aggregate totals; page views are never joined to visitor identities.
 """
 
 from datetime import UTC, datetime

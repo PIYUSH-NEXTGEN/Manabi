@@ -19,6 +19,11 @@ const AdminReviewPage = lazy(() =>
     default: m.AdminReviewPage,
   })),
 );
+const AdminAnalyticsPage = lazy(() =>
+  import('@/pages/AdminAnalyticsPage').then((m) => ({
+    default: m.AdminAnalyticsPage,
+  })),
+);
 const ContributePage = lazy(() =>
   import('@/pages/ContributePage').then((m) => ({ default: m.ContributePage })),
 );
@@ -54,6 +59,7 @@ const PAGE_PRELOADS = [
   () => import('@/pages/ProjectDetailPage'),
   () => import('@/pages/DashboardPage'),
   () => import('@/pages/AdminReviewPage'),
+  () => import('@/pages/AdminAnalyticsPage'),
   () => import('@/pages/AboutPage'),
   () => import('@/pages/FaqPage'),
   () => import('@/pages/ContributePage'),
@@ -122,6 +128,7 @@ const PAGE_TITLES: Record<string, string> = {
   '/problems': 'Projects · MANABI',
   '/me': 'Dashboard · MANABI',
   '/admin/review': 'Submissions · MANABI',
+  '/admin/analytics': 'Analytics · MANABI',
   '/about': 'About · MANABI',
   '/faq': 'FAQ · MANABI',
   '/contribute': 'Contribute · MANABI',
@@ -248,6 +255,14 @@ export function App() {
                     element={
                       <RequireAuth>
                         <AdminReviewPage />
+                      </RequireAuth>
+                    }
+                  />
+                  <Route
+                    path="/admin/analytics"
+                    element={
+                      <RequireAuth>
+                        <AdminAnalyticsPage />
                       </RequireAuth>
                     }
                   />
