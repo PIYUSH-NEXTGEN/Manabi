@@ -16,7 +16,6 @@ import {
   FolderGit2,
   Gauge,
   Info,
-  Radio,
   RefreshCw,
   RotateCcw,
   ShieldCheck,
@@ -296,7 +295,6 @@ function KpiCard({
   label,
   value,
   note,
-  icon: Icon,
   values,
   color = 'var(--color-accent)',
   index,
@@ -306,7 +304,6 @@ function KpiCard({
   label: string;
   value: number;
   note: string;
-  icon: LucideIcon;
   values?: number[];
   color?: string;
   index: number;
@@ -326,28 +323,28 @@ function KpiCard({
       >
         {String(index + 1).padStart(2, '0')}
       </span>
-      <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0">
-          <p className={labelStyle}>{label}</p>
-          <motion.p
-            key={value}
-            initial={reducedMotion ? false : { opacity: 0, y: 6 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.2, ease: 'easeOut' }}
-            className="mt-4 break-words font-display text-[2.5rem] leading-none tracking-[-0.045em] text-ink tabular-nums sm:text-[3rem]"
-          >
-            {integer(value)}
-          </motion.p>
-        </div>
-        <span className="relative grid size-10 shrink-0 place-items-center rounded-xl border border-line bg-paper text-ink transition-colors duration-200 group-hover:border-ink/20 group-hover:bg-tint">
+      <div className="min-w-0">
+        <p className={cx('flex items-center gap-2', labelStyle)}>
           {live ? (
-            <>
-              <span className="absolute -right-1 -top-1 size-2.5 animate-ping rounded-full bg-lime/70 motion-reduce:animate-none" />
-              <span className="absolute -right-0.5 -top-0.5 size-1.5 rounded-full bg-lime" />
-            </>
+            <span
+              aria-hidden="true"
+              className="relative flex size-2 shrink-0 items-center justify-center"
+            >
+              <span className="absolute size-2 animate-ping rounded-full bg-lime/60 motion-reduce:animate-none" />
+              <span className="relative size-1.5 rounded-full bg-lime" />
+            </span>
           ) : null}
-          <Icon aria-hidden="true" size={18} strokeWidth={1.8} />
-        </span>
+          {label}
+        </p>
+        <motion.p
+          key={value}
+          initial={reducedMotion ? false : { opacity: 0, y: 6 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.2, ease: 'easeOut' }}
+          className="mt-4 break-words font-display text-[2.5rem] leading-none tracking-[-0.045em] text-ink tabular-nums sm:text-[3rem]"
+        >
+          {integer(value)}
+        </motion.p>
       </div>
       <div className="mt-auto flex items-end justify-between gap-3 pt-4">
         <p className="max-w-[17rem] text-[0.75rem] leading-relaxed text-ink-soft">
@@ -1236,10 +1233,6 @@ export function AdminAnalyticsPage() {
             <h1 className="mt-4 font-display text-[2.75rem] leading-[0.98] tracking-[-0.045em] text-ink sm:text-[3.5rem]">
               Site activity
             </h1>
-            <p className="mt-3 max-w-xl text-[0.9375rem] leading-relaxed text-ink-soft sm:text-base">
-              A live read on visitors, signups and the library — straight from
-              the MANABI database, on IST day boundaries.
-            </p>
           </div>
 
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center lg:justify-end">
@@ -1328,42 +1321,38 @@ export function AdminAnalyticsPage() {
             className="mt-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-4"
           >
             <KpiCard
+              label="Online now"
+              value={data.online_now}
+              note={`${integer(data.online_users)} signed in · last 5 minutes`}
+              index={0}
+              reducedMotion={prefersReducedMotion}
+              live
+            />
+            <KpiCard
               label="Unique visitors"
               value={data.current.unique_visitors}
               note="Distinct devices active in this period"
-              icon={UsersRound}
               values={metricValues('unique_visitors')}
               color={METRICS[1].color}
-              index={0}
+              index={1}
+              reducedMotion={prefersReducedMotion}
+            />
+            <KpiCard
+              label="Returning"
+              value={data.current.returning_visitors}
+              note="Visitors seen before this period"
+              values={data.series.map((item) => item.returning_visitors)}
+              color={METRICS[2].color}
+              index={2}
               reducedMotion={prefersReducedMotion}
             />
             <KpiCard
               label="Page views"
               value={data.current.page_views}
               note="Routes viewed during this period"
-              icon={Eye}
               values={metricValues('page_views')}
-              index={1}
-              reducedMotion={prefersReducedMotion}
-            />
-            <KpiCard
-              label="New users"
-              value={data.current.new_users}
-              note="Accounts created in this period"
-              icon={UserRoundPlus}
-              values={metricValues('new_users')}
-              color={METRICS[2].color}
-              index={2}
-              reducedMotion={prefersReducedMotion}
-            />
-            <KpiCard
-              label="Online now"
-              value={data.online_now}
-              note={`${integer(data.online_users)} signed in · last 5 minutes`}
-              icon={Radio}
               index={3}
               reducedMotion={prefersReducedMotion}
-              live
             />
           </section>
 
