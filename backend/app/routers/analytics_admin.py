@@ -1,6 +1,6 @@
 """Private aggregate analytics for site administrators."""
 
-from datetime import date, datetime, time, timedelta
+from datetime import UTC, date, datetime, time, timedelta, timezone
 from typing import Literal
 
 from fastapi import APIRouter, Query, Response
@@ -14,7 +14,8 @@ from app.routers.visitors import _utcnow
 from app.services.ratelimit import RateLimiter, rate_limited
 
 router = APIRouter(prefix="/api/admin/analytics", tags=["admin-analytics"])
-ANALYTICS_LIMITER = RateLimiter("ADMIN_RATE_LIMIT_PER_HOUR")
+ANALYTICS_LIMITER = RateLimiter("ADMIN_ANALYTICS_RATE_LIMIT_PER_HOUR")
+INDIA_TIMEZONE = timezone(timedelta(hours=5, minutes=30), "IST")
 
 
 def _month_start(day: date) -> date:
@@ -50,24 +51,30 @@ def analytics(
     db: DB,
     _admin: AdminUser,
     period: Literal["day", "week", "month"] = Query(default="day"),
+    page_limit: int = Query(default=50, ge=25, le=100),
 ) -> schemas.AdminAnalyticsOut:
     """Return aggregate counts only; visitor identifiers never leave the DB."""
     response.headers["Cache-Control"] = "private, no-store"
     response.headers["Vary"] = "Cookie"
 
-    retry = ANALYTICS_LIMITER.check(db, "admin-analytics")
+    retry = ANALYTICS_LIMITER.check(db, f"admin-analytics:{_admin.username.lower()}")
     if retry is not None:
         raise rate_limited(retry, "Analytics refresh limit reached. Try again shortly.")
 
-    today = _utcnow().date()
+    now_utc = datetime.now(UTC)
+    today = now_utc.astimezone(INDIA_TIMEZONE).date()
     buckets = _buckets(period, today)
     series: list[dict] = []
     for start, end, label in buckets:
-        start_dt = datetime.combine(start, time.min)
-        end_dt = datetime.combine(end, time.min)
+        start_dt = datetime.combine(start, time.min, tzinfo=INDIA_TIMEZONE).astimezone(UTC).replace(tzinfo=None)
+        end_dt = datetime.combine(end, time.min, tzinfo=INDIA_TIMEZONE).astimezone(UTC).replace(tzinfo=None)
         active = (
             select(func.count(func.distinct(VisitorActivity.visitor_id)))
-            .where(VisitorActivity.day >= start, VisitorActivity.day < end)
+            .where(
+                VisitorActivity.day >= start,
+                VisitorActivity.day < end,
+                VisitorActivity.day_timezone.in_(("UTC", "IST")),
+            )
             .scalar_subquery()
         )
         new_visitors = (
@@ -76,6 +83,7 @@ def analytics(
             .where(
                 VisitorActivity.day >= start,
                 VisitorActivity.day < end,
+                VisitorActivity.day_timezone.in_(("UTC", "IST")),
                 Visitor.first_seen >= start_dt,
                 Visitor.first_seen < end_dt,
             )
@@ -83,7 +91,11 @@ def analytics(
         )
         page_views = (
             select(func.coalesce(func.sum(PageView.count), 0))
-            .where(PageView.day >= start, PageView.day < end)
+            .where(
+                PageView.day >= start,
+                PageView.day < end,
+                PageView.day_timezone.in_(("UTC", "IST")),
+            )
             .scalar_subquery()
         )
         unique, new, views = db.execute(select(active, new_visitors, page_views)).one()
@@ -108,16 +120,32 @@ def analytics(
     active_start, active_end, _ = buckets[-1]
     top_pages = db.execute(
         select(PageView.path, func.sum(PageView.count).label("views"))
-        .where(PageView.day >= active_start, PageView.day < active_end)
+        .where(
+            PageView.day >= active_start,
+            PageView.day < active_end,
+            PageView.day_timezone.in_(("UTC", "IST")),
+        )
         .group_by(PageView.path)
         .order_by(func.sum(PageView.count).desc(), PageView.path.asc())
-        .limit(8)
+        .limit(page_limit)
     ).all()
+    top_pages_total = db.scalar(
+        select(func.count()).select_from(
+            select(PageView.path)
+            .where(
+                PageView.day >= active_start,
+                PageView.day < active_end,
+                PageView.day_timezone.in_(("UTC", "IST")),
+            )
+            .group_by(PageView.path)
+            .subquery()
+        )
+    ) or 0
 
     return {
         "period": period,
-        "timezone": "UTC",
-        "history_note": "Visitor activity history begins when daily tracking is deployed. Earlier visitor rows only retain first_seen and last_seen.",
+        "timezone": "Asia/Kolkata",
+        "history_note": "Old daily rows retain UTC date labels because the database did not store individual event timestamps. All new activity and page views use IST day buckets.",
         "current": current,
         "online_now": int(online),
         "all_time_visitors": int(all_time_visitors),
@@ -126,4 +154,5 @@ def analytics(
         "top_pages": [
             {"path": path, "page_views": int(views)} for path, views in top_pages
         ],
+        "top_pages_total": int(top_pages_total),
     }

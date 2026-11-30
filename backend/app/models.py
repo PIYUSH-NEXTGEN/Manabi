@@ -289,11 +289,14 @@ class Visitor(Base):
 
 
 class VisitorActivity(Base):
-    """One privacy-preserving activity marker per visitor per UTC day."""
+    """One privacy-preserving activity marker per visitor and day/timezone."""
 
     __tablename__ = "visitor_activity"
     __table_args__ = (
-        UniqueConstraint("visitor_id", "day", name="uq_visitor_activity_visitor_day"),
+        UniqueConstraint(
+            "visitor_id", "day", "day_timezone",
+            name="uq_visitor_activity_visitor_day_timezone",
+        ),
         Index("ix_visitor_activity_day", "day"),
     )
 
@@ -302,22 +305,29 @@ class VisitorActivity(Base):
         ForeignKey("visitors.visitor_id", ondelete="CASCADE"), nullable=False
     )
     day: Mapped[date] = mapped_column(Date, nullable=False)
+    day_timezone: Mapped[str] = mapped_column(
+        String(3), nullable=False, default="UTC", server_default="UTC"
+    )
 
 
 class PageView(Base):
-    """Aggregate page views: one row per route path per UTC day.
+    """Aggregate page views: one row per route path per calendar day.
 
     No visitor id, IP, cookie or account data is stored, only the running
     count for a path. The private admin analytics endpoint reads aggregate
-    counts; it never associates a view with a visitor or account.
+    counts; it never associates a view with a visitor or account. New rows use
+    IST calendar days; legacy rows retain their original UTC grouping.
     """
 
     __tablename__ = "page_views"
     __table_args__ = (
-        UniqueConstraint("day", "path", name="uq_page_views_day_path"),
+        UniqueConstraint("day", "path", "day_timezone", name="uq_page_views_day_path_timezone"),
     )
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     day: Mapped[date] = mapped_column(Date, nullable=False, index=True)
     path: Mapped[str] = mapped_column(String(255), nullable=False)
     count: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    day_timezone: Mapped[str] = mapped_column(
+        String(3), nullable=False, default="UTC", server_default="UTC"
+    )

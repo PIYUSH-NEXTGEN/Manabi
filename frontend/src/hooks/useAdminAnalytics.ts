@@ -7,14 +7,15 @@ import {
 
 export function useAdminAnalytics(
   period: AdminAnalyticsOut['period'],
+  pageLimit: number,
   enabled = true,
 ) {
   return useQuery<AdminAnalyticsOut, ApiError>({
-    queryKey: ['admin', 'analytics', period],
-    queryFn: () => getAdminAnalytics(period),
+    queryKey: ['admin', 'analytics', period, pageLimit],
+    queryFn: () => getAdminAnalytics(period, pageLimit),
     enabled,
     retry: false,
-    refetchInterval: 60_000,
+    refetchInterval: 10_000,
     refetchOnWindowFocus: true,
   });
 }

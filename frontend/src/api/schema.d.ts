@@ -582,6 +582,8 @@ export interface components {
             series: components["schemas"]["AdminAnalyticsBucket"][];
             /** Top Pages */
             top_pages: components["schemas"]["AdminAnalyticsPage"][];
+            /** Top Pages Total */
+            top_pages_total: number;
         };
         /** AdminAnalyticsPage */
         AdminAnalyticsPage: {
@@ -2176,6 +2178,7 @@ export interface operations {
         parameters: {
             query?: {
                 period?: "day" | "week" | "month";
+                page_limit?: number;
             };
             header?: never;
             path?: never;

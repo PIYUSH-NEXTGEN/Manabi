@@ -1,4 +1,4 @@
-"""Anonymous live-presence counters.
+"""Anonymous live-presence counters and per-day activity markers.
 
 Identity is derived on the server from a salted hash of the request: client IP,
 OS family, primary language and three coarse device hints the browser sends
@@ -17,7 +17,7 @@ Nothing here is exposed per visitor, only two aggregate numbers.
 
 import hashlib
 import ipaddress
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, datetime, timedelta, timezone
 
 from fastapi import APIRouter, Request
 from sqlalchemy import func, select
@@ -33,6 +33,7 @@ router = APIRouter(prefix="/api", tags=["presence"])
 
 VISITOR_LIMITER = RateLimiter("PRESENCE_RATE_LIMIT_PER_HOUR")
 IP_LIMITER = RateLimiter("PRESENCE_IP_RATE_LIMIT_PER_HOUR")
+INDIA_TIMEZONE = timezone(timedelta(hours=5, minutes=30), "IST")
 
 # Version-free OS families: a browser update must not invent a new visitor.
 _OS_HINTS = (
@@ -143,8 +144,8 @@ def _touch_visitor(
     return row.visitor_id
 
 
-def _record_activity(db, visitor_id: str, day) -> None:
-    """Keep one activity marker per visitor and UTC day, despite minute heartbeats."""
+def _record_activity(db, visitor_id: str, day, day_timezone: str = "IST") -> None:
+    """Keep one activity marker per visitor and IST day, despite heartbeats."""
     dialect = db.get_bind().dialect.name
     if dialect == "postgresql":
         from sqlalchemy.dialects.postgresql import insert
@@ -155,15 +156,24 @@ def _record_activity(db, visitor_id: str, day) -> None:
             select(VisitorActivity.id).where(
                 VisitorActivity.visitor_id == visitor_id,
                 VisitorActivity.day == day,
+                VisitorActivity.day_timezone == day_timezone,
             )
         )
         if exists is None:
-            db.add(VisitorActivity(visitor_id=visitor_id, day=day))
+            db.add(
+                VisitorActivity(
+                    visitor_id=visitor_id, day=day, day_timezone=day_timezone
+                )
+            )
         return
 
-    stmt = insert(VisitorActivity).values(visitor_id=visitor_id, day=day)
+    stmt = insert(VisitorActivity).values(
+        visitor_id=visitor_id, day=day, day_timezone=day_timezone
+    )
     db.execute(
-        stmt.on_conflict_do_nothing(index_elements=["visitor_id", "day"])
+        stmt.on_conflict_do_nothing(
+            index_elements=["visitor_id", "day", "day_timezone"]
+        )
     )
 
 
@@ -197,7 +207,8 @@ def heartbeat(
     try:
         activity_visitor_id = _touch_visitor(db, device_key, body.visitor_id, now, user_id)
         db.flush()
-        _record_activity(db, activity_visitor_id, now.date())
+        activity_day = now.replace(tzinfo=UTC).astimezone(INDIA_TIMEZONE).date()
+        _record_activity(db, activity_visitor_id, activity_day)
         db.commit()
     except IntegrityError:
         # Two heartbeats for a new device raced; the other one inserted the
@@ -208,7 +219,8 @@ def heartbeat(
             row.last_seen = now
             if user_id is not None:
                 row.user_id = user_id
-            _record_activity(db, row.visitor_id, now.date())
+            activity_day = now.replace(tzinfo=UTC).astimezone(INDIA_TIMEZONE).date()
+            _record_activity(db, row.visitor_id, activity_day)
             db.commit()
 
     return _totals(db, now)

@@ -267,6 +267,7 @@ people touch:
 | `PROGRESS_REFRESH_RATE_LIMIT_PER_HOUR` | 10 | Forced progress refreshes per user per hour (owners exempt) |
 | `ADMIN_RATE_LIMIT_PER_HOUR` | 100 | Shared hourly sanity cap for admin actions |
 | `ADMIN_GITHUB_USERNAMES` | `PIYUSH-NEXTGEN` | Comma-separated GitHub logins allowed into private admin pages; Render Blueprint and `.env.example` set the owner account |
+| `ADMIN_ANALYTICS_RATE_LIMIT_PER_HOUR` | 600 | Private dashboard polling cap per admin account |
 | `CLIENT_ERROR_RATE_LIMIT_PER_HOUR` | 60 | Browser error reports per client IP per hour |
 | `LOG_LEVEL` / `LOG_FORMAT` | `INFO` / auto | Structured logs: JSON in production, text elsewhere |
 | `SLOW_REQUEST_MS` / `APP_VERSION` | 2000 / empty | Slow-request warning threshold and release stamp for log correlation |

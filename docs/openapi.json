@@ -1264,6 +1264,18 @@
               "default": "day",
               "title": "Period"
             }
+          },
+          {
+            "name": "page_limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 25,
+              "default": 50,
+              "title": "Page Limit"
+            }
           }
         ],
         "responses": {
@@ -1660,6 +1672,10 @@
             },
             "type": "array",
             "title": "Top Pages"
+          },
+          "top_pages_total": {
+            "type": "integer",
+            "title": "Top Pages Total"
           }
         },
         "type": "object",
@@ -1672,7 +1688,8 @@
           "all_time_visitors",
           "all_time_page_views",
           "series",
-          "top_pages"
+          "top_pages",
+          "top_pages_total"
         ],
         "title": "AdminAnalyticsOut"
       },

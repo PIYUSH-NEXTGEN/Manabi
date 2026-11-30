@@ -400,6 +400,7 @@ class AdminAnalyticsOut(BaseModel):
     all_time_page_views: int
     series: list[AdminAnalyticsBucket]
     top_pages: list[AdminAnalyticsPage]
+    top_pages_total: int
 
 
 class PageViewIn(BaseModel):

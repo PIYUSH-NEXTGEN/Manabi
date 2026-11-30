@@ -14,7 +14,7 @@ import { useMe } from '@/hooks/useMe';
 import type { AdminAnalyticsBucket, AdminAnalyticsOut } from '@/api/client';
 
 type Period = AdminAnalyticsOut['period'];
-type ChartMetric = 'page_views' | 'unique_visitors' | 'returning_visitors' | 'new_visitors';
+type ChartMetric = 'page_views' | 'unique_visitors';
 
 const PERIODS: { key: Period; label: string }[] = [
   { key: 'day', label: 'Daily' },
@@ -25,9 +25,9 @@ const PERIODS: { key: Period; label: string }[] = [
 const METRICS: { key: ChartMetric; label: string }[] = [
   { key: 'page_views', label: 'Page views' },
   { key: 'unique_visitors', label: 'Unique visitors' },
-  { key: 'returning_visitors', label: 'Returning' },
-  { key: 'new_visitors', label: 'New visitors' },
 ];
+
+const PAGE_LIMITS = [25, 50, 100];
 
 const numberFormat = new Intl.NumberFormat();
 const sectionLabel = 'font-mono text-label font-bold uppercase tracking-[0.16em] text-muted';
@@ -89,38 +89,47 @@ function ActivityChart({
   metric: ChartMetric;
 }) {
   const max = Math.max(1, ...series.map((item) => item[metric]));
+  const chartWidth = period === 'day' ? 'min-w-[720px] sm:min-w-0' : 'min-w-[540px] sm:min-w-0';
 
   return (
-    <div className="mt-7">
-      <div className="flex h-56 items-end gap-1.5 border-b border-line px-1 sm:gap-2.5">
-        {series.map((item) => {
+    <div className="mt-7 overflow-x-auto pb-2">
+      <div className={`grid grid-cols-[auto_1fr] gap-2 ${chartWidth}`}>
+        <div className="flex h-56 flex-col justify-between pb-7 text-right font-mono text-[0.625rem] tabular-nums text-muted">
+          <span>{numberFormat.format(max)}</span>
+          <span>0</span>
+        </div>
+        <div className="relative flex h-56 items-end gap-1.5 border-b border-line px-1 sm:gap-2.5">
+          <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-7 top-0 flex flex-col justify-between">
+            <span className="border-t border-dashed border-line" />
+            <span className="border-t border-dashed border-line" />
+            <span className="border-t border-line" />
+          </div>
+        {series.map((item, index) => {
           const value = item[metric];
           const height = value === 0 ? 1 : Math.max(5, (value / max) * 100);
           return (
             <div
               key={item.label}
-              className="group flex h-full min-w-0 flex-1 flex-col justify-end"
+              className="group z-[1] flex h-full min-w-0 flex-1 flex-col justify-end"
               title={`${displayLabel(item.label, period)} · ${numberFormat.format(value)}`}
             >
               <div className="flex min-h-0 flex-1 items-end justify-center">
                 <div
-                  className="w-full max-w-5 rounded-t-sm bg-accent/80 transition-[height,background-color] group-hover:bg-accent"
+                  className="w-full max-w-5 rounded-t-sm bg-accent/80 transition-[height,background-color] duration-500 ease-out group-hover:bg-accent"
                   style={{ height: `${height}%` }}
                 />
               </div>
               <span className="h-7 truncate pt-2 text-center font-mono text-[0.55rem] text-muted sm:text-[0.625rem]">
-                {period !== 'day' || series.length < 16 || Number(item.label.slice(-2)) % 5 === 0
+                {period !== 'day' || series.length < 16 || index === 0 || index === series.length - 1 || index % 5 === 0
                   ? displayLabel(item.label, period)
                   : ''}
               </span>
             </div>
           );
         })}
+        </div>
       </div>
-      <div className="mt-3 flex items-center justify-between font-mono text-[0.625rem] uppercase tracking-[0.12em] text-muted">
-        <span>{series[0] ? displayLabel(series[0].label, period) : ''}</span>
-        <span>{series.at(-1) ? displayLabel(series.at(-1)!.label, period) : ''}</span>
-      </div>
+      <p className="mt-3 text-right font-mono text-[0.625rem] uppercase tracking-[0.12em] text-muted">IST dates</p>
     </div>
   );
 }
@@ -129,7 +138,8 @@ export function AdminAnalyticsPage() {
   const me = useMe();
   const [period, setPeriod] = useState<Period>('day');
   const [metric, setMetric] = useState<ChartMetric>('page_views');
-  const analytics = useAdminAnalytics(period, Boolean(me.data?.is_admin));
+  const [pageLimit, setPageLimit] = useState(50);
+  const analytics = useAdminAnalytics(period, pageLimit, Boolean(me.data?.is_admin));
 
   if (me.isPending) {
     return (
@@ -159,6 +169,13 @@ export function AdminAnalyticsPage() {
 
   const data = analytics.data;
   const selectedMetric = METRICS.find((item) => item.key === metric)?.label ?? 'Page views';
+  const lastUpdated = analytics.dataUpdatedAt
+    ? new Date(analytics.dataUpdatedAt).toLocaleTimeString('en-IN', {
+        timeZone: 'Asia/Kolkata',
+        hour: 'numeric',
+        minute: '2-digit',
+      })
+    : null;
 
   return (
     <main className="mx-auto w-full max-w-[1240px] px-5 py-10 sm:px-6 sm:py-14">
@@ -167,7 +184,10 @@ export function AdminAnalyticsPage() {
           <p className={sectionLabel}>Admin / Private overview</p>
           <h1 className="mt-2 font-display text-display leading-[1.02] tracking-[-0.035em]">Site analytics</h1>
           <p className="mt-3 max-w-2xl text-body leading-relaxed text-ink-soft">
-            First-party traffic counts from the MANABI database. Visitor counts are privacy-preserving device estimates; identities stay hashed and are never shown here.
+            First-party counts from the database. Visitor totals are privacy-preserving device estimates; identities stay hashed and are never shown.
+          </p>
+          <p className="mt-2 font-mono text-[0.625rem] uppercase tracking-[0.12em] text-muted">
+            Updates every 10 seconds{lastUpdated ? ` · Last refreshed ${lastUpdated} IST` : ''}
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -231,7 +251,9 @@ export function AdminAnalyticsPage() {
           <section className="mt-3 rounded-card border border-line bg-sheet p-5 shadow-soft sm:p-7">
             <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
               <div>
-                <p className={sectionLabel}>Traffic over time · UTC</p>
+                <p className={sectionLabel}>
+                  {period === 'day' ? 'Daily totals · last 30 days' : period === 'week' ? 'Weekly totals · last 12 weeks' : 'Monthly totals · last 12 months'} · IST
+                </p>
                 <h2 className="mt-1 font-display text-2xl tracking-[-0.02em] text-ink">{selectedMetric}</h2>
               </div>
               <div className="flex flex-wrap gap-1.5">
@@ -246,9 +268,23 @@ export function AdminAnalyticsPage() {
           </section>
 
           <section className="mt-3 overflow-hidden rounded-card border border-line bg-sheet shadow-soft">
-            <div className="flex items-end justify-between gap-4 border-b border-line px-5 py-5 sm:px-7">
-              <div><p className={sectionLabel}>Popular routes</p><h2 className="mt-1 font-display text-2xl text-ink">Top pages {period === 'day' ? 'today' : period === 'week' ? 'this week' : 'this month'}</h2></div>
-              <span className="font-mono text-[0.625rem] uppercase tracking-[0.12em] text-muted">Page views</span>
+            <div className="flex flex-col gap-3 border-b border-line px-5 py-5 sm:flex-row sm:items-end sm:justify-between sm:px-7">
+              <div>
+                <p className={sectionLabel}>Popular routes</p>
+                <h2 className="mt-1 font-display text-2xl text-ink">Top pages {period === 'day' ? 'today' : period === 'week' ? 'this week' : 'this month'}</h2>
+                <p className="mt-1 text-[0.75rem] text-muted">Showing {data.top_pages.length} of {numberFormat.format(data.top_pages_total)} routes</p>
+              </div>
+              <label className="flex shrink-0 items-center gap-2 text-[0.75rem] font-semibold text-ink-soft">
+                Show
+                <select
+                  value={pageLimit}
+                  onChange={(event) => setPageLimit(Number(event.target.value))}
+                  className="rounded-full border border-line bg-paper px-3 py-2 text-ink"
+                  aria-label="Number of top pages to show"
+                >
+                  {PAGE_LIMITS.map((limit) => <option key={limit} value={limit}>{limit}</option>)}
+                </select>
+              </label>
             </div>
             {data.top_pages.length ? (
               <ol className="divide-y divide-line">
@@ -266,7 +302,7 @@ export function AdminAnalyticsPage() {
           </section>
 
           <p className="mt-5 rounded-panel border border-line bg-sheet/70 p-4 text-[0.8125rem] leading-relaxed text-ink-soft">
-            New/returning visitor totals compare first-seen dates with recorded activity. Visitor history begins after this dashboard’s database migration is deployed; earlier rows do not contain a complete visit history. Counts are device-level estimates (a changed device or network can count separately), and all date buckets use UTC.
+            {data.history_note} New and returning totals compare recorded activity with each device’s first-seen date. Device or network changes can count as a separate visitor.
           </p>
         </>
       )}

@@ -98,6 +98,8 @@ class Settings(BaseSettings):
 
     # --- Admin ---
     ADMIN_GITHUB_USERNAMES: str = ""
+    # The private analytics screen polls at 10-second intervals while open.
+    ADMIN_ANALYTICS_RATE_LIMIT_PER_HOUR: int = 600
 
     # --- CORS ---
     # Comma-separated list of origins allowed to call the API with cookies.

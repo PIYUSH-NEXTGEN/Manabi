@@ -193,6 +193,7 @@ local development and is ignored.
 | `SLOW_REQUEST_MS` | Optional | No | Requests at or above this duration log a `slow_request` warning; default `2000`. |
 | `APP_VERSION` | Optional | No | Release stamp attached to every log line. Falls back to `RENDER_GIT_COMMIT`, then `dev`. |
 | `ADMIN_GITHUB_USERNAMES` | Render Blueprint: `PIYUSH-NEXTGEN` | No | Comma-separated GitHub logins allowed into private admin pages. On Render, sync the Blueprint setting; on other hosts, set this backend environment variable. |
+| `ADMIN_ANALYTICS_RATE_LIMIT_PER_HOUR` | Optional | No | Analytics dashboard reads per admin per hour; default `600` to support 10-second refresh while the page is open. |
 | `RELEVANCE_VERIFY_MIN` | Optional | No | Auto-verify score threshold; default `0.70`. |
 | `RELEVANCE_REJECT_BELOW` | Optional | No | Hard-reject score threshold; default `0.35`. |
 | `CONTRIBUTOR_MIN_COMMITS` | Optional | No | Contributor ownership minimum; default `3`. |
@@ -248,7 +249,7 @@ and `https://` enables Secure session cookies and HSTS (`max-age=31536000`).
 
 ## 4. Database migrations
 
-Alembic is the source of truth for Postgres. Current head is `0026_visitor_activity`. CI runs a migration smoke check on both SQLite
+Alembic is the source of truth for Postgres. Current head is `0027_analytics_day_timezone`. CI runs a migration smoke check on both SQLite
 and a disposable Postgres service; that is a schema check, not a restore or
 production migration.
 
@@ -454,7 +455,7 @@ Render's health check alone is not proof that the API can serve data.
    `Strict-Transport-Security`.
 7. `curl -i https://<api>/api/stats -H 'Origin: https://<app>'` → response
    carries `access-control-allow-origin: https://<app>`.
-8. `alembic current` → `0026_visitor_activity (head)`.
+8. `alembic current` → `0027_analytics_day_timezone (head)`.
 9. Open the app, log in with GitHub, submit a test project, and exercise the
    admin review path if those features are enabled. Check DevTools → Network
    that `/api/auth/me` returns 200 after login (a 401 there means the session

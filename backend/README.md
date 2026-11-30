@@ -77,6 +77,7 @@ On Windows, use `.\.venv\Scripts\python.exe` instead.
 | `ANTHROPIC_API_KEY`, `LLM_MODEL_FAST` | Optional Anthropic provider |
 | `CHAT_RATE_LIMIT_PER_DAY` | Chat messages per account per rolling 24 h (login-only; anonymous users are rejected) |
 | `ADMIN_GITHUB_USERNAMES` | Comma-separated GitHub logins allowed into private admin pages, including `/admin/review` and `/admin/analytics` |
+| `ADMIN_ANALYTICS_RATE_LIMIT_PER_HOUR` | Analytics dashboard polling cap per admin account (default `600`) |
 | `LOG_LEVEL`, `LOG_FORMAT`, `SLOW_REQUEST_MS`, `APP_VERSION` | Structured logging controls; see `../DEPLOY.md` |
 
 The full list with defaults and comments is `backend/.env.example`; the

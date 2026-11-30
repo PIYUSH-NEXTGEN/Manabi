@@ -220,9 +220,10 @@ export function getStats(): Promise<StatsOut> {
 
 export function getAdminAnalytics(
   period: AdminAnalyticsOut['period'],
+  pageLimit: number,
 ): Promise<AdminAnalyticsOut> {
   return apiFetch<AdminAnalyticsOut>(
-    `/api/admin/analytics?period=${encodeURIComponent(period)}`,
+    `/api/admin/analytics?period=${encodeURIComponent(period)}&page_limit=${pageLimit}`,
   );
 }
 
