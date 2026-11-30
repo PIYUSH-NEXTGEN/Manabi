@@ -5,7 +5,7 @@ cookie, visitor id or account data. The private admin analytics endpoint reads
 the aggregate totals; page views are never joined to visitor identities.
 """
 
-from datetime import UTC, datetime, timedelta, timezone
+from datetime import UTC, date, datetime, timedelta, timezone
 
 from fastapi import APIRouter, Request, Response, status
 from sqlalchemy import select
@@ -19,6 +19,10 @@ router = APIRouter(prefix="/api", tags=["views"])
 INDIA_TIMEZONE = timezone(timedelta(hours=5, minutes=30), "IST")
 
 VIEW_IP_LIMITER = RateLimiter("VIEWS_IP_RATE_LIMIT_PER_HOUR")
+
+
+def _today_ist() -> date:
+    return datetime.now(UTC).astimezone(INDIA_TIMEZONE).date()
 
 
 def _client_ip(request: Request) -> str:
@@ -65,7 +69,6 @@ def record_view(
     if retry is not None:
         raise rate_limited(retry, "Too many page views. Try again shortly.")
 
-    day = datetime.now(UTC).astimezone(INDIA_TIMEZONE).date()
-    _increment(db, day, body.path)
+    _increment(db, _today_ist(), body.path)
     db.commit()
     return Response(status_code=status.HTTP_204_NO_CONTENT)

@@ -1,4 +1,4 @@
-from datetime import UTC, datetime
+from datetime import date
 
 import pytest
 from fastapi.testclient import TestClient
@@ -9,6 +9,7 @@ from sqlalchemy.pool import StaticPool
 from app.db import Base, get_db
 from app.main import app
 from app.models import PageView
+from app.routers import views
 
 
 @pytest.fixture
@@ -37,14 +38,17 @@ def _record(client: TestClient, path: str):
     return client.post("/api/views", json={"path": path})
 
 
-def test_first_view_creates_one_row(client, db_session: Session):
+def test_first_view_creates_one_row(client, db_session: Session, monkeypatch):
+    expected_day = date(2026, 12, 1)
+    monkeypatch.setattr(views, "_today_ist", lambda: expected_day)
     res = _record(client, "/problems")
     assert res.status_code == 204
 
     rows = db_session.scalars(select(PageView)).all()
     assert len(rows) == 1
     assert rows[0].path == "/problems"
-    assert rows[0].day == datetime.now(UTC).date()
+    assert rows[0].day == expected_day
+    assert rows[0].day_timezone == "IST"
     assert rows[0].count == 1
 
 
