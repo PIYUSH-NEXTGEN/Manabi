@@ -568,7 +568,7 @@ export interface components {
              * Period
              * @enum {string}
              */
-            period: "day" | "week" | "month";
+            period: "day" | "week" | "month" | "all";
             /** Timezone */
             timezone: string;
             /** History Note */
@@ -2199,7 +2199,7 @@ export interface operations {
     analytics_api_admin_analytics_get: {
         parameters: {
             query?: {
-                period?: "day" | "week" | "month";
+                period?: "day" | "week" | "month" | "all";
                 page_limit?: number;
             };
             header?: never;

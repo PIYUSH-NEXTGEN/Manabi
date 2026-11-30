@@ -4,7 +4,7 @@ from datetime import UTC, date, datetime, time, timedelta, timezone
 from typing import Literal
 
 from fastapi import APIRouter, Query, Response
-from sqlalchemy import func, select
+from sqlalchemy import func, select, union
 
 from app import schemas
 from app.config import get_settings
@@ -50,8 +50,41 @@ def _buckets(period: str, today: date) -> list[tuple[date, date, str]]:
         starts = [this_week - timedelta(weeks=n) for n in range(11, -1, -1)]
         return [(start, start + timedelta(days=7), start.isoformat()) for start in starts]
 
+    if period == "all":
+        return []
+
     this_month = _month_start(today)
     starts = [_shift_month(this_month, -n) for n in range(11, -1, -1)]
+    return [
+        (start, _shift_month(start, 1), start.strftime("%Y-%m"))
+        for start in starts
+    ]
+
+
+def _all_time_buckets(db, today: date) -> list[tuple[date, date, str]]:
+    """Monthly buckets from the earliest visitor, activity, or view in storage."""
+    dates: list[date] = []
+    first_seen = db.scalar(select(func.min(Visitor.first_seen)))
+    if first_seen is not None:
+        first_seen_utc = (
+            first_seen.replace(tzinfo=UTC)
+            if first_seen.tzinfo is None
+            else first_seen.astimezone(UTC)
+        )
+        dates.append(first_seen_utc.astimezone(INDIA_TIMEZONE).date())
+
+    for model in (VisitorActivity, PageView):
+        first_day = db.scalar(select(func.min(model.day)))
+        if first_day is not None:
+            dates.append(first_day)
+
+    first_month = _month_start(min(dates)) if dates else _month_start(today)
+    last_month = _month_start(today)
+    starts: list[date] = []
+    cursor = first_month
+    while cursor <= last_month:
+        starts.append(cursor)
+        cursor = _shift_month(cursor, 1)
     return [
         (start, _shift_month(start, 1), start.strftime("%Y-%m"))
         for start in starts
@@ -63,7 +96,7 @@ def analytics(
     response: Response,
     db: DB,
     _admin: AdminUser,
-    period: Literal["day", "week", "month"] = Query(default="day"),
+    period: Literal["day", "week", "month", "all"] = Query(default="day"),
     page_limit: int = Query(default=50, ge=25, le=100),
 ) -> schemas.AdminAnalyticsOut:
     """Return aggregate counts only; visitor identifiers never leave the DB."""
@@ -76,30 +109,30 @@ def analytics(
 
     now_utc = datetime.now(UTC)
     today = now_utc.astimezone(INDIA_TIMEZONE).date()
-    buckets = _buckets(period, today)
+    buckets = (
+        _all_time_buckets(db, today)
+        if period == "all"
+        else _buckets(period, today)
+    )
     series: list[dict] = []
     for start, end, label in buckets:
         start_dt = datetime.combine(start, time.min, tzinfo=INDIA_TIMEZONE).astimezone(UTC).replace(tzinfo=None)
         end_dt = datetime.combine(end, time.min, tzinfo=INDIA_TIMEZONE).astimezone(UTC).replace(tzinfo=None)
-        active = (
-            select(func.count(func.distinct(VisitorActivity.visitor_id)))
-            .where(
+        active_ids = union(
+            select(VisitorActivity.visitor_id).where(
                 VisitorActivity.day >= start,
                 VisitorActivity.day < end,
                 VisitorActivity.day_timezone.in_(("UTC", "IST")),
-            )
-            .scalar_subquery()
-        )
-        new_visitors = (
-            select(func.count(func.distinct(VisitorActivity.visitor_id)))
-            .join(Visitor, Visitor.visitor_id == VisitorActivity.visitor_id)
-            .where(
-                VisitorActivity.day >= start,
-                VisitorActivity.day < end,
-                VisitorActivity.day_timezone.in_(("UTC", "IST")),
+            ),
+            select(Visitor.visitor_id).where(
                 Visitor.first_seen >= start_dt,
                 Visitor.first_seen < end_dt,
-            )
+            ),
+        ).subquery()
+        active = select(func.count()).select_from(active_ids).scalar_subquery()
+        new_visitors = (
+            select(func.count(Visitor.visitor_id))
+            .where(Visitor.first_seen >= start_dt, Visitor.first_seen < end_dt)
             .scalar_subquery()
         )
         page_views = (
@@ -161,6 +194,30 @@ def analytics(
             Visitor.user_id.is_not(None),
         )
     ) or 0
+    if period == "all":
+        all_time_returning = db.scalar(
+            select(func.count()).select_from(
+                select(VisitorActivity.visitor_id)
+                .group_by(VisitorActivity.visitor_id)
+                .having(func.count(func.distinct(VisitorActivity.day)) > 1)
+                .subquery()
+            )
+        ) or 0
+        current = {
+            "label": "All time",
+            "unique_visitors": int(all_time_visitors),
+            "new_visitors": int(all_time_visitors),
+            "returning_visitors": int(all_time_returning),
+            "page_views": int(all_time_views),
+            "new_users": int(db.scalar(select(func.count(User.id))) or 0),
+        }
+        active_start_dt = datetime.min
+        active_end_dt = datetime.max
+        signed_in_visitors = db.scalar(
+            select(func.count(func.distinct(VisitorActivity.visitor_id)))
+            .join(Visitor, Visitor.visitor_id == VisitorActivity.visitor_id)
+            .where(Visitor.user_id.is_not(None))
+        ) or 0
     community = db.execute(
         select(
             select(func.count(User.id)).scalar_subquery(),
@@ -196,13 +253,16 @@ def analytics(
         problem_stars,
         all_time_reports,
     ) = (int(value or 0) for value in community)
+    page_range_filters = (
+        PageView.day_timezone.in_(("UTC", "IST")),
+    ) if period == "all" else (
+        PageView.day >= active_start,
+        PageView.day < active_end,
+        PageView.day_timezone.in_(("UTC", "IST")),
+    )
     top_pages = db.execute(
         select(PageView.path, func.sum(PageView.count).label("views"))
-        .where(
-            PageView.day >= active_start,
-            PageView.day < active_end,
-            PageView.day_timezone.in_(("UTC", "IST")),
-        )
+        .where(*page_range_filters)
         .group_by(PageView.path)
         .order_by(func.sum(PageView.count).desc(), PageView.path.asc())
         .limit(page_limit)
@@ -210,11 +270,7 @@ def analytics(
     top_pages_total = db.scalar(
         select(func.count()).select_from(
             select(PageView.path)
-            .where(
-                PageView.day >= active_start,
-                PageView.day < active_end,
-                PageView.day_timezone.in_(("UTC", "IST")),
-            )
+            .where(*page_range_filters)
             .group_by(PageView.path)
             .subquery()
         )

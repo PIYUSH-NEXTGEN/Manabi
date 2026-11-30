@@ -42,6 +42,7 @@ const PERIODS: { key: Period; label: string; range: string }[] = [
   { key: 'day', label: 'Daily', range: 'Last 30 days' },
   { key: 'week', label: 'Weekly', range: 'Last 12 weeks' },
   { key: 'month', label: 'Monthly', range: 'Last 12 months' },
+  { key: 'all', label: 'All time', range: 'All recorded history' },
 ];
 
 const METRICS: {
@@ -87,7 +88,7 @@ const integer = (value: number) => numberFormat.format(value);
 const percent = (value: number) => `${percentFormat.format(value)}%`;
 
 function formatBucket(label: string, period: Period, long = false): string {
-  if (period === 'month') {
+  if (period === 'month' || period === 'all') {
     const [year, month] = label.split('-').map(Number);
     return new Date(Date.UTC(year, month - 1, 1)).toLocaleDateString('en-IN', {
       month: long ? 'long' : 'short',
@@ -595,6 +596,7 @@ function ActivityChart({
     .map((_, index) => index)
     .filter((index) => {
       if (index === 0 || index === series.length - 1) return true;
+      if (period === 'all') return index % Math.max(1, Math.ceil(series.length / 8)) === 0;
       if (period === 'day') return index % 5 === 0;
       if (period === 'week') return index % 3 === 0;
       return index % 2 === 0;
@@ -636,10 +638,17 @@ function ActivityChart({
         <div
           className={cx(
             'relative',
-            period === 'day'
+            period === 'all'
+              ? 'min-w-[960px]'
+              : period === 'day'
               ? 'min-w-[680px] sm:min-w-0'
               : 'min-w-[520px] sm:min-w-0',
           )}
+          style={
+            period === 'all'
+              ? { minWidth: `${Math.max(960, series.length * 14)}px` }
+              : undefined
+          }
         >
           <svg
             role="img"
@@ -854,7 +863,13 @@ function InsightsPanel({
 }) {
   const metricLabel = (METRICS.find((item) => item.key === metric) ?? METRICS[0]).label;
   const periodNoun =
-    period === 'day' ? 'day' : period === 'week' ? 'week' : 'month';
+    period === 'all'
+      ? 'month'
+      : period === 'day'
+        ? 'day'
+        : period === 'week'
+          ? 'week'
+          : 'month';
   const values = series.map((item) => item[metric]);
   const peakIndex = values.reduce(
     (best, value, index) => (value > values[best] ? index : best),
@@ -975,7 +990,13 @@ function TopPagesPanel({
   const totalViews = data.current.page_views;
   const maxViews = data.top_pages[0]?.page_views || 1;
   const periodLabel =
-    period === 'day' ? 'today' : period === 'week' ? 'this week' : 'this month';
+    period === 'all'
+      ? 'all time'
+      : period === 'day'
+        ? 'today'
+        : period === 'week'
+          ? 'this week'
+          : 'this month';
 
   return (
     <motion.section
@@ -1279,7 +1300,7 @@ export function AdminAnalyticsPage() {
           <p className="text-[0.8125rem] text-ink-soft">Reporting period</p>
           <span className="text-muted/50">·</span>
           <p className="font-mono text-[0.625rem] font-bold uppercase tracking-[0.1em] text-muted">
-            IST day boundaries
+            {period === 'all' ? 'All stored history' : 'IST day boundaries'}
           </p>
         </div>
         <PeriodToggle
@@ -1384,7 +1405,9 @@ export function AdminAnalyticsPage() {
                     <p className={labelStyle}>
                       {period === 'day'
                         ? 'Daily totals · last 30 days'
-                        : period === 'week'
+                        : period === 'all'
+                          ? 'Monthly totals · all stored history'
+                          : period === 'week'
                           ? 'Weekly totals · last 12 weeks'
                           : 'Monthly totals · last 12 months'}
                     </p>

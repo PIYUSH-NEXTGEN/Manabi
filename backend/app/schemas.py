@@ -392,7 +392,7 @@ class AdminAnalyticsPage(BaseModel):
 
 
 class AdminAnalyticsOut(BaseModel):
-    period: Literal["day", "week", "month"]
+    period: Literal["day", "week", "month", "all"]
     timezone: str
     history_note: str
     current: AdminAnalyticsBucket

@@ -1258,7 +1258,8 @@
               "enum": [
                 "day",
                 "week",
-                "month"
+                "month",
+                "all"
               ],
               "type": "string",
               "default": "day",
@@ -1637,7 +1638,8 @@
             "enum": [
               "day",
               "week",
-              "month"
+              "month",
+              "all"
             ],
             "title": "Period"
           },

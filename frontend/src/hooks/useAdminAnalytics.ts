@@ -15,7 +15,7 @@ export function useAdminAnalytics(
     queryFn: () => getAdminAnalytics(period, pageLimit),
     enabled,
     retry: false,
-    refetchInterval: 10_000,
+    refetchInterval: period === 'all' ? 60_000 : 10_000,
     refetchOnWindowFocus: true,
   });
 }
