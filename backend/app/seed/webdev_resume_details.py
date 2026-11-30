@@ -595,71 +595,73 @@ DETAILS = {
     },
     "manabi-web-resume-008": {
         "description": (
-            "The complete platform has a shopper catalogue with per-store stock, "
-            "a reservation hold, a pickup code and a staff phone flow for barcode "
-            "updates. Each stock change is an auditable event, and reservations "
-            "expire automatically so available units return to the shelf view.\n\n"
-            "Finish with a race-condition test for the last unit, a staff "
-            "reconciliation report and in-store QR links that open the right "
-            "product and store. The strongest demo shows two shoppers racing for "
-            "the final unit, one reservation holding it, the other receiving a "
-            "clear out-of-stock response, and a pickup reducing stock exactly "
-            "once."
+            "Ship a concurrency test that fires simultaneous reservations at the "
+            "last unit and proves exactly one wins, plus idempotent expiry and "
+            "pickup jobs that stay safe when they run more than once. Add "
+            "reconciliation tools that compare recorded stock with physical "
+            "counts, scope staff roles to their assigned stores, and document "
+            "the inventory model, transaction strategy and test results in the "
+            "README."
         ),
         "target_roles": [
-            {"role": "Full-stack engineer", "how_it_helps": "You built catalogue, inventory, reservations, staff tools and audit history end to end."},
-            {"role": "Backend engineer", "how_it_helps": "Transactional stock handling, expiry and race-condition tests are the strongest part of the project."},
-            {"role": "E-commerce engineer", "how_it_helps": "Reservation holds, pickup state and stock consistency are core commerce problems."},
+            {"role": "Full-stack engineer", "how_it_helps": "You built the shopper experience, staff dashboard, product catalogue, store management and reservation system."},
+            {"role": "Backend engineer", "how_it_helps": "Transactional inventory management, concurrency handling, expiry processing and data consistency are the strongest part."},
+            {"role": "E-commerce engineer", "how_it_helps": "Store-specific inventory, temporary stock holds, pickup workflows and order lifecycle management are core commerce problems."},
         ],
         "build_guide": [
             {
-                "title": "Model catalogue, stores and stock events",
-                "summary": "Availability is a transaction log, not a number someone edits.",
+                "title": "Design the inventory model",
+                "summary": "Get the data model right before writing any reservation logic.",
                 "steps": [
-                    "Define product, store, stock level, stock event, reservation and pickup records.",
-                    "Choose the availability rule: on-hand minus active holds. Store events for reservation, release, pickup and manual adjustment.",
-                    "Add store-specific product visibility and in-store QR mappings.",
-                    "Seed two stores, a hundred products and a few live reservations so the shopper and staff views have realistic data.",
+                    "Define Product, Store, StoreInventory, Reservation, InventoryEvent and StaffUser.",
+                    "Track physical stock and active holds separately, and calculate available stock as on-hand minus active holds.",
+                    "Give reservations explicit states: active, picked_up, expired and cancelled.",
+                    "Add store-specific product visibility, barcode mappings and QR-code identifiers.",
+                    "Seed multiple stores and products with different stock levels for testing.",
                 ],
             },
             {
-                "title": "Build transactional reservations",
-                "summary": "The last unit is the whole project. Make the race safe in the database.",
+                "title": "Implement transactional reservations",
+                "summary": "Make the database responsible for protecting stock.",
                 "steps": [
-                    "Reserve stock inside a transaction using a row lock or conditional update that checks available quantity.",
-                    "Set an expiry timestamp and a background job that releases expired holds back to available stock.",
-                    "Record every reservation and release event with the reservation id so pickups cannot decrement stock twice.",
-                    "Add a test that fires two reservations for the last unit at the same time and asserts exactly one succeeds.",
+                    "Create a reservation endpoint that checks availability and holds stock inside a single transaction.",
+                    "Use PostgreSQL row-level locking or conditional updates so concurrent requests cannot claim the same stock.",
+                    "Add expiry timestamps and a background worker that releases expired holds.",
+                    "Make cancellation, expiry and pickup idempotent so repeated requests cannot modify stock twice.",
+                    "Write a concurrency test where two shoppers reserve the last unit at once; exactly one should succeed.",
                 ],
             },
             {
-                "title": "Build the shopper pickup flow",
-                "summary": "Shoppers need confidence about what is available at which store.",
+                "title": "Build the shopper experience",
+                "summary": "Keep the shopping flow simple and focused on reliable pickup.",
                 "steps": [
-                    "Create catalogue and product pages with per-store availability, pickup window and clear reservation state.",
-                    "Show a pickup code and instructions after reservation. Allow cancellation before the hold expires.",
-                    "Add store search and a filter for items available nearby.",
-                    "Make out-of-stock and expired-hold states explicit rather than silently removing the button.",
+                    "Build product listing, search, categories and product detail pages.",
+                    "Let shoppers select a store and see its available stock.",
+                    "Add reservation confirmation, pickup codes, expiry information and cancellation.",
+                    "Show clear states for unavailable products, expired reservations and completed pickups.",
+                    "Add store search and QR-based product access.",
                 ],
             },
             {
-                "title": "Build the staff scan and reconciliation flow",
-                "summary": "Staff work on a phone with one hand, so the flow must be fast and forgiving.",
+                "title": "Build the staff dashboard",
+                "summary": "Make inventory management practical on a phone.",
                 "steps": [
-                    "Build a barcode-scan screen that updates stock or marks a pickup in two taps.",
-                    "Show the recent stock events for a product with the source: reservation, pickup or adjustment.",
-                    "Add a reconciliation view that lists reservations without pickups and stock levels that disagree with the event sum.",
-                    "Protect staff actions with a store-scoped role and log the staff member on every event.",
+                    "Build a staff dashboard showing products, stock levels and active reservations.",
+                    "Add barcode scanning to find products and update stock.",
+                    "Implement pickup confirmation using a reservation code or QR code.",
+                    "Display an inventory history showing who made each change and why.",
+                    "Add store-scoped permissions so staff can only manage their assigned store.",
                 ],
             },
             {
-                "title": "Test, demo and document the consistency story",
-                "summary": "The resume claim is stock correctness, so prove it under load and failure.",
+                "title": "Test and demonstrate inventory consistency",
+                "summary": "Prove the stock handling works under real-world conditions.",
                 "steps": [
-                    "Add tests for expiry, cancellation, double pickup, manual adjustment and concurrent reservations.",
-                    "Run a small load test with parallel reservations and verify available stock never goes negative.",
-                    "Create an in-store QR demo that opens a product page for the correct store.",
-                    "Write the stock model, transaction rules and setup in the README, then record the last-unit demo.",
+                    "Test simultaneous reservations, expired holds, cancellations and manual adjustments.",
+                    "Test duplicate pickup requests and repeated expiry jobs.",
+                    "Simulate failed requests and worker restarts to verify incomplete operations do not corrupt inventory.",
+                    "Run concurrent reservation tests and verify available stock never becomes negative.",
+                    "Document the inventory model, transaction strategy and test results in the README.",
                 ],
             },
         ],

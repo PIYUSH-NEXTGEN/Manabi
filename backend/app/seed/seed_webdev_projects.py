@@ -1042,101 +1042,116 @@ ALL_PROBLEMS = [
         source_id="manabi-web-resume-008",
         title="Click-and-Collect Shopping Platform with Live In-Store Inventory",
         summary=(
-            "Build an online catalogue where shoppers can see stock per store, "
-            "reserve an item and pick it up in person. Store staff update stock "
-            "by scanning barcodes, and QR codes in the shop open the matching "
-            "product page.\n\n"
-            "The central problem is inventory consistency. A reservation must "
-            "hold stock for a short window, a completed pickup must reduce it, "
-            "and an expired reservation must release it. Keep these operations "
-            "in one transactional path and test race conditions when two users "
-            "reserve the last unit.\n\n"
-            "Build separate views for shoppers and staff. Shoppers need clear "
-            "availability and pickup instructions; staff need a fast barcode "
-            "scan flow that works on a phone. Add an audit trail for stock "
-            "changes so a mismatch can be traced to a reservation, pickup or "
-            "manual adjustment."
+            "Build a click-and-collect platform where shoppers browse products, "
+            "check live stock across nearby stores, reserve items and collect "
+            "them in person. Each store keeps its own inventory, and a "
+            "reservation temporarily holds stock until pickup, cancellation or "
+            "expiry releases it.\n\n"
+            "The hard part is keeping online availability consistent with the "
+            "physical shelf. Reservation, pickup, cancellation, expiry and "
+            "manual adjustment all run through safe database transactions with "
+            "row-level locking or conditional updates. Two shoppers racing for "
+            "the last unit must never both succeed.\n\n"
+            "Give staff a phone-friendly dashboard to scan barcodes, adjust "
+            "shelf quantities, confirm pickups and review recent stock changes. "
+            "QR codes in the store open the matching product page with that "
+            "store already selected, and a complete event history keeps every "
+            "change traceable."
         ),
-        who_affected="Local retailers, shoppers who want reliable pickup, and store staff managing stock across shelves and online orders.",
-        why_matters="Stale stock data causes cancelled pickups and wasted trips; a single reservation path keeps online promises and shelf reality aligned.",
+        who_affected="Shoppers reserving items for pickup, store staff managing shelf stock, and local retailers running multiple locations.",
+        why_matters="Overselling and stale stock erode trust; transactional holds and a traceable ledger keep online promises aligned with the shelf.",
         field="web-dev",
         domain="industry",
-        difficulty="intermediate",
-        est_hours=90,
-        tech_tags=["typescript", "react", "postgres", "barcode", "transactions", "ecommerce"],
+        difficulty="advanced",
+        est_hours=110,
+        tech_tags=["typescript", "react", "fastapi", "postgres", "transactions", "barcode"],
         datasets=[{"name": "Sample product catalogue and store stock", "url": None}],
         approaches=[
-            "Model stock per store and keep reservations, pickups and adjustments in one transaction log.",
-            "Expire unpaid reservations automatically and return held stock.",
-            "Give staff a phone-friendly barcode scan flow for stock updates.",
-            "Use in-store QR codes that deep-link to the product page and store availability.",
+            "Keep on-hand stock and active holds separate so available stock is always derived, never edited directly.",
+            "Reserve, pick up, cancel and expire stock inside one transaction using row-level locks or conditional updates.",
+            "Make expiry and pickup idempotent so repeated jobs or requests cannot change stock twice.",
+            "Record every stock change in an inventory event ledger with its source and the staff member who made it.",
+            "Give staff a phone-friendly barcode dashboard scoped to their assigned stores.",
+            "Use in-store QR codes that deep-link to the correct store's product page.",
         ],
         source_name="MANABI Curated",
         source_note="Curated web development resume project idea.",
-        original_text="Build a click-and-collect storefront with per-store live stock, reservation holds, staff barcode updates and in-store QR product links.",
+        original_text="Build a click-and-collect platform with per-store live stock, transactional reservation holds, idempotent expiry and pickup, a staff barcode dashboard and in-store QR product links.",
         ai_fields=["field", "domain", "difficulty", "est_hours", "who_affected", "why_matters", "tech_tags"],
         goal="resume",
         resume_kit={
             "scope_levels": [
                 {
                     "level": "Good enough (MVP)",
-                    "text": "Shoppers see per-store stock, reserve an item and get a pickup code; staff can adjust stock.",
+                    "text": "Shoppers see per-store stock, reserve an item with a pickup code and collect it; staff adjust stock and confirm pickups.",
                     "checks": [
-                        "Product pages show stock for a selected store.",
-                        "A reservation holds one unit for a short window and shows a pickup code.",
-                        "Staff can change stock and the shopper view reflects it.",
-                        "An expired reservation releases the held unit automatically.",
+                        "Product pages show live availability for the selected store.",
+                        "A reservation holds stock for a fixed window and returns a pickup code.",
+                        "Staff can scan a barcode, adjust stock and confirm a pickup.",
+                        "Expired or cancelled reservations release their held stock automatically.",
                     ],
                 },
                 {
                     "level": "Impressive",
-                    "text": "Concurrent reservations cannot oversell the last unit, and every stock change is traceable.",
+                    "text": "Concurrent reservations cannot oversell the last unit, and every stock change is traceable and safe to retry.",
                     "checks": [
-                        "Reservation, pickup and adjustment operations use a consistent transactional path.",
-                        "A concurrency test proves two shoppers cannot both reserve the last unit.",
-                        "The stock audit trail identifies whether a change came from a reservation, pickup or manual adjustment.",
-                        "A staff barcode-scan flow updates stock from a phone and handles unknown barcodes cleanly.",
+                        "Reservation, pickup, cancellation and expiry share one transactional path with row-level locking.",
+                        "A concurrency test proves exactly one of two simultaneous last-unit reservations succeeds.",
+                        "Expiry and pickup operations are idempotent under repeated jobs and duplicate requests.",
+                        "Staff roles are scoped to assigned stores, and QR codes open the correct store's product page.",
                     ],
                 },
             ],
             "target_roles": [
-                {"role": "Full-stack engineer", "how_it_helps": "You built catalogue, inventory, reservations, staff tools and audit history end to end."},
-                {"role": "Backend engineer", "how_it_helps": "Transactional stock handling and race-condition tests are the strongest part of the project."},
-                {"role": "Frontend engineer", "how_it_helps": "The shopper and staff flows show mobile-friendly, task-focused UI work."},
-                {"role": "E-commerce engineer", "how_it_helps": "Reservation holds, pickup state and stock consistency are core commerce problems."},
+                {"role": "Full-stack engineer", "how_it_helps": "You built the shopper experience, staff dashboard, product catalogue, store management and reservation system."},
+                {"role": "Backend engineer", "how_it_helps": "Transactional inventory management, concurrency handling, expiry processing and data consistency are the strongest part."},
+                {"role": "E-commerce engineer", "how_it_helps": "Store-specific inventory, temporary stock holds, pickup workflows and order lifecycle management are core commerce problems."},
             ],
             "resume_bullets": [
                 {
-                    "bullet": "Built a click-and-collect flow that held stock per store and prevented overselling across {N} concurrent reservations.",
-                    "example": "Built a click-and-collect flow that held stock per store and prevented overselling in a 50-user concurrency test for the last unit.",
+                    "bullet": "Built a multi-store click-and-collect platform supporting product discovery, stock availability and reservations across {N} stores.",
+                    "example": "Built a multi-store click-and-collect platform supporting product discovery, stock availability and reservations across 12 stores.",
                 },
                 {
-                    "bullet": "Cut stock mismatches by adding a single reservation, pickup and adjustment ledger with an audit trail.",
-                    "example": "Cut stock mismatches by recording every reservation, pickup and manual adjustment in one ledger, making each change traceable to its source.",
+                    "bullet": "Prevented inventory overselling using transactional stock reservations and database-level concurrency control, verified through {N} simultaneous reservation attempts.",
+                    "example": "Prevented inventory overselling with transactional reservations and row-level locking, verified through 50 simultaneous attempts to reserve the last unit.",
                 },
                 {
-                    "bullet": "Added a phone barcode-scan flow that let staff update shelf stock without a desktop terminal.",
-                    "example": "Added a phone-friendly barcode flow that let staff update shelf stock during a shift without returning to a desktop terminal.",
+                    "bullet": "Implemented an inventory event ledger tracking reservations, pickups, expirations and manual adjustments for traceable stock changes.",
+                    "example": "Implemented an inventory event ledger covering reservations, pickups, expirations and manual adjustments, so every shelf change could be traced to its source.",
+                },
+                {
+                    "bullet": "Developed a mobile barcode-scanning workflow that let store staff update inventory and confirm customer pickups.",
+                    "example": "Developed a mobile barcode workflow that let staff update shelf counts and confirm pickups from a phone without returning to a terminal.",
                 },
             ],
             "interview_points": [
                 {
-                    "question": "How do you prevent two shoppers from reserving the last unit?",
-                    "answer": "I perform the availability check and the reservation write in one transaction with a row lock or a conditional update on available stock. The second request sees the held stock and fails cleanly instead of creating an oversold reservation.",
+                    "question": "How do you prevent two shoppers from reserving the last available unit?",
+                    "answer": "I run the availability check and the stock reservation inside one database transaction, using a row-level lock or a conditional update so only one request can claim the remaining stock. The competing request sees the held stock and fails cleanly.",
                 },
                 {
-                    "question": "Why hold stock instead of only checking it at pickup?",
-                    "answer": "A pickup promise without a hold lets the shop sell the item before the shopper arrives. A short hold protects the shopper while an expiry releases abandoned reservations so stock does not stay frozen.",
+                    "question": "How do you handle expired reservations?",
+                    "answer": "Each reservation has an expiry timestamp. A background worker finds expired reservations and releases their held stock inside a transaction. The release is idempotent, so running the job more than once cannot release the same stock twice.",
                 },
                 {
-                    "question": "How do you debug an inventory mismatch?",
-                    "answer": "Every change is an immutable ledger entry with a reason and reference: reservation, pickup, expiry or manual adjustment. I can sum the entries for a product and store and compare that to the shelf count.",
+                    "question": "Why maintain an inventory event ledger?",
+                    "answer": "A single stock number cannot explain how inventory reached its current value. The ledger records every reservation, pickup, expiry and manual adjustment with its source, which makes stock changes traceable and helps investigate discrepancies.",
+                },
+                {
+                    "question": "What happens if a pickup request is submitted twice?",
+                    "answer": "The pickup operation checks the reservation's current state and transitions it only once. I also use an idempotency key or unique event constraint so duplicate requests cannot decrement stock again.",
+                },
+                {
+                    "question": "How do you handle inventory changes while reservations are active?",
+                    "answer": "Manual adjustments follow the same transactional inventory rules. Reducing physical stock below the quantity already held is rejected or flagged for staff review rather than silently invalidating existing reservations.",
                 },
             ],
             "differentiators": [
-                "A concurrency test for the last-unit reservation, not just a happy-path checkout.",
-                "One inventory ledger for reservations, pickups and manual edits.",
-                "A staff barcode flow designed for a phone on the shop floor.",
+                "A database-level concurrency test for the last unit, not just a happy-path checkout.",
+                "An immutable inventory ledger covering reservations, pickups, expiries and manual edits.",
+                "Idempotent expiry and pickup jobs that stay safe when they run more than once.",
+                "Store-scoped staff permissions and phone barcode flows built for the shop floor.",
             ],
         },
     ),
