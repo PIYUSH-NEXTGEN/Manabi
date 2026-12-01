@@ -21,13 +21,8 @@ const CYCLE_MS = 3000;
 const INK = 'text-[#1a1a1a] dark:text-ink';
 const BODY = 'text-[#333333] dark:text-ink-soft';
 const MUTED = 'text-[#808080] dark:text-muted';
-const HAIRLINE = 'border-[#e0e0e0] dark:border-line';
 
-const CATEGORIES = [
-  { value: 'learning', label: 'Learning' },
-  { value: 'hackathon', label: 'Hackathons' },
-  { value: 'resume', label: 'Resume' },
-] as const;
+const CATEGORIES = ['Learning', 'Hackathons', 'Resume'];
 
 function seededRandom(seed: number) {
   let state = seed >>> 0;
@@ -388,51 +383,50 @@ export function ProjectsSection() {
           </div>
         </div>
 
-        <div className="mt-10 grid gap-12 lg:grid-cols-[0.95fr_1.05fr] lg:items-start lg:gap-16">
+        <div className="mt-10 grid gap-12 lg:grid-cols-[0.95fr_1.05fr] lg:items-stretch lg:gap-16">
           <motion.div
             initial={reduced ? false : { opacity: 0, y: 18 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.2 }}
             transition={{ duration: reduced ? 0 : 0.45, ease: EASE_SNAP }}
+            className="flex flex-col justify-between gap-8"
           >
             <p className={`max-w-lg text-lead leading-relaxed ${BODY}`}>
               Real problems with a full brief, a difficulty level, and a clear
               path to finish. Pick one, build it, and show the work.
             </p>
 
-            <div className={`mt-8 flex items-baseline gap-3 border-y py-5 ${HAIRLINE}`}>
-              <span className={`font-display text-[2.75rem] leading-none tracking-[-0.03em] ${INK}`}>
-                <StatValue value={stats.data?.problems} />
-              </span>
-              <span className={`font-mono text-label font-bold uppercase tracking-[0.12em] ${MUTED}`}>
-                Project briefs
-              </span>
-            </div>
+            <div className="flex flex-col gap-6">
+              <div>
+                <p className={`font-mono text-label font-bold uppercase tracking-[0.14em] ${MUTED}`}>
+                  Project ideas
+                </p>
+                <p className={`mt-1.5 font-display text-[3.25rem] leading-[0.85] tracking-[-0.04em] ${INK}`}>
+                  <StatValue value={stats.data?.problems} />
+                </p>
+              </div>
 
-            <div className="mt-7">
-              <p className={`font-mono text-label font-bold uppercase tracking-[0.14em] ${MUTED}`}>
-                Categories
-              </p>
-              <div className="mt-3 grid gap-2 sm:grid-cols-3">
-                {CATEGORIES.map((category) => (
-                  <Link
-                    key={category.value}
-                    to={`/problems?goal=${category.value}`}
-                    className="group flex items-center justify-between rounded-xl border border-[#e0e0e0] bg-white px-4 py-3 text-[0.8125rem] font-semibold text-[#333333] transition-colors hover:bg-[#e0e0e0]/50 hover:text-[#1a1a1a] dark:border-line dark:bg-sheet dark:text-ink-soft dark:hover:bg-tint dark:hover:text-ink"
-                  >
-                    {category.label}
-                    <ArrowUpRight
-                      aria-hidden
-                      size={14}
-                      strokeWidth={2.4}
-                      className="text-[#808080] transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 dark:text-muted"
-                    />
-                  </Link>
-                ))}
+              <div>
+                <p className={`font-mono text-label font-bold uppercase tracking-[0.14em] ${MUTED}`}>
+                  Built for
+                </p>
+                <p className={`mt-2 text-[0.9375rem] font-semibold ${BODY}`}>
+                  {CATEGORIES.join(' · ')}
+                </p>
               </div>
             </div>
 
-            <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
+            <div>
+              <p className={`font-mono text-label font-bold uppercase tracking-[0.14em] ${MUTED}`}>
+                Each brief includes
+              </p>
+              <p className={`mt-2 max-w-sm text-[0.8125rem] leading-relaxed ${BODY}`}>
+                A summary, who it affects, suggested approaches, tech tags, and
+                a time estimate.
+              </p>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
               <Link
                 to="/problems"
                 className="press group inline-flex items-center justify-center gap-2 rounded-full bg-[#1a1a1a] px-5 py-3.5 text-[0.875rem] font-semibold text-white transition-colors hover:bg-black dark:bg-ink dark:text-paper dark:hover:bg-ink/90"
