@@ -53,6 +53,11 @@ class User(Base):
     name: Mapped[str | None] = mapped_column(String(255), nullable=True)
     avatar_url: Mapped[str | None] = mapped_column(String(500), nullable=True)
     github_token: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    # Copied into the signed session at login and re-checked on every request.
+    # Incrementing it invalidates all of the user's outstanding sessions.
+    session_version: Mapped[int] = mapped_column(
+        Integer, default=0, server_default="0", nullable=False
+    )
     signals_json: Mapped[dict] = mapped_column(JSON, default=dict, nullable=False)
     signals_updated_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow, nullable=False)

@@ -178,7 +178,11 @@ def test_response_carries_request_id_and_security_headers(client):
     assert response.headers["X-Content-Type-Options"] == "nosniff"
     assert response.headers["Referrer-Policy"] == "strict-origin-when-cross-origin"
     assert response.headers["X-Frame-Options"] == "DENY"
-    assert response.headers["Content-Security-Policy"] == "frame-ancestors 'none'"
+    assert response.headers["Content-Security-Policy"] == (
+        "default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"
+    )
+    assert response.headers["Permissions-Policy"].startswith("camera=()")
+    assert response.headers["Cross-Origin-Opener-Policy"] == "same-origin"
     # The anonymous public board is deliberately shareable: it carries no
     # per-viewer data and the edge cache serves it.
     assert response.headers["Cache-Control"].startswith("public")

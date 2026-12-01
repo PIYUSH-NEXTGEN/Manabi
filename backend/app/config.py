@@ -27,6 +27,10 @@ class Settings(BaseSettings):
     APP_ENV: Literal["development", "test", "production"] = "development"
     DATABASE_URL: str = "sqlite:///./app.db"
     SESSION_SECRET: str = "change-me-long-random-string"
+    # Absolute session lifetime. Starlette enforces this while un-signing the
+    # cookie, so an expired cookie cannot be replayed even if a browser keeps
+    # it around. 14 days matches the previous implicit default.
+    SESSION_MAX_AGE_SECONDS: int = 14 * 24 * 60 * 60
     BASE_URL: str = "http://localhost:5173"
     # Public origin of the browser app when it is deployed separately (for
     # example Cloudflare Pages + Render). OAuth callbacks still use BASE_URL,
@@ -97,6 +101,12 @@ class Settings(BaseSettings):
     REPORT_RATE_LIMIT_PER_HOUR: int = 5
 
     # --- Admin ---
+    # Immutable numeric GitHub ids. This is the authoritative admin gate: a
+    # login can be renamed, an id cannot.
+    ADMIN_GITHUB_IDS: str = ""
+    # Legacy fallback for local development and existing test fixtures. It is
+    # ignored whenever ADMIN_GITHUB_IDS is set, and production refuses to start
+    # with only a username allowlist configured.
     ADMIN_GITHUB_USERNAMES: str = ""
     # The private analytics screen polls at 10-second intervals while open.
     ADMIN_ANALYTICS_RATE_LIMIT_PER_HOUR: int = 600

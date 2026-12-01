@@ -165,6 +165,7 @@ local development and is ignored.
 | `APP_ENV` | Production | No | `development`, `test`, or `production`. Render sets `production`; startup then rejects localhost, HTTP, and SQLite. |
 | `DATABASE_URL` | Production | **Yes** | Managed Postgres connection string. Local default is `sqlite:///./app.db`. |
 | `SESSION_SECRET` | Production | **Yes** | Session-cookie signing key, at least 32 random characters. The placeholder is rejected outside localhost. |
+| `SESSION_MAX_AGE_SECONDS` | Optional | No | Absolute signed-session lifetime; default `1209600` (14 days). |
 | `BASE_URL` | Production | No | Public HTTPS origin the browser uses to reach the API. With the Pages proxy this is the Pages origin (`https://manabi.pages.dev`), so the OAuth callback goes back through the proxy; with a direct cross-origin setup it is the API origin (`https://manabi.onrender.com`). Drives the GitHub OAuth callback and cookie flags, and must match the OAuth app's callback URL. No trailing slash. |
 | `FRONTEND_URL` | Split deploy | No | Public HTTPS origin of the browser app, e.g. `https://manabi.pages.dev`. Used for the post-login redirect and always allowed by CORS. Empty keeps same-origin behavior. Production rejects a non-HTTPS value. |
 | `CORS_ALLOW_ORIGINS` | Optional | No | Comma-separated extra origins allowed to call the API with cookies. `FRONTEND_URL` is added automatically; the default is `http://localhost:5173`. |
@@ -192,7 +193,8 @@ local development and is ignored.
 | `LOG_FORMAT` | Optional | No | `json` or `text`; defaults to JSON in production and text in development/test. |
 | `SLOW_REQUEST_MS` | Optional | No | Requests at or above this duration log a `slow_request` warning; default `2000`. |
 | `APP_VERSION` | Optional | No | Release stamp attached to every log line. Falls back to `RENDER_GIT_COMMIT`, then `dev`. |
-| `ADMIN_GITHUB_USERNAMES` | Render Blueprint: `PIYUSH-NEXTGEN` | No | Comma-separated GitHub logins allowed into private admin pages. On Render, sync the Blueprint setting; on other hosts, set this backend environment variable. |
+| `ADMIN_GITHUB_IDS` | Render Blueprint: `219785617` | No | Comma-separated **numeric** GitHub account ids allowed into private admin pages. This is the authoritative gate; production refuses to start with only usernames configured. |
+| `ADMIN_GITHUB_USERNAMES` | Render Blueprint: `PIYUSH-NEXTGEN` | No | Legacy fallback, used only when `ADMIN_GITHUB_IDS` is empty. Ignored in production once ids are set. |
 | `ADMIN_ANALYTICS_RATE_LIMIT_PER_HOUR` | Optional | No | Analytics dashboard reads per admin per hour; default `600` to support 10-second refresh while the page is open. |
 | `RELEVANCE_VERIFY_MIN` | Optional | No | Auto-verify score threshold; default `0.70`. |
 | `RELEVANCE_REJECT_BELOW` | Optional | No | Hard-reject score threshold; default `0.35`. |
@@ -309,8 +311,12 @@ explicit policies for the tables it needs; do not re-grant `anon`.
   runs `SELECT 1` and so counts as activity for both. GitHub [disables scheduled
   workflows](https://docs.github.com/actions/managing-workflow-runs/disabling-and-enabling-a-workflow)
   after 60 days without repository activity, so a dormant repo stops pinging.
-- Supabase free has no point-in-time recovery. Take an off-host logical dump
-  before anything that changes or deletes data:
+- Supabase free has no point-in-time recovery.
+  `.github/workflows/backup.yml` runs a daily `pg_dump`, verifies it with
+  `pg_restore --list`, encrypts it with `BACKUP_PASSPHRASE`, and keeps the
+  artifact for 30 days. It skips cleanly when `DATABASE_URL` or
+  `BACKUP_PASSPHRASE` is not set. Take an ad-hoc off-host dump before anything
+  that changes or deletes data:
 
   ```sh
   pg_dump "$DATABASE_URL" -Fc -f manabi-$(date +%F).dump
@@ -318,6 +324,16 @@ explicit policies for the tables it needs; do not re-grant `anon`.
 
   The Supavisor session pooler (port 5432) supports `pg_dump`; the transaction
   pooler (6543) does not.
+
+  Restoring a workflow backup:
+
+  ```sh
+  gpg --batch --decrypt --output manabi.dump manabi-YYYY-MM-DD.dump.gpg
+  pg_restore --clean --if-exists -d "$RESTORE_DATABASE_URL" manabi.dump
+  ```
+
+  The passphrase is the `BACKUP_PASSPHRASE` repository secret. Store it outside
+  GitHub as well: losing it makes every artifact unreadable.
 
 ### Destructive history and backups
 
@@ -398,10 +414,20 @@ because Alembic and `.env` resolution use the backend working directory.
 
 - Render terminates TLS at its edge. `BASE_URL` must still be the public HTTPS
   origin; the app does not infer it from proxy headers.
-- `SESSION_SECRET` signs an HttpOnly session cookie. In production it is
+- `SESSION_SECRET` signs an HttpOnly session cookie with a 14-day absolute
+  lifetime (`SESSION_MAX_AGE_SECONDS`). In production it is
   `SameSite=None; Secure`, which is required for a Cloudflare Pages frontend to
   send it to Render; outside production it stays `SameSite=Lax`.
-- HSTS is sent on HTTPS responses. It deliberately omits `includeSubDomains`.
+- Because the production cookie is cross-site, unsafe API requests (`POST`,
+  `PUT`, `PATCH`, `DELETE`) are rejected when a browser-provided `Origin` (or,
+  absent that, `Referer`) is present and not in the allowlist. Requests with
+  neither header are non-browser clients and pass. JSON-only bodies are the
+  second barrier: an HTML form cannot send `application/json`.
+- Login rotates the session payload and stores `session_version`; bumping
+  `users.session_version` or rotating `SESSION_SECRET` revokes outstanding
+  sessions.
+- HSTS is sent on HTTPS responses. It deliberately omits `includeSubDomains`
+  because the API may sit on a shared parent domain such as `onrender.com`.
 - CORS allows exactly the origins in `CORS_ALLOW_ORIGINS` plus `FRONTEND_URL`,
   with credentials enabled. Nothing else can call the API with cookies. Local
   development defaults to `http://localhost:5173` for the Vite server; loopback
@@ -417,8 +443,14 @@ because Alembic and `.env` resolution use the backend working directory.
 - No `TrustedHostMiddleware` is configured. The app does not build absolute
   links from the Host header, but host-header validation is an open hardening
   item.
-- There is no full Content-Security-Policy beyond `frame-ancestors 'none'`.
-  Adding one requires auditing the Rive, font, image, and inline-style surface.
+- The frontend sends `frame-ancestors 'none'`, `object-src 'none'`,
+  `base-uri 'self'`, and `form-action 'self'`; the API sends a stricter
+  `default-src 'none'` policy. A `script-src` policy is not set because
+  `index.html` loads Google Tag Manager and an inline theme-bootstrap script;
+  adding one requires a browser pass over Rive, fonts, analytics, and inline
+  styles.
+- Both origins also send `Permissions-Policy`, `Cross-Origin-Opener-Policy`,
+  and `X-Permitted-Cross-Domain-Policies`.
 
 **Proxy IP requirement:** Uvicorn only trusts `X-Forwarded-For` from
 `FORWARDED_ALLOW_IPS`, which defaults to loopback. Behind a platform proxy,

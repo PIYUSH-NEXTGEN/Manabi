@@ -12,9 +12,20 @@
 # The shell must be revalidated so a deploy is picked up on the next visit.
 # These also apply to the document itself, which the API's headers cannot
 # cover: it is the page, not the JSON, that gets framed.
+#
+# The CSP directives here need no nonce/hash: framing, plugins, injected
+# <base>, and form hijacking are all blocked without touching GTM or the
+# inline theme script. A script-src policy is deliberately absent because the
+# page loads GTM plus that inline script; adding one needs a browser pass.
+#
+# No HSTS includeSubDomains: pages.dev is a shared parent domain.
 /*
   Cache-Control: public, max-age=0, must-revalidate
   X-Frame-Options: DENY
-  Content-Security-Policy: frame-ancestors 'none'
+  Content-Security-Policy: frame-ancestors 'none'; object-src 'none'; base-uri 'self'; form-action 'self'
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()
+  Cross-Origin-Opener-Policy: same-origin
+  X-Permitted-Cross-Domain-Policies: none
+  Strict-Transport-Security: max-age=31536000

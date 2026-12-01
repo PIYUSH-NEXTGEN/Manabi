@@ -53,6 +53,7 @@ def setup_oauth(app) -> None:
         same_site="none" if settings.APP_ENV == "production" else "lax",
         https_only=settings.APP_ENV == "production"
         or settings.BASE_URL.startswith("https://"),
+        max_age=settings.SESSION_MAX_AGE_SECONDS,
     )
 
 
@@ -176,7 +177,12 @@ async def github_callback(request: Request, db: DB):
     db.commit()
     db.refresh(user)
 
+    # Rotate on login: clear any pre-login session payload (OAuth state, a
+    # previous account's id) and bind the new session to the user's current
+    # revocation version. Without this a fixated cookie could survive login.
+    request.session.clear()
     request.session["user_id"] = user.id
+    request.session["session_version"] = user.session_version
     logger.info(
         "Login succeeded user_id=%s",
         user.id,
@@ -202,5 +208,7 @@ def me(user: CurrentUser):
 
 @router.post("/logout")
 def logout(request: Request):
-    request.session.pop("user_id", None)
+    # Drop the whole payload, not just user_id: OAuth state and any future
+    # session keys must not survive a logout.
+    request.session.clear()
     return {"ok": True}

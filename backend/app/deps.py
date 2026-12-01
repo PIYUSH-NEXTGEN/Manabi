@@ -6,16 +6,32 @@ from sqlalchemy.orm import Session
 
 from app.db import get_db
 from app.models import User
-from app.services.visibility import admin_usernames
+from app.services.visibility import is_admin
 
 DB = Annotated[Session, Depends(get_db)]
 
 
-def get_current_user(request: Request, db: DB) -> User:
+def _session_user(request: Request, db: Session) -> User | None:
+    """Resolve the signed-in user, honoring session revocation.
+
+    `session_version` is copied into the session at login. Bumping the user's
+    column (or rotating SESSION_SECRET) invalidates every outstanding cookie
+    without needing a server-side session store.
+    """
     user_id = request.session.get("user_id")
     if user_id is None:
-        raise HTTPException(status_code=401, detail="Not logged in")
+        return None
     user = db.scalar(select(User).where(User.id == user_id))
+    if user is None:
+        return None
+    if request.session.get("session_version") != user.session_version:
+        request.session.clear()
+        return None
+    return user
+
+
+def get_current_user(request: Request, db: DB) -> User:
+    user = _session_user(request, db)
     if user is None:
         raise HTTPException(status_code=401, detail="Not logged in")
     return user
@@ -27,16 +43,13 @@ CurrentUser = Annotated[User, Depends(get_current_user)]
 
 
 def get_optional_user(request: Request, db: DB) -> User | None:
-    user_id = request.session.get("user_id")
-    if user_id is None:
-        return None
-    return db.scalar(select(User).where(User.id == user_id))
+    return _session_user(request, db)
 
 OptionalUser = Annotated[User | None, Depends(get_optional_user)]
 
 
 def get_current_admin(user: CurrentUser) -> User:
-    if user.username.lower() not in admin_usernames():
+    if not is_admin(user):
         raise HTTPException(status_code=403, detail="Admin access required")
     return user
 

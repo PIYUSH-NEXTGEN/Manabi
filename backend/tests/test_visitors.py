@@ -182,24 +182,42 @@ def test_invalid_device_hints_are_rejected(client):
     assert too_many_cores.status_code == 422
 
 
-def test_forwarded_client_address_identifies_the_visitor(client):
-    """The proxy hop in `request.client.host` must not become the identity."""
+def test_client_supplied_forwarded_headers_do_not_change_identity(client):
+    """Only the proxy-validated peer address identifies a visitor.
+
+    Uvicorn rewrites `request.client` from X-Forwarded-For only for trusted
+    proxies. Parsing the header in the app would let a direct caller mint a new
+    visitor (and bypass the per-visitor cap) on every request.
+    """
     first = _heartbeat(
         client, "visitor-kkkkkkkk", forwarded_for="203.0.113.7, 10.0.0.4"
     )
     assert first.json() == {"online": 1, "total": 1}
 
-    # Same visitor, different internal hop and a different browser id.
     again = _heartbeat(
-        client, "visitor-llllllll", cf_connecting_ip="203.0.113.7"
+        client,
+        "visitor-llllllll",
+        forwarded_for="198.51.100.9",
+        cf_connecting_ip="192.0.2.5",
     )
     assert again.json() == {"online": 1, "total": 1}
 
-    other = _heartbeat(client, "visitor-mmmmmmmm", forwarded_for="198.51.100.9")
-    assert other.json() == {"online": 2, "total": 2}
+
+def test_distinct_peer_addresses_are_distinct_visitors(db_session):
+    with TestClient(app, client=("203.0.113.7", 50000)) as first_client:
+        assert _heartbeat(first_client, "visitor-oooooooo").json() == {
+            "online": 1,
+            "total": 1,
+        }
+
+    with TestClient(app, client=("198.51.100.9", 50000)) as other_client:
+        assert _heartbeat(other_client, "visitor-pppppppp").json() == {
+            "online": 2,
+            "total": 2,
+        }
 
 
-def test_unparseable_forwarded_address_falls_back_to_the_peer(client):
+def test_unparseable_forwarded_address_is_ignored(client):
     res = _heartbeat(client, "visitor-nnnnnnnn", forwarded_for="not-an-address")
     assert res.status_code == 200
     assert res.json() == {"online": 1, "total": 1}

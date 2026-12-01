@@ -16,7 +16,6 @@ Nothing here is exposed per visitor, only two aggregate numbers.
 """
 
 import hashlib
-import ipaddress
 from datetime import UTC, datetime, timedelta, timezone
 
 from fastapi import APIRouter, Request
@@ -50,26 +49,15 @@ _OS_HINTS = (
 
 
 def _client_ip(request: Request) -> str:
-    """Real client address, which is never the immediate peer in production.
+    """Proxy-validated client address, never a raw client-supplied header.
 
-    Behind the Cloudflare Pages proxy and Render's edge, `request.client.host`
-    is whatever internal hop handled that one request, and it rotates. Hashing
-    that would mint a new visitor on every visit, so read the forwarded headers
-    the proxy chain sets (`cf-connecting-ip` first, then the leftmost
-    `x-forwarded-for`) and fall back to the peer address for direct calls.
+    Uvicorn's proxy-header handling rewrites `request.client` from
+    `X-Forwarded-For` only when the immediate peer is in `FORWARDED_ALLOW_IPS`
+    (Render's private range). Reading `cf-connecting-ip`/`x-forwarded-for`
+    here instead would let any direct caller choose its own identity and
+    rotate it past the per-visitor limit. The Pages Function already turns
+    `CF-Connecting-IP` into `X-Forwarded-For` for the trusted hop.
     """
-    for header in ("cf-connecting-ip", "x-forwarded-for"):
-        value = request.headers.get(header)
-        if not value:
-            continue
-        candidate = value.split(",")[0].strip()
-        try:
-            ipaddress.ip_address(candidate)
-        except ValueError:
-            # Some other proxy chain wrote something unparseable; ignore it
-            # rather than folding junk into the identity.
-            continue
-        return candidate
     return request.client.host if request.client else "unknown"
 
 

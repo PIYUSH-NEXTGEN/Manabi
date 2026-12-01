@@ -20,6 +20,11 @@ logger = logging.getLogger(__name__)
 
 INTERNAL_ERROR_MESSAGE = "Something went wrong on our side. Try again."
 DATABASE_UNAVAILABLE_MESSAGE = "The service is temporarily unavailable. Try again shortly."
+CSRF_REJECTED_MESSAGE = "This request came from an untrusted site. Reload the app and try again."
+
+# Methods that can change state. A cross-site browser request using one of
+# these must be proven same-origin before it reaches a handler.
+UNSAFE_METHODS = frozenset({"POST", "PUT", "PATCH", "DELETE"})
 
 
 DEFAULT_SESSION_SECRET = "change-me-long-random-string"
@@ -52,6 +57,88 @@ def allowed_cors_origins(settings) -> list[str]:
     return origins
 
 
+def _normalized_origin(raw: str | None) -> str | None:
+    """scheme://host[:port] for an Origin/Referer value, or None if unusable."""
+    if not raw:
+        return None
+    try:
+        parts = urlsplit(raw.strip())
+    except ValueError:
+        return None
+    if parts.scheme not in {"http", "https"} or not parts.netloc:
+        return None
+    return f"{parts.scheme}://{parts.netloc}".lower()
+
+
+def allowed_request_origins(settings) -> set[str]:
+    """Origins allowed to make unsafe, cookie-authenticated requests.
+
+    This is the credentialled CORS allowlist plus `BASE_URL`: a single-service
+    deploy serves the app from BASE_URL, while a split deploy serves it from
+    `FRONTEND_URL` (already in the CORS list).
+    """
+    origins = {
+        origin.rstrip("/").lower() for origin in allowed_cors_origins(settings)
+    }
+    base_url = (getattr(settings, "BASE_URL", "") or "").strip().rstrip("/")
+    if base_url:
+        origins.add(base_url.lower())
+    return origins
+
+
+def cross_site_rejection(
+    request: Request, settings, request_id: str
+) -> JSONResponse | None:
+    """Reject unsafe API requests whose browser-proven origin is not ours.
+
+    The session cookie is sent cross-site in production (`SameSite=None`, which
+    a Pages frontend needs), so cookie authentication alone does not stop a
+    malicious page from submitting an approve/reject form. Browsers attach
+    `Origin` to every cross-site unsafe request and cannot be made to omit it,
+    so an origin that is present and not on the allowlist is a CSRF attempt.
+
+    A missing Origin/Referer is a non-browser client (or a direct API call)
+    with no ambient browser credentials to abuse, so it is allowed. JSON-only
+    request bodies are a second barrier: an HTML form cannot send
+    `application/json`.
+    """
+    if request.method not in UNSAFE_METHODS:
+        return None
+    if not request.url.path.startswith("/api/"):
+        return None
+
+    origin_header = request.headers.get("origin")
+    referer_header = request.headers.get("referer")
+    if origin_header is None and referer_header is None:
+        return None
+
+    source = origin_header if origin_header is not None else referer_header
+    origin = _normalized_origin(source)
+    # Same-origin requests are always legitimate (for example the API's own
+    # /docs page in development); a foreign browser origin is not.
+    same_origin = _normalized_origin(str(request.base_url))
+    if origin is not None and (
+        origin in allowed_request_origins(settings) or origin == same_origin
+    ):
+        return None
+
+    logger.warning(
+        "Cross-site request rejected method=%s path=%s",
+        request.method,
+        request.url.path,
+        extra={
+            "event": "csrf_rejected",
+            "method": request.method,
+            "path": request.url.path,
+        },
+    )
+    return JSONResponse(
+        status_code=403,
+        content={"detail": {"code": "csrf_rejected", "message": CSRF_REJECTED_MESSAGE}},
+        headers={"X-Request-ID": request_id},
+    )
+
+
 def guard_deploy_secrets(settings) -> None:
     """Fail fast on unsafe deploy settings (local dev keeps its defaults)."""
     app_env = getattr(settings, "APP_ENV", "development")
@@ -79,6 +166,19 @@ def guard_deploy_secrets(settings) -> None:
                     "APP_ENV=production requires FRONTEND_URL to be a public https:// "
                     "origin when it is set. Leave it empty for a single-service deploy."
                 )
+
+    if app_env == "production":
+        # A GitHub login can be renamed by whoever owns it, so a username-only
+        # admin gate can be taken over by renaming an account to the configured
+        # login. Production must pin the immutable numeric GitHub id.
+        admin_usernames = (getattr(settings, "ADMIN_GITHUB_USERNAMES", "") or "").strip()
+        admin_ids = (getattr(settings, "ADMIN_GITHUB_IDS", "") or "").strip()
+        if admin_usernames and not admin_ids:
+            raise RuntimeError(
+                "APP_ENV=production with ADMIN_GITHUB_USERNAMES requires "
+                "ADMIN_GITHUB_IDS (comma-separated numeric GitHub ids). "
+                "GitHub logins can be renamed; ids cannot."
+            )
 
     if is_local:
         return
@@ -278,10 +378,23 @@ def _apply_security_headers(
     # This app never needs to be framed by another origin; deny it to
     # stop clickjacking of the session-backed buttons.
     response.headers.setdefault("X-Frame-Options", "DENY")
-    response.headers.setdefault("Content-Security-Policy", "frame-ancestors 'none'")
+    # API responses are JSON, not documents: nothing should be loadable from
+    # them if a browser ever renders one directly.
+    response.headers.setdefault(
+        "Content-Security-Policy",
+        "default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'",
+    )
+    response.headers.setdefault(
+        "Permissions-Policy",
+        "camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()",
+    )
+    response.headers.setdefault("Cross-Origin-Opener-Policy", "same-origin")
+    response.headers.setdefault("X-Permitted-Cross-Domain-Policies", "none")
     if settings.BASE_URL.startswith("https://"):
         # Render terminates TLS at its edge; HSTS still belongs on the
-        # response so browsers refuse a later plain-HTTP downgrade.
+        # response so browsers refuse a later plain-HTTP downgrade. Do not add
+        # includeSubDomains: the API may live on a shared parent domain such
+        # as onrender.com, where that would poison unrelated siblings.
         response.headers.setdefault("Strict-Transport-Security", "max-age=31536000")
     if path.startswith("/api/"):
         # Authenticated JSON (me, dashboard, admin) must not sit in browser
@@ -380,6 +493,11 @@ def create_app() -> FastAPI:
         context_token = request_id_var.set(request_id)
         started = time.perf_counter()
         try:
+            rejected = cross_site_rejection(request, settings, request_id)
+            if rejected is not None:
+                _apply_security_headers(rejected, request.url.path, request_id, settings)
+                _log_access(request, rejected.status_code, (time.perf_counter() - started) * 1000)
+                return rejected
             response = await call_next(request)
             duration_ms = (time.perf_counter() - started) * 1000
             _apply_security_headers(response, request.url.path, request_id, settings)

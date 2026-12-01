@@ -1,0 +1,67 @@
+name: Database backup
+
+# A daily logical dump is the only recovery path while the hosted database has
+# no point-in-time recovery. The dump is encrypted before it leaves the runner
+# because it contains user rows (including GitHub tokens) and workflow
+# artifacts are not a suitable place for plaintext personal data.
+on:
+  schedule:
+    - cron: "23 2 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  dump:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check backup secrets
+        id: check
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: |
+          if [ -z "$DATABASE_URL" ] || [ -z "$BACKUP_PASSPHRASE" ]; then
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::DATABASE_URL or BACKUP_PASSPHRASE is not set; skipping backup."
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Install PostgreSQL client
+        if: steps.check.outputs.ready == 'true'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends postgresql-client
+
+      - name: Dump, verify, and encrypt
+        if: steps.check.outputs.ready == 'true'
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: |
+          set -euo pipefail
+          stamp="$(date -u +%Y-%m-%d)"
+          dump="manabi-${stamp}.dump"
+          # Supavisor's session pooler (5432) supports pg_dump; the transaction
+          # pooler (6543) does not.
+          pg_dump --format=custom --no-owner --no-acl --file="$dump" "$DATABASE_URL"
+          test -s "$dump"
+          # A dump that cannot be listed cannot be restored.
+          pg_restore --list "$dump" > /dev/null
+          # Passphrase goes through stdin, not argv, so it never appears in the
+          # process list or an error message.
+          gpg --batch --yes --symmetric --cipher-algo AES256 \
+            --passphrase-fd 0 --output "${dump}.gpg" "$dump" <<<"$BACKUP_PASSPHRASE"
+          rm -f "$dump"
+          test -s "${dump}.gpg"
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: steps.check.outputs.ready == 'true'
+        with:
+          name: manabi-backup-${{ github.run_id }}
+          path: manabi-*.dump.gpg
+          retention-days: 30
+          if-no-files-found: error

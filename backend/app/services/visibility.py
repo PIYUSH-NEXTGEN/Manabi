@@ -11,14 +11,34 @@ from app.models import Project, User, VERIFICATION_VERIFIED
 
 
 def admin_usernames() -> set[str]:
-    """ADMIN_GITHUB_USERNAMES parsed once here; deps and visibility share it."""
+    """Legacy username allowlist, used only when no admin ids are configured."""
     raw = get_settings().ADMIN_GITHUB_USERNAMES
     return {name.strip().lower() for name in raw.split(",") if name.strip()}
 
 
+def admin_github_ids() -> set[int]:
+    """ADMIN_GITHUB_IDS parsed as positive integers; malformed entries ignored."""
+    raw = get_settings().ADMIN_GITHUB_IDS
+    ids: set[int] = set()
+    for part in raw.split(","):
+        part = part.strip()
+        if part.isdigit() and int(part) > 0:
+            ids.add(int(part))
+    return ids
+
+
 def is_admin(user: User | None) -> bool:
+    """Authoritative admin check.
+
+    Numeric GitHub ids are immutable, so the id allowlist wins whenever it is
+    configured. The username fallback exists for local development and old
+    fixtures only; production rejects a username-only allowlist at startup.
+    """
     if user is None:
         return False
+    admin_ids = admin_github_ids()
+    if admin_ids:
+        return user.github_id in admin_ids
     return bool(user.username) and user.username.lower() in admin_usernames()
 
 

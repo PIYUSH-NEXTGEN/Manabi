@@ -148,6 +148,22 @@ def test_logout_clears_session(client, db_session, mock_github):
     assert client.get("/api/auth/me").status_code == 401
 
 
+def test_bumping_session_version_revokes_an_existing_cookie(client, db_session, mock_github):
+    login_res = client.get("/api/auth/github/login", follow_redirects=False)
+    state = parse_qs(urlparse(login_res.headers["location"]).query)["state"][0]
+    client.get("/api/auth/github/callback", params={"code": "abc", "state": state}, follow_redirects=False)
+    assert client.get("/api/auth/me").status_code == 200
+
+    user = db_session.query(User).filter(User.github_id == GH_USER_ID).one()
+    user.session_version += 1
+    db_session.commit()
+
+    # The signed cookie is still valid cryptographically, but the version
+    # mismatch invalidates it. This is the revocation path without a
+    # server-side session store.
+    assert client.get("/api/auth/me").status_code == 401
+
+
 def test_callback_with_bad_state_rejected(client, db_session, mock_github):
     client.get("/api/auth/github/login", follow_redirects=False)
     res = client.get("/api/auth/github/callback", params={"code": "abc", "state": "wrong"}, follow_redirects=False)

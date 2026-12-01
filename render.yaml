@@ -57,7 +57,12 @@ services:
         sync: false # optional ordered evaluation key pool, comma-separated
       - key: CHAT_RATE_LIMIT_PER_DAY
         value: "20"
+      # Immutable numeric GitHub id (not the login) is the admin gate: a login
+      # can be renamed, an id cannot. Production refuses a username-only gate.
+      - key: ADMIN_GITHUB_IDS
+        value: "219785617" # github.com/PIYUSH-NEXTGEN
+      # Legacy fallback, ignored while ADMIN_GITHUB_IDS is set.
       - key: ADMIN_GITHUB_USERNAMES
-        value: PIYUSH-NEXTGEN # GitHub OAuth username; authorization is enforced server-side
+        value: PIYUSH-NEXTGEN
       - key: ADMIN_ANALYTICS_RATE_LIMIT_PER_HOUR
         value: "600"

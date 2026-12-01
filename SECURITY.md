@@ -50,7 +50,7 @@ Not everything is equally urgent. We tend to prioritize in this order:
 5. Anything that degrades the app for other users, including spam or rate-limit bypasses
 6. Low-severity issues like misleading error text or minor info leaks
 
-## Known issues we have accepted
+## Security decisions and accepted risks
 
 ### GitHub token stored in the database
 
@@ -60,6 +60,10 @@ This is existing behavior and was not introduced by the verification work. The t
 
 Recommended direction if someone takes it on: encrypt at rest with a key held outside the DB, decrypt only inside the GitHub service layer, and rotate or invalidate tokens when the key changes.
 
+### Admin access uses immutable GitHub ids
+
+`ADMIN_GITHUB_IDS` is the authoritative admin gate and production refuses to start if only `ADMIN_GITHUB_USERNAMES` is set. GitHub logins can be renamed by their owner; numeric account ids cannot. The username list remains as a local-development and legacy fallback, and is ignored whenever ids are configured.
+
 ### LLM prompts include untrusted content
 
 Problem briefs, repo README excerpts, and user summaries are passed into the LLM as delimited blocks. The prompt tells the model to treat that content as data and ignore instructions inside it. That is a reasonable mitigation, not a guarantee. A malicious README or brief could still try to steer the model.
@@ -68,9 +72,17 @@ We accept this risk because the model output is used for relevance checks and ch
 
 ### OAuth and session cookies
 
-Sessions are signed and set with HttpOnly and SameSite=Lax; Secure is enabled on HTTPS (and always when `APP_ENV=production`). With `APP_ENV=production`, startup also rejects localhost/HTTP origins, the placeholder/short session secret, and SQLite. That fail-fast check is intentional: a predictable secret or an ephemeral production database is worse than a crashed deploy.
+Sessions are signed, HttpOnly cookies with an absolute lifetime of 14 days (`SESSION_MAX_AGE_SECONDS`). Outside production they are `SameSite=Lax`. Production uses `SameSite=None; Secure`, because the Cloudflare Pages frontend and the Render API are different sites and a stricter cookie would simply not be sent on API calls; `Secure` is also forced on any HTTPS `BASE_URL`. Login rotates the session payload, and each session carries the user's `session_version` so bumping that column (or rotating `SESSION_SECRET`) revokes outstanding sessions.
+
+Because production cookies are cross-site, unsafe API requests are checked against the allowlisted `Origin`/`Referer`; a present but foreign origin is rejected with `403 csrf_rejected`. That check plus JSON-only request bodies is what stops a malicious page from submitting admin actions with the visitor's cookie.
+
+With `APP_ENV=production`, startup also rejects localhost/HTTP origins, the placeholder/short session secret, SQLite, and a username-only admin allowlist. That fail-fast check is intentional: a predictable secret, an ephemeral production database, or an admin gate keyed on a renameable GitHub login is worse than a crashed deploy.
 
 If you deploy with a real domain, use `APP_ENV=production`, a real public HTTPS `BASE_URL`, a durable Postgres `DATABASE_URL`, and a real `SESSION_SECRET`. Do not skip that step and hope the platform TLS layer is enough. Behind a proxy, configure `FORWARDED_ALLOW_IPS` to the proxy's private CIDR rather than `*`; otherwise per-IP login limits can collapse into one shared bucket.
+
+### Backups
+
+`.github/workflows/backup.yml` takes a daily `pg_dump` and stores it as an encrypted workflow artifact (30-day retention). It skips with a notice when `DATABASE_URL` or `BACKUP_PASSPHRASE` is not configured, so a fork cannot accidentally dump someone else's database. Restore steps, including decryption, are in `DEPLOY.md`. Artifact retention is a floor, not a formal RPO; keep a copy off GitHub for anything that must survive longer.
 
 ### Rate limits are real, not cosmetic
 
