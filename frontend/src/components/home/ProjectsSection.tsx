@@ -20,7 +20,7 @@ const CYCLE_MS = 3000;
 /** Black, white, and gray palette: off-white ground, light borders, charcoal text. */
 const INK = 'text-[#1a1a1a] dark:text-ink';
 const BODY = 'text-[#333333] dark:text-ink-soft';
-const MUTED = 'text-[#808080] dark:text-muted';
+const MUTED = 'text-[#6b6b6b] dark:text-muted';
 
 const CATEGORIES = ['Learning', 'Hackathons', 'Resume'];
 
@@ -182,7 +182,7 @@ function BriefCarousel() {
             <span aria-hidden className="size-2 rounded-full bg-[#1a1a1a] dark:bg-ink" />
             Live brief
           </span>
-          <span className="font-mono text-label font-bold uppercase tabular-nums tracking-[0.14em] text-[#808080] dark:text-muted">
+          <span className="font-mono text-label font-bold uppercase tabular-nums tracking-[0.14em] text-[#6b6b6b] dark:text-muted">
             {count > 0 ? `${pad(current + 1)} / ${pad(count)}` : 'Index'}
           </span>
         </div>
@@ -246,14 +246,14 @@ function BriefCarousel() {
                 ) : null}
 
                 <div className="mt-auto flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-[#e0e0e0] pt-4 dark:border-line">
-                  <span className="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-label font-bold uppercase tracking-[0.13em] text-[#808080] dark:text-muted">
+                  <span className="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-label font-bold uppercase tracking-[0.13em] text-[#6b6b6b] dark:text-muted">
                     {active.project_count > 0 ? (
                       <span>{active.project_count} built</span>
                     ) : null}
                   </span>
                   <Link
                     to={`/problems/${active.id}`}
-                    className="flex items-center gap-1 text-[0.8125rem] font-semibold text-[#1a1a1a] transition-colors hover:text-[#808080] dark:text-ink dark:hover:text-muted"
+                    className="flex items-center gap-1 text-[0.8125rem] font-semibold text-[#1a1a1a] transition-colors hover:text-[#6b6b6b] dark:text-ink dark:hover:text-muted"
                   >
                     Open brief
                     <ArrowUpRight
@@ -268,7 +268,7 @@ function BriefCarousel() {
             </AnimatePresence>
           ) : (
             <div className="flex flex-1 flex-col">
-              <p className="font-mono text-label font-bold uppercase tracking-[0.16em] text-[#808080] dark:text-muted">
+              <p className="font-mono text-label font-bold uppercase tracking-[0.16em] text-[#6b6b6b] dark:text-muted">
                 The index
               </p>
               <p className="mt-2 font-display text-[1.5rem] leading-snug text-[#1a1a1a] dark:text-ink">
@@ -279,7 +279,7 @@ function BriefCarousel() {
               </p>
               <Link
                 to="/problems"
-                className="mt-auto inline-flex w-fit items-center gap-1.5 rounded-full border border-[#e0e0e0] bg-white px-4 py-2.5 text-[0.8125rem] font-semibold text-[#1a1a1a] transition-colors hover:border-[#808080] dark:border-line dark:bg-sheet dark:text-ink dark:hover:border-ink/25"
+                className="mt-auto inline-flex w-fit items-center gap-1.5 rounded-full border border-[#e0e0e0] bg-white px-4 py-2.5 text-[0.8125rem] font-semibold text-[#1a1a1a] transition-colors hover:border-[#6b6b6b] dark:border-line dark:bg-sheet dark:text-ink dark:hover:border-ink/25"
               >
                 Open the board
                 <ArrowUpRight aria-hidden size={12} strokeWidth={2.6} />
@@ -336,13 +336,13 @@ function BriefCarousel() {
               <button
                 type="button"
                 onClick={() => setManualPause((value) => !value)}
-                className="shrink-0 rounded-full px-2 py-1 text-[0.75rem] font-semibold text-[#808080] underline underline-offset-4 transition-colors hover:text-[#1a1a1a] dark:text-muted dark:hover:text-ink"
+                className="shrink-0 rounded-full px-2 py-1 text-[0.75rem] font-semibold text-[#6b6b6b] underline underline-offset-4 transition-colors hover:text-[#1a1a1a] dark:text-muted dark:hover:text-ink"
               >
                 {manualPause ? 'Play' : 'Pause'}
               </button>
             </>
           ) : (
-            <span className="font-mono text-label font-bold uppercase tracking-[0.14em] text-[#808080] dark:text-muted">
+            <span className="font-mono text-label font-bold uppercase tracking-[0.14em] text-[#6b6b6b] dark:text-muted">
               Live index
             </span>
           )}
