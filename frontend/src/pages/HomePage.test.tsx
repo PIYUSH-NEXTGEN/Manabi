@@ -14,7 +14,7 @@ describe('HomePage', () => {
       }),
     ).toBeInTheDocument();
     expect(
-      await screen.findByText(/project ideas/i),
+      await screen.findByText(/project briefs/i),
     ).toBeInTheDocument();
     expect(
       await screen.findByText(/quality projects worth building/i),

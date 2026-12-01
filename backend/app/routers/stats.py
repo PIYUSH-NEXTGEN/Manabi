@@ -26,11 +26,16 @@ def stats(db: DB, response: Response):
         return cached
 
     published = Problem.status == STATUS_PUBLISHED
-    # Four subselects in one statement: one database round trip instead of four,
-    # which matters because each one crosses a network hop on the free tier.
+    # The same project can be curated for more than one goal (learning, resume,
+    # hackathon). Count unique titles so those variants are one project, not
+    # several. Four subselects in one statement keeps it to a single round trip.
     row = db.execute(
         select(
-            select(func.count(Problem.id))
+            select(
+                func.count(
+                    func.distinct(func.lower(func.trim(Problem.title)))
+                )
+            )
             .where(published)
             .scalar_subquery(),
             select(func.count(func.distinct(Problem.source_name)))
