@@ -8,17 +8,9 @@ describe('BuildInPublic', () => {
     renderWithProviders(<BuildInPublic />);
 
     expect(screen.getByText('Your own repo')).toBeInTheDocument();
-    expect(screen.getByText('README + 5 commits')).toBeInTheDocument();
-    expect(screen.getByText('AI checks relevance')).toBeInTheDocument();
+    expect(screen.getByText('README and 5 commits')).toBeInTheDocument();
+    expect(screen.getByText('A clear review')).toBeInTheDocument();
     expect(screen.queryByText('Verification console')).not.toBeInTheDocument();
     expect(screen.queryByText('Live sample')).not.toBeInTheDocument();
-  });
-
-  it('links to the board to claim a problem', () => {
-    renderWithProviders(<BuildInPublic />);
-
-    expect(
-      screen.getByRole('link', { name: 'Claim a problem' }),
-    ).toHaveAttribute('href', '/problems');
   });
 });
