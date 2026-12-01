@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { motion } from 'motion/react';
+import { ArrowUpRight } from 'lucide-react';
 import { EASE_SNAP, slideUpReveal } from '@/design/motion';
 
 const POINTS = [
@@ -38,8 +39,8 @@ const ITEM = {
 export function BuildInPublic() {
   return (
     <section className="border-b border-line bg-paper">
-      <div className="mx-auto w-full max-w-[1280px] px-5 py-14 sm:px-6 md:py-20 lg:px-8">
-        <div className="grid gap-10 lg:grid-cols-[0.85fr_1.15fr] lg:items-start lg:gap-16">
+      <div className="mx-auto w-full max-w-[1280px] px-5 py-12 sm:px-6 sm:py-14 md:py-20 lg:px-8">
+        <div className="grid gap-8 sm:gap-10 lg:grid-cols-[0.85fr_1.15fr] lg:items-start lg:gap-16">
           <motion.div
             variants={slideUpReveal}
             initial="hidden"
@@ -55,17 +56,29 @@ export function BuildInPublic() {
               <br />
               <span className="text-ink/55">Here’s how we check it.</span>
             </h2>
-            <p className="mt-5 max-w-md text-body leading-relaxed text-ink-soft">
+            <p className="mt-4 max-w-md text-body leading-relaxed text-ink-soft sm:mt-5">
               Every project goes through the same five checks before it appears
               on the board. Read them once, then submit with confidence.
             </p>
 
-            <div className="mt-8 flex flex-wrap items-center gap-3">
+            <div className="mt-6 sm:mt-8">
               <Link
                 to="/about"
-                className="press inline-flex items-center gap-2 rounded-full border border-line bg-sheet px-5 py-3.5 text-[0.875rem] font-semibold text-ink transition-colors hover:border-ink/25"
+                className="group inline-flex items-center justify-center gap-1.5 rounded-full px-3 py-3 text-[0.875rem] font-semibold text-ink transition-colors hover:bg-[#e0e0e0]/60 dark:hover:bg-tint"
               >
-                Read the review guide
+                <span className="relative">
+                  Read the review guide
+                  <span
+                    aria-hidden
+                    className="absolute inset-x-0 -bottom-0.5 h-px origin-left scale-x-0 bg-current transition-transform duration-300 group-hover:scale-x-100 motion-reduce:transition-none"
+                  />
+                </span>
+                <ArrowUpRight
+                  aria-hidden
+                  size={14}
+                  strokeWidth={2.4}
+                  className="transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 motion-reduce:transition-none"
+                />
               </Link>
             </div>
           </motion.div>
@@ -81,7 +94,7 @@ export function BuildInPublic() {
               <motion.li
                 key={title}
                 variants={ITEM}
-                className="grid grid-cols-[2rem_1fr] gap-x-4 border-b border-line py-5 sm:grid-cols-[2.5rem_1fr] sm:gap-x-6 sm:py-6"
+                className="grid grid-cols-[1.75rem_1fr] gap-x-3 border-b border-line py-4 sm:grid-cols-[2.5rem_1fr] sm:gap-x-6 sm:py-6"
               >
                 <span
                   aria-hidden
@@ -90,10 +103,10 @@ export function BuildInPublic() {
                   {String(index + 1).padStart(2, '0')}
                 </span>
                 <div className="min-w-0">
-                  <h3 className="font-display text-[1.0625rem] font-semibold leading-snug tracking-[-0.01em] text-ink sm:text-[1.125rem]">
+                  <h3 className="font-display text-[1rem] font-semibold leading-snug tracking-[-0.01em] text-ink sm:text-[1.125rem]">
                     {title}
                   </h3>
-                  <p className="mt-1.5 max-w-xl text-[0.9375rem] leading-relaxed text-ink-soft">
+                  <p className="mt-1.5 max-w-xl text-[0.875rem] leading-relaxed text-ink-soft sm:text-[0.9375rem]">
                     {copy}
                   </p>
                 </div>

@@ -177,7 +177,7 @@ function BriefCarousel() {
       }}
     >
       <div className="overflow-hidden rounded-[2rem] border border-[#e0e0e0] bg-white shadow-lift transition-shadow duration-300 hover:shadow-[0_38px_90px_-42px_rgba(10,11,13,0.38)] dark:border-line dark:bg-sheet motion-reduce:transition-none">
-        <div className="flex items-center justify-between gap-3 border-b border-[#e0e0e0] px-5 py-4 dark:border-line sm:px-6">
+        <div className="flex items-center justify-between gap-3 border-b border-[#e0e0e0] px-4 py-3.5 dark:border-line sm:px-6 sm:py-4">
           <span className="flex items-center gap-2 font-mono text-label font-bold uppercase tracking-[0.16em] text-[#333333] dark:text-ink-soft">
             <span aria-hidden className="size-2 rounded-full bg-[#1a1a1a] dark:bg-ink" />
             Live brief
@@ -188,7 +188,7 @@ function BriefCarousel() {
         </div>
 
         <div
-          className="flex min-h-[360px] flex-col p-6 sm:p-8"
+          className="flex min-h-[330px] flex-col p-5 sm:min-h-[360px] sm:p-8"
           aria-busy={loading}
         >
           {loading ? (
@@ -224,7 +224,7 @@ function BriefCarousel() {
                   to={`/problems/${active.id}`}
                   className="group/brief mt-5 block"
                 >
-                  <h3 className="font-display text-[1.7rem] leading-[1.08] tracking-[-0.03em] text-[#1a1a1a] dark:text-ink sm:text-[2rem]">
+                  <h3 className="font-display text-[1.5rem] leading-[1.08] tracking-[-0.03em] text-[#1a1a1a] dark:text-ink sm:text-[2rem]">
                     {active.title}
                   </h3>
                   <p className="mt-3 line-clamp-3 text-body leading-relaxed text-[#333333] dark:text-ink-soft">
@@ -288,7 +288,7 @@ function BriefCarousel() {
           )}
         </div>
 
-        <figcaption className="flex items-center gap-3 border-t border-[#e0e0e0] px-5 py-3.5 dark:border-line sm:px-6">
+        <figcaption className="flex items-center gap-3 border-t border-[#e0e0e0] px-4 py-3.5 dark:border-line sm:px-6">
           {count > 1 ? (
             <>
               <span
@@ -359,10 +359,10 @@ export function ProjectsSection() {
   return (
     <section
       id="index"
-      className="relative scroll-mt-6 border-b border-line bg-paper py-20 md:py-28"
+      className="relative scroll-mt-6 border-b border-line bg-paper py-16 sm:py-20 md:py-28"
     >
       <div className="relative mx-auto w-full max-w-[1280px] px-5 sm:px-6 lg:px-8">
-        <div className="border-b border-[#e0e0e0] pb-8 dark:border-line">
+        <div className="border-b border-[#e0e0e0] pb-6 sm:pb-8 dark:border-line">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
             <div className="max-w-3xl">
               <p className={`font-mono text-label font-bold uppercase tracking-[0.18em] ${MUTED}`}>
@@ -383,7 +383,7 @@ export function ProjectsSection() {
           </div>
         </div>
 
-        <div className="mt-10 grid gap-12 lg:grid-cols-[0.95fr_1.05fr] lg:items-stretch lg:gap-16">
+        <div className="mt-8 grid gap-10 sm:mt-10 sm:gap-12 lg:grid-cols-[0.95fr_1.05fr] lg:items-stretch lg:gap-16">
           <motion.div
             initial={reduced ? false : { opacity: 0, y: 18 }}
             whileInView={{ opacity: 1, y: 0 }}
@@ -401,14 +401,14 @@ export function ProjectsSection() {
                 <p className={`font-mono text-label font-bold uppercase tracking-[0.14em] ${MUTED}`}>
                   Project ideas
                 </p>
-                <p className={`mt-1.5 font-display text-[3.25rem] leading-[0.85] tracking-[-0.04em] ${INK}`}>
+                <p className={`mt-1.5 font-display text-[2.75rem] leading-[0.85] tracking-[-0.04em] sm:text-[3.25rem] ${INK}`}>
                   <StatValue value={stats.data?.problems} />
                 </p>
               </div>
 
               <div>
                 <p className={`font-mono text-label font-bold uppercase tracking-[0.14em] ${MUTED}`}>
-                  Built for
+                  Divided into 3 categories
                 </p>
                 <p className={`mt-2 text-[0.9375rem] font-semibold ${BODY}`}>
                   {CATEGORIES.join(' · ')}
@@ -426,10 +426,10 @@ export function ProjectsSection() {
               </p>
             </div>
 
-            <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+            <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-4 sm:gap-y-3">
               <Link
                 to="/problems"
-                className="press group inline-flex items-center justify-center gap-2 rounded-full bg-[#1a1a1a] px-5 py-3.5 text-[0.875rem] font-semibold text-white transition-colors hover:bg-black dark:bg-ink dark:text-paper dark:hover:bg-ink/90"
+                className="press group inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#1a1a1a] px-5 py-3.5 text-[0.875rem] font-semibold text-white transition-colors hover:bg-black dark:bg-ink dark:text-paper dark:hover:bg-ink/90 sm:w-auto"
               >
                 Browse all projects
                 <ArrowRight
@@ -441,9 +441,21 @@ export function ProjectsSection() {
               </Link>
               <Link
                 to="/about"
-                className="text-[0.875rem] font-semibold text-[#333333] underline decoration-[#808080]/50 underline-offset-4 transition-colors hover:text-[#1a1a1a] dark:text-ink-soft dark:hover:text-ink"
+                className="group inline-flex items-center justify-center gap-1.5 rounded-full px-3 py-3 text-[0.875rem] font-semibold text-[#333333] transition-colors hover:bg-[#e0e0e0]/60 hover:text-[#1a1a1a] dark:text-ink-soft dark:hover:bg-tint dark:hover:text-ink"
               >
-                How the platform works
+                <span className="relative">
+                  How the platform works
+                  <span
+                    aria-hidden
+                    className="absolute inset-x-0 -bottom-0.5 h-px origin-left scale-x-0 bg-current transition-transform duration-300 group-hover:scale-x-100 motion-reduce:transition-none"
+                  />
+                </span>
+                <ArrowUpRight
+                  aria-hidden
+                  size={14}
+                  strokeWidth={2.4}
+                  className="transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 motion-reduce:transition-none"
+                />
               </Link>
             </div>
           </motion.div>
