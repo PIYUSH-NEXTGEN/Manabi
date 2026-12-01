@@ -54,9 +54,9 @@ export function AdminReviewPage() {
       <main className="mx-auto w-full max-w-[800px] px-5 py-16 sm:px-6">
         <h1 className="font-display text-display leading-[1.02] tracking-[-0.03em]">Submissions</h1>
         <p className="mt-4 rounded-panel border border-line bg-sheet p-4">
-          Admin access required. Add your GitHub username to
+          Admin access required. Add your GitHub account id to
           {' '}
-          <code>ADMIN_GITHUB_USERNAMES</code> to use this page.
+          <code>ADMIN_GITHUB_IDS</code> to use this page.
         </p>
       </main>
     );

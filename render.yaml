@@ -58,7 +58,8 @@ services:
       - key: CHAT_RATE_LIMIT_PER_DAY
         value: "20"
       # Immutable numeric GitHub id (not the login) is the admin gate: a login
-      # can be renamed, an id cannot. Production refuses a username-only gate.
+      # can be renamed, an id cannot. Production ignores the username list, so
+      # if this id is missing the admin pages stay locked.
       - key: ADMIN_GITHUB_IDS
         value: "219785617" # github.com/PIYUSH-NEXTGEN
       # Legacy fallback, ignored while ADMIN_GITHUB_IDS is set.

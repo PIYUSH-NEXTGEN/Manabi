@@ -31,7 +31,7 @@ seed files fill in web and AI/ML briefs.
 - `GET /api/recommendations` scores briefs against your GitHub profile signals
   (topics and languages)
 - Admin pages at `/admin/review` (approve/reject) and `/admin/analytics`
-  (private traffic reports), gated by `ADMIN_GITHUB_USERNAMES`
+  (private traffic reports), gated by immutable GitHub ids in `ADMIN_GITHUB_IDS`
 - Night mode with a persisted toggle (falls back to the OS preference)
 
 ## How it fits together
@@ -266,7 +266,8 @@ people touch:
 | `AUTH_LOGIN_RATE_LIMIT_PER_HOUR` | 20 | Login redirect + OAuth callback per IP per hour |
 | `PROGRESS_REFRESH_RATE_LIMIT_PER_HOUR` | 10 | Forced progress refreshes per user per hour (owners exempt) |
 | `ADMIN_RATE_LIMIT_PER_HOUR` | 100 | Shared hourly sanity cap for admin actions |
-| `ADMIN_GITHUB_USERNAMES` | `PIYUSH-NEXTGEN` | Comma-separated GitHub logins allowed into private admin pages; Render Blueprint and `.env.example` set the owner account |
+| `ADMIN_GITHUB_IDS` | `219785617` | Comma-separated numeric GitHub account ids allowed into private admin pages; the authoritative production gate |
+| `ADMIN_GITHUB_USERNAMES` | `PIYUSH-NEXTGEN` | Legacy local-dev fallback, used only when `ADMIN_GITHUB_IDS` is empty; never consulted in production |
 | `ADMIN_ANALYTICS_RATE_LIMIT_PER_HOUR` | 600 | Private dashboard polling cap per admin account |
 | `CLIENT_ERROR_RATE_LIMIT_PER_HOUR` | 60 | Browser error reports per client IP per hour |
 | `LOG_LEVEL` / `LOG_FORMAT` | `INFO` / auto | Structured logs: JSON in production, text elsewhere |

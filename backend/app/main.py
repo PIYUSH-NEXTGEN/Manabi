@@ -170,14 +170,17 @@ def guard_deploy_secrets(settings) -> None:
     if app_env == "production":
         # A GitHub login can be renamed by whoever owns it, so a username-only
         # admin gate can be taken over by renaming an account to the configured
-        # login. Production must pin the immutable numeric GitHub id.
+        # login. Production therefore consults only the immutable numeric ids
+        # (see visibility.is_admin). A missing id list disables admin access
+        # instead of refusing to start: an admin-only setting must not take the
+        # public API down, and failing closed keeps the gate unusable, not open.
         admin_usernames = (getattr(settings, "ADMIN_GITHUB_USERNAMES", "") or "").strip()
         admin_ids = (getattr(settings, "ADMIN_GITHUB_IDS", "") or "").strip()
         if admin_usernames and not admin_ids:
-            raise RuntimeError(
-                "APP_ENV=production with ADMIN_GITHUB_USERNAMES requires "
-                "ADMIN_GITHUB_IDS (comma-separated numeric GitHub ids). "
-                "GitHub logins can be renamed; ids cannot."
+            logger.critical(
+                "ADMIN_GITHUB_USERNAMES is set without ADMIN_GITHUB_IDS; admin "
+                "pages stay locked until numeric GitHub ids are configured",
+                extra={"event": "admin_gate_disabled"},
             )
 
     if is_local:

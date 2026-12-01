@@ -62,7 +62,7 @@ Recommended direction if someone takes it on: encrypt at rest with a key held ou
 
 ### Admin access uses immutable GitHub ids
 
-`ADMIN_GITHUB_IDS` is the authoritative admin gate and production refuses to start if only `ADMIN_GITHUB_USERNAMES` is set. GitHub logins can be renamed by their owner; numeric account ids cannot. The username list remains as a local-development and legacy fallback, and is ignored whenever ids are configured.
+`ADMIN_GITHUB_IDS` is the authoritative admin gate. GitHub logins can be renamed by their owner; numeric account ids cannot. The username list remains as a local-development and legacy fallback, and production never consults it: if ids are missing there, admin pages stay locked and a `CRITICAL admin_gate_disabled` line is logged, rather than starting the gate on a renameable login.
 
 ### LLM prompts include untrusted content
 
@@ -76,7 +76,7 @@ Sessions are signed, HttpOnly cookies with an absolute lifetime of 14 days (`SES
 
 Because production cookies are cross-site, unsafe API requests are checked against the allowlisted `Origin`/`Referer`; a present but foreign origin is rejected with `403 csrf_rejected`. That check plus JSON-only request bodies is what stops a malicious page from submitting admin actions with the visitor's cookie.
 
-With `APP_ENV=production`, startup also rejects localhost/HTTP origins, the placeholder/short session secret, SQLite, and a username-only admin allowlist. That fail-fast check is intentional: a predictable secret, an ephemeral production database, or an admin gate keyed on a renameable GitHub login is worse than a crashed deploy.
+With `APP_ENV=production`, startup also rejects localhost/HTTP origins, the placeholder/short session secret, and SQLite. That fail-fast check is intentional: a predictable secret or an ephemeral production database is worse than a crashed deploy. A username-only admin allowlist is handled differently: it disables admin access and logs CRITICAL, because that setting affects only admin pages and must not take the public API down.
 
 If you deploy with a real domain, use `APP_ENV=production`, a real public HTTPS `BASE_URL`, a durable Postgres `DATABASE_URL`, and a real `SESSION_SECRET`. Do not skip that step and hope the platform TLS layer is enough. Behind a proxy, configure `FORWARDED_ALLOW_IPS` to the proxy's private CIDR rather than `*`; otherwise per-IP login limits can collapse into one shared bucket.
 

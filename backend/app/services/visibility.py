@@ -31,14 +31,17 @@ def is_admin(user: User | None) -> bool:
     """Authoritative admin check.
 
     Numeric GitHub ids are immutable, so the id allowlist wins whenever it is
-    configured. The username fallback exists for local development and old
-    fixtures only; production rejects a username-only allowlist at startup.
+    configured. The username list is only a local-development and legacy
+    fallback: production never consults it, so a missing id allowlist locks
+    admin access out rather than letting a renamed login back in.
     """
     if user is None:
         return False
     admin_ids = admin_github_ids()
     if admin_ids:
         return user.github_id in admin_ids
+    if get_settings().APP_ENV == "production":
+        return False
     return bool(user.username) and user.username.lower() in admin_usernames()
 
 

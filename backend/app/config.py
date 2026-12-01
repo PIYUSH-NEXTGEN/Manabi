@@ -105,8 +105,8 @@ class Settings(BaseSettings):
     # login can be renamed, an id cannot.
     ADMIN_GITHUB_IDS: str = ""
     # Legacy fallback for local development and existing test fixtures. It is
-    # ignored whenever ADMIN_GITHUB_IDS is set, and production refuses to start
-    # with only a username allowlist configured.
+    # ignored whenever ADMIN_GITHUB_IDS is set, and never consulted in
+    # production, where a missing id allowlist locks admin pages instead.
     ADMIN_GITHUB_USERNAMES: str = ""
     # The private analytics screen polls at 10-second intervals while open.
     ADMIN_ANALYTICS_RATE_LIMIT_PER_HOUR: int = 600

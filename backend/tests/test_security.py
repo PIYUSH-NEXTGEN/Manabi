@@ -146,13 +146,32 @@ def test_security_headers_and_api_no_store():
     assert "Strict-Transport-Security" not in res.headers
 
 
-def test_production_rejects_a_username_only_admin_gate():
+def test_production_starts_but_locks_out_a_username_only_admin_gate(caplog):
+    """An admin-only misconfiguration must not take the public API down."""
     deploy = settings("https://manabi.example.com", "a" * 43, app_env="production")
     deploy.ADMIN_GITHUB_USERNAMES = "octocat"
     deploy.ADMIN_GITHUB_IDS = ""
 
-    with pytest.raises(RuntimeError, match="ADMIN_GITHUB_IDS"):
+    with caplog.at_level("CRITICAL"):
         guard_deploy_secrets(deploy)
+
+    assert any(record.event == "admin_gate_disabled" for record in caplog.records)
+
+
+def test_production_ignores_the_username_allowlist(monkeypatch):
+    """Fail closed: no ids configured means no admins, not a renamed login."""
+    from app.services import visibility
+
+    monkeypatch.setenv("APP_ENV", "production")
+    monkeypatch.setenv("ADMIN_GITHUB_USERNAMES", "octocat")
+    monkeypatch.setenv("ADMIN_GITHUB_IDS", "")
+    get_settings.cache_clear()
+    try:
+        assert not visibility.is_admin(
+            SimpleNamespace(github_id=7, username="octocat")
+        )
+    finally:
+        get_settings.cache_clear()
 
 
 def test_admin_ids_override_the_mutable_username_list(monkeypatch):

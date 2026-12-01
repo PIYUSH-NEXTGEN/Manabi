@@ -1345,8 +1345,8 @@ export function AdminAnalyticsPage() {
           role="alert"
           className="mt-5 rounded-panel border border-line bg-sheet p-5 text-ink-soft"
         >
-          Admin access required. Sign in with the GitHub account listed in the
-          backend <code>ADMIN_GITHUB_USERNAMES</code> setting.
+          Admin access required. Sign in with the GitHub account id listed in
+          the backend <code>ADMIN_GITHUB_IDS</code> setting.
         </p>
         <Link
           className="mt-5 inline-flex text-accent underline underline-offset-4"

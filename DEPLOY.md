@@ -193,8 +193,8 @@ local development and is ignored.
 | `LOG_FORMAT` | Optional | No | `json` or `text`; defaults to JSON in production and text in development/test. |
 | `SLOW_REQUEST_MS` | Optional | No | Requests at or above this duration log a `slow_request` warning; default `2000`. |
 | `APP_VERSION` | Optional | No | Release stamp attached to every log line. Falls back to `RENDER_GIT_COMMIT`, then `dev`. |
-| `ADMIN_GITHUB_IDS` | Render Blueprint: `219785617` | No | Comma-separated **numeric** GitHub account ids allowed into private admin pages. This is the authoritative gate; production refuses to start with only usernames configured. |
-| `ADMIN_GITHUB_USERNAMES` | Render Blueprint: `PIYUSH-NEXTGEN` | No | Legacy fallback, used only when `ADMIN_GITHUB_IDS` is empty. Ignored in production once ids are set. |
+| `ADMIN_GITHUB_IDS` | Render Blueprint: `219785617` | No | Comma-separated **numeric** GitHub account ids allowed into private admin pages. This is the authoritative gate. If it is missing in production, admin pages stay locked (service still starts) and a `CRITICAL admin_gate_disabled` line is logged. |
+| `ADMIN_GITHUB_USERNAMES` | Render Blueprint: `PIYUSH-NEXTGEN` | No | Legacy fallback for local development, used only when `ADMIN_GITHUB_IDS` is empty. Never consulted when `APP_ENV=production`. |
 | `ADMIN_ANALYTICS_RATE_LIMIT_PER_HOUR` | Optional | No | Analytics dashboard reads per admin per hour; default `600` to support 10-second refresh while the page is open. |
 | `RELEVANCE_VERIFY_MIN` | Optional | No | Auto-verify score threshold; default `0.70`. |
 | `RELEVANCE_REJECT_BELOW` | Optional | No | Hard-reject score threshold; default `0.35`. |
