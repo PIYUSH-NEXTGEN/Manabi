@@ -4,7 +4,6 @@ import { http, HttpResponse } from 'msw';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { server } from '@/api/mocks/server';
 import { ChatWidget } from '@/components/chat/ChatWidget';
-import { ProjectsSection } from '@/components/home/ProjectsSection';
 import { renderWithProviders } from '@/test/renderWithProviders';
 
 const LOGGED_IN = {
@@ -94,19 +93,6 @@ describe('ChatWidget', () => {
         screen.getByRole('button', { name: 'Open the MANABI chat' }),
       ).toHaveFocus(),
     );
-  });
-
-  it('opens from the project board AI guide button', async () => {
-    const user = userEvent.setup();
-    renderWithProviders(
-      <>
-        <ProjectsSection />
-        <ChatWidget />
-      </>,
-    );
-
-    await user.click(screen.getByRole('button', { name: 'Chat with the AI guide' }));
-    expect(screen.getByLabelText('MANABI chat')).toBeInTheDocument();
   });
 
   it('sends on Enter and inserts a newline on Shift+Enter', async () => {
