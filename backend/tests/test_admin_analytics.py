@@ -153,6 +153,46 @@ def test_analytics_includes_audience_and_community_counters(
     assert body["top_pages"][0] == {"path": "/problems", "page_views": 5}
 
 
+def test_signed_in_counts_accounts_not_device_rows(client, db_session, admin):
+    """One person can own several visitor rows (a new IP mints a new key)."""
+    now = datetime.now(UTC).replace(tzinfo=None)
+    ist_day = datetime.now(UTC).astimezone(INDIA_TIMEZONE).date()
+    db_session.add_all(
+        [
+            Visitor(
+                visitor_id="laptop-wifi",
+                device_key="laptop-wifi",
+                first_seen=now,
+                last_seen=now,
+                user_id=admin.id,
+            ),
+            Visitor(
+                visitor_id="phone-mobile",
+                device_key="phone-mobile",
+                first_seen=now,
+                last_seen=now,
+                user_id=admin.id,
+            ),
+            VisitorActivity(
+                visitor_id="laptop-wifi", day=ist_day, day_timezone="IST"
+            ),
+            VisitorActivity(
+                visitor_id="phone-mobile", day=ist_day, day_timezone="IST"
+            ),
+        ]
+    )
+    db_session.commit()
+
+    res = client.get("/api/admin/analytics?period=day&page_limit=25")
+
+    assert res.status_code == 200
+    body = res.json()
+    assert body["signed_in_visitors"] == 1
+    assert body["current"]["unique_visitors"] == 2
+    # Both rows belong to the same account, so neither is anonymous.
+    assert body["anonymous_visitors"] == 0
+
+
 def test_analytics_requires_admin(client, db_session):
     db_session.add(User(github_id=8, username="visitor"))
     db_session.commit()

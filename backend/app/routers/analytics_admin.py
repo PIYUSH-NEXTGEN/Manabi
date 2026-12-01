@@ -185,8 +185,12 @@ def analytics(
     active_end_dt = datetime.combine(
         active_end, time.min, tzinfo=INDIA_TIMEZONE
     ).astimezone(UTC).replace(tzinfo=None)
+    # Count accounts, not device rows: one person can own several visitor rows
+    # (a new IP mints a new device key), which would report more signed-in
+    # people than there are registered users.
     signed_in_visitors = db.scalar(
-        select(func.count(func.distinct(VisitorActivity.visitor_id)))
+        select(func.count(func.distinct(Visitor.user_id)))
+        .select_from(VisitorActivity)
         .join(Visitor, Visitor.visitor_id == VisitorActivity.visitor_id)
         .where(
             VisitorActivity.day >= active_start,
@@ -321,9 +325,19 @@ def analytics(
         select(Visitor.visitor_id).where(*first_seen_filters),
     ).subquery()
     signed_in_visitors = db.scalar(
-        select(func.count(func.distinct(Visitor.visitor_id)))
+        select(func.count(func.distinct(Visitor.user_id)))
+        .select_from(Visitor)
         .join(active_visitors, active_visitors.c.visitor_id == Visitor.visitor_id)
         .where(Visitor.user_id.is_not(None))
+    ) or 0
+    # Counted directly instead of subtracting accounts from device rows, which
+    # would report anonymous visitors that do not exist once one account owns
+    # more than one device row.
+    anonymous_visitors = db.scalar(
+        select(func.count(func.distinct(Visitor.visitor_id)))
+        .select_from(Visitor)
+        .join(active_visitors, active_visitors.c.visitor_id == Visitor.visitor_id)
+        .where(Visitor.user_id.is_(None))
     ) or 0
     top_pages = db.execute(
         select(PageView.path, func.sum(PageView.count).label("views"))
@@ -351,7 +365,7 @@ def analytics(
         "all_time_page_views": int(all_time_views),
         "online_users": int(online_users),
         "signed_in_visitors": int(signed_in_visitors),
-        "anonymous_visitors": max(0, int(current["unique_visitors"]) - int(signed_in_visitors)),
+        "anonymous_visitors": int(anonymous_visitors),
         "problem_page_views": problem_page_views,
         "project_page_views": project_page_views,
         "other_page_views": other_page_views,
