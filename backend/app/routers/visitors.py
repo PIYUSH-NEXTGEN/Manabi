@@ -1,7 +1,9 @@
 """Live-presence counters and per-day activity markers.
 
 Identity is a first-party signed cookie (see services/identity.py). A person is
-an account when signed in, otherwise a cookie; a legacy localStorage id is
+an account when signed in, otherwise a cookie. When the cookie is missing, a
+salted hash of coarse request hints names the same device, so private mode or
+cleared site data does not count the visitor twice. A legacy localStorage id is
 accepted only to adopt a row written before cookies existed. `last_seen`
 decides whether a person is online, and a distinct-person count replaces the
 old row count so one account on several devices is one person.
@@ -20,7 +22,12 @@ from app.config import get_settings
 from app.deps import DB, OptionalUser
 from app.models import Visitor, VisitorActivity
 from app.services.client_ip import client_ip, country_code
-from app.services.identity import resolve_visitor_id, set_visitor_cookie, touch_visitor
+from app.services.identity import (
+    compute_device_key,
+    resolve_visitor_id,
+    set_visitor_cookie,
+    touch_visitor,
+)
 from app.services.ratelimit import RateLimiter, rate_limited
 from app.services.visibility import internal_user_ids
 
@@ -115,7 +122,10 @@ def heartbeat(
     db: DB,
     user: OptionalUser,
 ) -> schemas.PresenceOut:
-    visitor_id = resolve_visitor_id(request, body.visitor_id)
+    device_key = compute_device_key(
+        request, body.screen, body.cores, body.timezone
+    )
+    visitor_id = resolve_visitor_id(db, request, body.visitor_id, device_key)
     retry = VISITOR_LIMITER.check(db, f"presence-visitor:{visitor_id}")
     if retry is None:
         retry = IP_LIMITER.check(db, f"presence-ip:{client_ip(request)}")
@@ -128,7 +138,7 @@ def heartbeat(
     user_id = user.id if user else None
     country = country_code(request)
     try:
-        touch_visitor(db, visitor_id, now, user_id, country)
+        touch_visitor(db, visitor_id, now, user_id, country, device_key)
         db.flush()
         activity_day = now.replace(tzinfo=UTC).astimezone(INDIA_TIMEZONE).date()
         _record_activity(db, visitor_id, activity_day)

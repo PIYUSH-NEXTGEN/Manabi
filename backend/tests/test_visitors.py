@@ -8,8 +8,9 @@ from sqlalchemy.pool import StaticPool
 
 from app import config
 from app.db import Base, get_db
+from app.deps import get_optional_user
 from app.main import app
-from app.models import Visitor
+from app.models import User, Visitor
 from app.routers import visitors
 from app.routers.visitors import _utcnow
 
@@ -82,8 +83,9 @@ def test_first_heartbeat_counts_one_and_sets_cookie(client, db_session: Session)
     row = db_session.scalars(select(Visitor)).one()
     assert row.cookie_id == row.visitor_id
     assert row.first_seen == row.last_seen
-    # Device keys are historical now; new rows are cookie people.
-    assert row.device_key is None
+    # New rows are cookie people with a salted device key as a storage-less
+    # fallback.
+    assert row.device_key is not None
 
 
 def test_repeat_heartbeat_updates_last_seen_without_new_row(client, db_session: Session):
@@ -128,6 +130,37 @@ def test_clearing_cookie_and_id_creates_a_new_person(client):
         hints={"screen": "2560x1440", "cores": 10, "timezone": "Europe/Paris"},
     )
     assert other.json() == {"online": 2, "total": 2}
+
+
+def test_clearing_cookie_and_id_on_the_same_device_keeps_one_person(client):
+    """Incognito or cleared site data must not add a visitor for this device."""
+    assert _heartbeat(client, "visitor-rrrrrrrr").json() == {
+        "online": 1,
+        "total": 1,
+    }
+    client.cookies.clear()
+    again = _heartbeat(client, "visitor-ssssssss")
+    assert again.json() == {"online": 1, "total": 1}
+
+
+def test_one_account_on_two_devices_counts_once_online(db_session):
+    user = User(github_id=4242, username="two-devices")
+    db_session.add(user)
+    db_session.commit()
+    app.dependency_overrides[get_optional_user] = lambda: user
+    try:
+        with TestClient(app, client=("203.0.113.7", 50000)) as laptop:
+            assert _heartbeat(laptop, "visitor-tttttttt").json() == {
+                "online": 1,
+                "total": 1,
+            }
+        with TestClient(app, client=("198.51.100.9", 50000)) as phone:
+            assert _heartbeat(phone, "visitor-uuuuuuuu").json() == {
+                "online": 1,
+                "total": 2,
+            }
+    finally:
+        app.dependency_overrides.pop(get_optional_user, None)
 
 
 def test_legacy_row_is_adopted_instead_of_duplicated(client, db_session: Session):

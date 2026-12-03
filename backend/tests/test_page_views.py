@@ -105,14 +105,25 @@ def test_body_visitor_id_is_used_when_no_cookie_exists(
     assert person.cookie_id == "visitor-aaaaaaaa"
 
 
-def test_two_clients_are_two_viewers(client, db_session: Session):
+def test_two_different_devices_are_two_viewers(client, db_session: Session):
     _record(client, "/")
-    with TestClient(app) as other:
+    with TestClient(app, client=("198.51.100.9", 50000)) as other:
         _record(other, "/")
 
     events = db_session.scalars(select(PageViewEvent)).all()
     assert len(events) == 2
     assert len({event.visitor_id for event in events}) == 2
+
+
+def test_same_device_without_cookie_is_one_viewer(client, db_session: Session):
+    _record(client, "/", visitor_id="visitor-bbbbbbbb")
+    client.cookies.clear()
+    _record(client, "/", visitor_id="visitor-cccccccc")
+
+    events = db_session.scalars(select(PageViewEvent)).all()
+    assert len(events) == 2
+    assert len({event.visitor_id for event in events}) == 1
+    assert len(db_session.scalars(select(Visitor)).all()) == 1
 
 
 def test_path_must_start_with_a_slash(client):

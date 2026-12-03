@@ -17,7 +17,12 @@ from app import schemas
 from app.deps import DB, OptionalUser
 from app.models import PageView, PageViewEvent
 from app.services.client_ip import client_ip, country_code
-from app.services.identity import resolve_visitor_id, set_visitor_cookie, touch_visitor
+from app.services.identity import (
+    compute_device_key,
+    resolve_visitor_id,
+    set_visitor_cookie,
+    touch_visitor,
+)
 from app.services.ratelimit import RateLimiter, rate_limited
 
 router = APIRouter(prefix="/api", tags=["views"])
@@ -73,7 +78,10 @@ def record_view(
     db: DB,
     user: OptionalUser,
 ) -> Response:
-    visitor_id = resolve_visitor_id(request, body.visitor_id)
+    device_key = compute_device_key(
+        request, body.screen, body.cores, body.timezone
+    )
+    visitor_id = resolve_visitor_id(db, request, body.visitor_id, device_key)
     retry = VIEW_IP_LIMITER.check(db, f"views-ip:{client_ip(request)}")
     if retry is not None:
         raise rate_limited(retry, "Too many page views. Try again shortly.")
@@ -84,7 +92,7 @@ def record_view(
     user_id = user.id if user else None
 
     def write() -> None:
-        touch_visitor(db, visitor_id, now, user_id, country)
+        touch_visitor(db, visitor_id, now, user_id, country, device_key)
         _increment(db, day, body.path)
         db.add(
             PageViewEvent(

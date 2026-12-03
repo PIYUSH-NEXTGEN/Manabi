@@ -454,14 +454,22 @@ class AdminAnalyticsOut(BaseModel):
 class PageViewIn(BaseModel):
     """Route path to count.
 
-    `visitor_id` is optional: the server prefers the signed cookie, then this
-    legacy localStorage id, then mints one. The resolved id is stored on the
-    per-view event, never exposed.
+    `visitor_id` is optional: the server prefers the signed cookie, then the
+    device key derived from the request and these hints, then this legacy
+    localStorage id, then mints one. The resolved id is stored on the per-view
+    event, never exposed.
     """
 
     path: str = Field(min_length=1, max_length=255, pattern=r"^/")
     visitor_id: str | None = Field(
         default=None, min_length=16, max_length=64, pattern=r"^[A-Za-z0-9_-]+$"
+    )
+    screen: str | None = Field(
+        default=None, max_length=11, pattern=r"^\d{2,5}x\d{2,5}$"
+    )
+    cores: int | None = Field(default=None, ge=0, le=256)
+    timezone: str | None = Field(
+        default=None, max_length=64, pattern=r"^[A-Za-z0-9_+\-/]+$"
     )
 
 

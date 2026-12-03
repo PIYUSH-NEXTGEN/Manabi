@@ -272,10 +272,10 @@ class Visitor(Base):
 
     Identity is the raw id from the signed first-party cookie (`cookie_id`).
     Rows written before cookies existed have `cookie_id = NULL`; they are kept
-    as legacy devices but no longer minted. `device_key` is a historical
-    fallback, never an identity. `last_seen` decides whether a person is online;
-    a signed-in person is keyed by `user_id` so several devices collapse into
-    one account.
+    as legacy devices. `device_key` is the salted fallback used when the cookie
+    is missing (private mode or cleared site data), so the same device is not
+    counted again. `last_seen` decides whether a person is online; a signed-in
+    person is keyed by `user_id` so several devices collapse into one account.
     """
 
     __tablename__ = "visitors"
