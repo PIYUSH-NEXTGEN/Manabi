@@ -384,6 +384,10 @@ class AdminAnalyticsBucket(BaseModel):
     returning_visitors: int
     page_views: int
     new_users: int
+    # People-aware counts from page_view_events (zero before the cookie cutover).
+    viewers: int = 0
+    new_viewers: int = 0
+    returning_viewers: int = 0
 
 
 class AdminAnalyticsPage(BaseModel):
@@ -402,6 +406,29 @@ class AdminAnalyticsOut(BaseModel):
     series: list[AdminAnalyticsBucket]
     top_pages: list[AdminAnalyticsPage]
     top_pages_total: int
+
+    # People-aware counters. `visitors_who_viewed` is always <= page_views.
+    visitors_who_viewed: int = 0
+    new_viewers: int = 0
+    returning_viewers: int = 0
+    all_time_people: int = 0
+    legacy_devices: int = 0
+    active_window_minutes: int = 30
+    include_internal: bool = False
+
+    # Engagement for the selected period, from per-view events written since the
+    # cookie cutover. A visit is one person on one IST day.
+    event_views: int = 0
+    visits: int = 0
+    pages_per_viewer: float = 0
+    pages_per_visit: float = 0
+    active_days_per_viewer: float = 0
+    single_page_viewers: int = 0
+    bounce_rate: float = 0
+    viewers_1_page: int = 0
+    viewers_2_4_pages: int = 0
+    viewers_5_9_pages: int = 0
+    viewers_10_plus_pages: int = 0
 
     # Community and audience counters, all derived from the same database.
     online_users: int
@@ -424,9 +451,17 @@ class AdminAnalyticsOut(BaseModel):
 
 
 class PageViewIn(BaseModel):
-    """Route path to count. No visitor identifier is sent or stored."""
+    """Route path to count.
+
+    `visitor_id` is optional: the server prefers the signed cookie, then this
+    legacy localStorage id, then mints one. The resolved id is stored on the
+    per-view event, never exposed.
+    """
 
     path: str = Field(min_length=1, max_length=255, pattern=r"^/")
+    visitor_id: str | None = Field(
+        default=None, min_length=16, max_length=64, pattern=r"^[A-Za-z0-9_-]+$"
+    )
 
 
 class ProblemsListOut(BaseModel):

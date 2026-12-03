@@ -268,14 +268,14 @@ class RateLimitHit(Base):
 
 
 class Visitor(Base):
-    """One anonymous visitor seen by the presence heartbeat.
+    """One person seen by presence or page views.
 
-    Rows are identified by `device_key`, a salted hash of the requesting
-    device's coarse signature computed server-side (see routers/visitors.py),
-    so clearing browser storage does not create a new visitor. `device_key` is
-    NULL on rows written before that change; those still count individually,
-    which keeps the all-time total intact. No raw IP, cookie or account
-    identifier is stored. `last_seen` decides whether a visitor is online.
+    Identity is the raw id from the signed first-party cookie (`cookie_id`).
+    Rows written before cookies existed have `cookie_id = NULL`; they are kept
+    as legacy devices but no longer minted. `device_key` is a historical
+    fallback, never an identity. `last_seen` decides whether a person is online;
+    a signed-in person is keyed by `user_id` so several devices collapse into
+    one account.
     """
 
     __tablename__ = "visitors"
@@ -284,6 +284,12 @@ class Visitor(Base):
     device_key: Mapped[str | None] = mapped_column(
         String(64), nullable=True, unique=True, index=True
     )
+    # Raw (unsigned) id from the signed first-party cookie. NULL on rows written
+    # before the cookie scheme; those stay as legacy devices.
+    cookie_id: Mapped[str | None] = mapped_column(
+        String(64), nullable=True, unique=True, index=True
+    )
+    country: Mapped[str | None] = mapped_column(String(2), nullable=True)
     first_seen: Mapped[datetime] = mapped_column(DateTime, default=utcnow, nullable=False)
     last_seen: Mapped[datetime] = mapped_column(
         DateTime, default=utcnow, nullable=False, index=True
@@ -336,3 +342,33 @@ class PageView(Base):
     day_timezone: Mapped[str] = mapped_column(
         String(3), nullable=False, default="UTC", server_default="UTC"
     )
+
+
+class PageViewEvent(Base):
+    """One row per recorded page view, for people-aware analytics.
+
+    The aggregate `page_views` table stays the source of total counts (including
+    legacy history). This table starts at the cookie cutover and carries the
+    resolved person id and account id so the dashboard can report distinct
+    viewers instead of device rows. It is never exposed per person.
+    """
+
+    __tablename__ = "page_view_events"
+    __table_args__ = (
+        Index("ix_page_view_events_day_path", "day", "path"),
+        Index("ix_page_view_events_visitor_day", "visitor_id", "day"),
+        Index("ix_page_view_events_user_day", "user_id", "day"),
+    )
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    visitor_id: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    user_id: Mapped[int | None] = mapped_column(
+        ForeignKey("users.id", ondelete="SET NULL"), nullable=True
+    )
+    path: Mapped[str] = mapped_column(String(255), nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow, nullable=False)
+    day: Mapped[date] = mapped_column(Date, nullable=False)
+    day_timezone: Mapped[str] = mapped_column(
+        String(3), nullable=False, default="UTC", server_default="UTC"
+    )
+    country: Mapped[str | None] = mapped_column(String(2), nullable=True)
