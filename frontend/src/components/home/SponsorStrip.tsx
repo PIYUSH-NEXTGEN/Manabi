@@ -1,6 +1,6 @@
-import { Link } from 'react-router-dom';
 import { ArrowUpRight } from 'lucide-react';
 import { SPONSORS } from '@/lib/sponsors';
+import { LineHoverLink } from '@/components/vengeance';
 
 /**
  * A slim trust strip directly under the hero. It gives sponsors their earliest
@@ -59,7 +59,7 @@ export function SponsorStrip() {
           ))}
         </ul>
 
-        <Link
+        <LineHoverLink
           to="/sponsors"
           className="group inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full text-[0.6875rem] font-semibold text-muted transition-colors hover:text-ink sm:gap-1.5 sm:text-[0.8125rem]"
         >
@@ -70,7 +70,7 @@ export function SponsorStrip() {
             strokeWidth={2.4}
             className="transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
           />
-        </Link>
+        </LineHoverLink>
       </div>
     </section>
   );

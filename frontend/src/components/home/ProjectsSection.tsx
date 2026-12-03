@@ -10,6 +10,12 @@ import { useProblems } from '@/hooks/useProblems';
 import { useStats } from '@/hooks/useStats';
 import { usePresence } from '@/hooks/usePresence';
 import { fieldLabel } from '@/lib/fields';
+import {
+  EmptyState,
+  KineticTextLoader,
+  LineHoverLink,
+  StaggerText,
+} from '@/components/vengeance';
 import { CountUp } from './CountUp';
 
 const SHOWCASE_COUNT = 3;
@@ -193,6 +199,7 @@ function BriefCarousel() {
         >
           {loading ? (
             <div className="space-y-3" aria-hidden>
+              <KineticTextLoader text="Indexing briefs" className="mb-1" />
               <div className="flex items-center justify-between">
                 <div className="skeleton h-5 w-24 rounded-full" />
                 <div className="skeleton h-2.5 w-28" />
@@ -251,7 +258,7 @@ function BriefCarousel() {
                       <span>{active.project_count} built</span>
                     ) : null}
                   </span>
-                  <Link
+                  <LineHoverLink
                     to={`/problems/${active.id}`}
                     className="flex items-center gap-1 text-[0.8125rem] font-semibold text-[#1a1a1a] transition-colors hover:text-[#6b6b6b] dark:text-ink dark:hover:text-muted"
                   >
@@ -262,29 +269,27 @@ function BriefCarousel() {
                       strokeWidth={2.6}
                       className="transition-transform duration-200 group-hover/brief:-translate-y-0.5 group-hover/brief:translate-x-0.5"
                     />
-                  </Link>
+                  </LineHoverLink>
                 </div>
               </motion.div>
             </AnimatePresence>
           ) : (
-            <div className="flex flex-1 flex-col">
-              <p className="font-mono text-label font-bold uppercase tracking-[0.16em] text-[#6b6b6b] dark:text-muted">
-                The index
-              </p>
-              <p className="mt-2 font-display text-[1.5rem] leading-snug text-[#1a1a1a] dark:text-ink">
-                Couldn’t load briefs
-              </p>
-              <p className="mt-3 max-w-xs text-body leading-relaxed text-[#333333] dark:text-ink-soft">
-                The board didn’t load just now. Try opening it again in a moment.
-              </p>
-              <Link
-                to="/problems"
-                className="mt-auto inline-flex w-fit items-center gap-1.5 rounded-full border border-[#e0e0e0] bg-white px-4 py-2.5 text-[0.8125rem] font-semibold text-[#1a1a1a] transition-colors hover:border-[#6b6b6b] dark:border-line dark:bg-sheet dark:text-ink dark:hover:border-ink/25"
-              >
-                Open the board
-                <ArrowUpRight aria-hidden size={12} strokeWidth={2.6} />
-              </Link>
-            </div>
+            <EmptyState
+              role="note"
+              icon={<ArrowUpRight aria-hidden size={16} strokeWidth={2.4} />}
+              title="Couldn’t load briefs"
+              description="The board didn’t load just now. Try opening it again in a moment."
+              action={
+                <Link
+                  to="/problems"
+                  className="inline-flex w-fit items-center gap-1.5 rounded-full border border-[#e0e0e0] bg-white px-4 py-2.5 text-[0.8125rem] font-semibold text-[#1a1a1a] transition-colors hover:border-[#6b6b6b] dark:border-line dark:bg-sheet dark:text-ink dark:hover:border-ink/25"
+                >
+                  Open the board
+                  <ArrowUpRight aria-hidden size={12} strokeWidth={2.6} />
+                </Link>
+              }
+              className="h-full flex-1 justify-center border-0 bg-transparent p-0"
+            />
           )}
         </div>
 
@@ -368,8 +373,11 @@ export function ProjectsSection() {
               <p className={`font-mono text-label font-bold uppercase tracking-[0.18em] ${MUTED}`}>
                 <span className={INK}>02</span> / The project board
               </p>
-              <h2 className={`mt-3 text-balance font-display text-display leading-[1.03] tracking-[-0.03em] ${INK}`}>
-                Find a project worth{' '}
+              <h2
+                aria-label="Find a project worth building."
+                className={`mt-3 text-balance font-display text-display leading-[1.03] tracking-[-0.03em] ${INK}`}
+              >
+                <StaggerText text="Find a project worth" />{' '}
                 <span className="relative isolate inline-block whitespace-nowrap">
                   <span
                     aria-hidden

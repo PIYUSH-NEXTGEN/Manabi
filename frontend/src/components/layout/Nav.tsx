@@ -10,6 +10,7 @@ import { playRainWipe } from '@/lib/rainThemeWipe';
 import { useTheme } from '@/lib/useTheme';
 import { cx } from '@/lib/cx';
 import { track } from '@/lib/analytics';
+import { NavSpotlight } from '@/components/vengeance';
 
 const NAV_LINKS = [
   { to: '/problems', label: 'Projects' },
@@ -71,6 +72,7 @@ export function Nav({ overlay = false }: { overlay?: boolean }) {
         aria-label="Main"
         className="relative mx-auto flex w-full max-w-[680px] items-center justify-between gap-2 rounded-full border border-ink/15 bg-paper/85 px-3 py-2 shadow-[0_18px_50px_-28px_rgba(10,11,13,0.35)] backdrop-blur-xl md:px-4 min-[620px]:w-fit min-[620px]:justify-start"
       >
+        <NavSpotlight />
         <div className="flex items-center gap-2 md:gap-4">
           <Link
             to="/"

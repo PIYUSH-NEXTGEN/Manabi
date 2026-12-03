@@ -1,8 +1,7 @@
-import { Link } from 'react-router-dom';
 import { motion } from 'motion/react';
-import { ArrowRight } from 'lucide-react';
 import { EASE_SNAP } from '@/design/motion';
 import { usePrefersReducedMotion } from '@/lib/usePrefersReducedMotion';
+import { InteractiveLink } from '@/components/vengeance';
 import { HeroScene } from '@/components/home/HeroScene';
 
 const HEADLINE_LINES = ['Stop Searching', 'Start Building'];
@@ -88,18 +87,9 @@ export function Hero() {
             }
             className="hero-cta mt-9 flex justify-center"
           >
-            <Link
-              to="/problems"
-              className="press group inline-flex items-center justify-center gap-2 rounded-full bg-ink px-7 py-4 text-[0.9375rem] font-semibold text-paper transition-colors hover:bg-ink/90"
-            >
+            <InteractiveLink to="/problems" className="press">
               Explore Projects
-              <ArrowRight
-                aria-hidden
-                size={16}
-                strokeWidth={2.4}
-                className="transition-transform duration-200 group-hover:translate-x-0.5"
-              />
-            </Link>
+            </InteractiveLink>
           </motion.div>
         </div>
       </div>

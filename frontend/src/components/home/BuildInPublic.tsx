@@ -1,5 +1,6 @@
 import { motion } from 'motion/react';
 import { EASE_SNAP, slideUpReveal } from '@/design/motion';
+import { StaggerText } from '@/components/vengeance';
 
 const POINTS = [
   {
@@ -49,10 +50,16 @@ export function BuildInPublic() {
             <p className="font-mono text-label font-bold uppercase tracking-[0.18em] text-muted">
               <span className="text-ink">03</span> / Submission &amp; review
             </p>
-            <h2 className="mt-3 text-balance font-display text-display leading-[1.05] tracking-[-0.03em] text-ink">
-              Submit your project.
+            <h2
+              aria-label="Submit your project. Here’s how we check it."
+              className="mt-3 text-balance font-display text-display leading-[1.05] tracking-[-0.03em] text-ink"
+            >
+              <StaggerText text="Submit your project." />
               <br />
-              <span className="text-ink/55">Here’s how we check it.</span>
+              <StaggerText
+                text="Here’s how we check it."
+                className="text-ink/55"
+              />
             </h2>
             <p className="mt-4 max-w-md text-body leading-relaxed text-ink-soft sm:mt-5">
               Every project goes through the same five checks before it appears

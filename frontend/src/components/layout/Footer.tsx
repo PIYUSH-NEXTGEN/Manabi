@@ -6,6 +6,7 @@ import { GithubMark } from '@/components/icons/GithubMark';
 import { XMark } from '@/components/icons/XMark';
 import { X_URL } from '@/lib/socials';
 import { CONTACT_EMAIL } from '@/lib/contact';
+import { LineHoverLink } from '@/components/vengeance';
 
 const REPO_URL = 'https://github.com/PIYUSH-NEXTGEN/Manabi';
 
@@ -66,7 +67,7 @@ const FOOTER_COLUMNS: FooterColumn[] = [
 ];
 
 const LINK_CLASS =
-  'rounded-[3px] text-[0.9375rem] leading-none text-[#22242a] transition-[color,transform] duration-200 hover:translate-x-0.5 hover:text-[#0a0b0d] hover:underline hover:underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#15161a] focus-visible:ring-offset-2 focus-visible:ring-offset-white';
+  'rounded-[3px] text-[0.9375rem] leading-none text-[#22242a] transition-[color,transform] duration-200 hover:translate-x-0.5 hover:text-[#0a0b0d] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#15161a] focus-visible:ring-offset-2 focus-visible:ring-offset-white';
 
 function FooterLinkItem({ link }: { link: FooterLink }) {
   const className = link.icon
@@ -105,16 +106,21 @@ function FooterLinkItem({ link }: { link: FooterLink }) {
 
   if (link.to) {
     return (
-      <Link to={link.to} className={className}>
+      <LineHoverLink to={link.to} className={className}>
         {content}
-      </Link>
+      </LineHoverLink>
     );
   }
 
   return (
-    <a href={link.href} target="_blank" rel="noreferrer" className={className}>
+    <LineHoverLink
+      href={link.href}
+      target="_blank"
+      rel="noreferrer"
+      className={className}
+    >
       {content}
-    </a>
+    </LineHoverLink>
   );
 }
 

@@ -4,6 +4,7 @@ import { Check, Plus } from 'lucide-react';
 import { X_URL } from '@/lib/socials';
 import { SPONSORS } from '@/lib/sponsors';
 import { SPONSOR_PRICE, SPONSOR_SLOTS } from '@/pages/sponsors/sponsorContent';
+import { LineHoverLink, StaggerText } from '@/components/vengeance';
 
 const SLOT_COUNT = SPONSOR_SLOTS;
 
@@ -17,14 +18,14 @@ const PERKS: { id: string; content: ReactNode }[] = [
     content: (
       <>
         A shoutout on our LinkedIn,{' '}
-        <a
+        <LineHoverLink
           href={X_URL}
           target="_blank"
           rel="noreferrer"
-          className="font-semibold text-ink underline decoration-ink/30 underline-offset-4 transition-colors hover:text-sky-strong"
+          className="font-semibold text-ink transition-colors hover:text-sky-strong"
         >
           X
-        </a>{' '}
+        </LineHoverLink>{' '}
         and our Discord community
       </>
     ),
@@ -57,12 +58,12 @@ export function Sponsors() {
           <p className="font-mono text-label font-bold uppercase tracking-[0.18em] text-muted">
             <span className="text-ink">04</span> / Sponsors
           </p>
-          <h2
+          <StaggerText
+            as="h2"
             id="sponsors-heading"
+            text="Sponsors."
             className="mt-3 font-display text-display leading-[1.03] tracking-[-0.03em] text-ink"
-          >
-            Sponsors.
-          </h2>
+          />
           <p className="mt-4 text-body leading-relaxed text-ink-soft">
             MANABI is free to use, and it stays that way.
           </p>
@@ -152,12 +153,12 @@ export function Sponsors() {
 
         <p className="mt-6 text-body leading-relaxed text-ink-soft">
           Want your project here?{' '}
-          <Link
+          <LineHoverLink
             to="/sponsors"
-            className="font-semibold text-ink underline decoration-ink/30 underline-offset-4 transition-colors hover:text-sky-strong"
+            className="font-semibold text-ink transition-colors hover:text-sky-strong"
           >
             See how sponsorship works
-          </Link>
+          </LineHoverLink>
           .
         </p>
       </div>
