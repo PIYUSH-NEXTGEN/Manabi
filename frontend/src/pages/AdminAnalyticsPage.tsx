@@ -546,26 +546,27 @@ function EngagementPanel({
     { label: '10+ pages', value: data.viewers_10_plus_pages },
   ];
   const maxDepth = Math.max(1, ...depth.map((item) => item.value));
+  const hasDepth = data.event_views > 0;
   const stats = [
     {
-      label: 'Pages / visit',
+      label: 'Pages / active day',
       value: data.pages_per_visit.toFixed(1),
-      info: 'Page views divided by visits. A visit is one viewer on one IST day.',
+      info: 'All recorded page views divided by active device-days.',
     },
     {
       label: 'Pages / viewer',
       value: data.pages_per_viewer.toFixed(1),
-      info: 'Page views divided by distinct viewers in this period.',
+      info: 'All recorded page views divided by distinct active devices in this period.',
     },
     {
-      label: 'Visits / viewer',
-      value: data.active_days_per_viewer.toFixed(1),
-      info: 'Average number of separate days a viewer came back in this period.',
+      label: 'Active days',
+      value: integer(data.visits),
+      info: 'Device-days with activity in this period. One device on one IST day counts once.',
     },
     {
       label: 'Bounce rate',
-      value: percent(data.bounce_rate * 100),
-      info: 'Share of viewers who saw only one page in this period.',
+      value: hasDepth ? percent(data.bounce_rate * 100) : '—',
+      info: 'Share of tracked viewers who saw only one page since per-view tracking began.',
     },
   ];
 
@@ -586,8 +587,8 @@ function EngagementPanel({
             How deep visitors go
           </h2>
           <p className="mt-1 text-[0.75rem] text-muted">
-            {integer(data.event_views)} tracked views · {integer(data.visits)}{' '}
-            visits · {integer(data.current.viewers)} viewers
+            {integer(data.current.page_views)} page views · {integer(data.visits)}{' '}
+            active days · {integer(data.current.viewers)} tracked viewers
           </p>
         </div>
       </div>
@@ -608,47 +609,56 @@ function EngagementPanel({
           </div>
         ))}
       </dl>
+      <p className="mt-3 text-[0.6875rem] leading-relaxed text-muted">
+        Totals use all recorded history. Bounce and depth use per-view events
+        since the cookie cutover.
+      </p>
 
       <div className="mt-5 border-t border-line pt-4">
         <div className="flex items-center gap-1.5">
-          <p className={labelStyle}>Pages viewed per visitor</p>
-          <InfoHint text="How many pages each viewer read in this period. The four groups add up to all viewers." />
+          <p className={labelStyle}>Pages viewed per tracked viewer</p>
+          <InfoHint text="How many pages each tracked viewer read since per-view tracking began. The four groups add up to tracked viewers." />
         </div>
-        <div className="mt-3 grid gap-2.5">
-          {depth.map((item) => {
-            const share = data.current.viewers
-              ? (item.value / data.current.viewers) * 100
-              : 0;
-            return (
-              <div
-                key={item.label}
-                className="grid grid-cols-[4.25rem_minmax(0,1fr)_5rem] items-center gap-2 sm:grid-cols-[5.5rem_minmax(0,1fr)_5rem] sm:gap-3"
-              >
-                <span className="text-[0.6875rem] text-ink-soft">
-                  {item.label}
-                </span>
-                <div className="h-2 overflow-hidden rounded-full bg-tint">
-                  <motion.div
-                    initial={reducedMotion ? false : { width: 0 }}
-                    animate={{ width: `${(item.value / maxDepth) * 100}%` }}
-                    transition={{ duration: 0.5, ease: entranceEase }}
-                    className="h-full rounded-full bg-ink"
-                  />
-                </div>
-                <span className="whitespace-nowrap text-right font-mono text-[0.6875rem] tabular-nums text-ink">
-                  {integer(item.value)}
-                  <span className="ml-1 text-[0.5625rem] text-muted">
-                    {percent(share)}
+        {hasDepth ? (
+          <div className="mt-3 grid gap-2.5">
+            {depth.map((item) => {
+              const share = data.current.viewers
+                ? (item.value / data.current.viewers) * 100
+                : 0;
+              return (
+                <div
+                  key={item.label}
+                  className="grid grid-cols-[4.25rem_minmax(0,1fr)_5rem] items-center gap-2 sm:grid-cols-[5.5rem_minmax(0,1fr)_5rem] sm:gap-3"
+                >
+                  <span className="text-[0.6875rem] text-ink-soft">
+                    {item.label}
                   </span>
-                </span>
-              </div>
-            );
-          })}
-        </div>
+                  <div className="h-2 overflow-hidden rounded-full bg-tint">
+                    <motion.div
+                      initial={reducedMotion ? false : { width: 0 }}
+                      animate={{ width: `${(item.value / maxDepth) * 100}%` }}
+                      transition={{ duration: 0.5, ease: entranceEase }}
+                      className="h-full rounded-full bg-ink"
+                    />
+                  </div>
+                  <span className="whitespace-nowrap text-right font-mono text-[0.6875rem] tabular-nums text-ink">
+                    {integer(item.value)}
+                    <span className="ml-1 text-[0.5625rem] text-muted">
+                      {percent(share)}
+                    </span>
+                  </span>
+                </div>
+              );
+            })}
+          </div>
+        ) : (
+          <p className="mt-3 text-[0.75rem] text-muted">
+            Depth starts filling as new per-view events arrive.
+          </p>
+        )}
         <p className="mt-3 text-[0.6875rem] leading-relaxed text-muted">
-          Depth uses per-view events recorded since the cookie cutover. A visit
-          is one viewer on one IST day, so a viewer who returns tomorrow counts
-          as two visits.
+          An active day is one device on one IST day, so a viewer who returns
+          tomorrow counts as two active days.
         </p>
       </div>
     </motion.section>
