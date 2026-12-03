@@ -518,39 +518,40 @@ body {
     transform: translate3d(0, 0, 0);
   }
 
-  50% {
-    transform: translate3d(34px, -6px, 0);
+  30% {
+    transform: translate3d(16px, -6px, 0);
+  }
+
+  55% {
+    transform: translate3d(32px, -2px, 0);
+  }
+
+  80% {
+    transform: translate3d(14px, 4px, 0);
   }
 }
 
 .cloud-drift {
   animation: cloud-drift 26s ease-in-out infinite;
+  will-change: transform;
 }
 
 .hero-cloud {
   filter: none;
 }
 
-.hero-cloud path:first-child {
+.hero-cloud-body {
   fill: #ffffff;
   stroke: #000000;
   stroke-width: 1.2;
   stroke-opacity: 0.45;
+  stroke-linejoin: round;
 }
 
-.hero-cloud path:last-child {
-  stroke: #000000;
-  opacity: 0.45;
-}
-
-.dark .hero-cloud path:first-child {
+.dark .hero-cloud-body {
   fill: #000000;
   stroke: #a8a8a8;
   stroke-opacity: 0.55;
-}
-
-.dark .hero-cloud path:last-child {
-  stroke: #a8a8a8;
 }
 
 .hero-balloon {

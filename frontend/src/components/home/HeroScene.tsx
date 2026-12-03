@@ -69,18 +69,12 @@ function Cloud({
         animationDelay: delay ? `${delay}s` : undefined,
       }}
     >
-      <svg className="hero-cloud" viewBox="0 0 220 72" fill="none" aria-hidden>
+      <svg className="hero-cloud" viewBox="0 0 240 90" fill="none" aria-hidden>
+        {/* Single clean cumulus outline */}
         <path
-          d="M20 58c-12 0-18-7-15-16 2-8 10-12 18-11 3-13 14-21 27-20 10 1 18 6 22 15 5-5 12-7 19-5 10 2 16 10 15 19 9 0 16 6 17 14 1 9-6 15-17 15H20Z"
+          className="hero-cloud-body"
+          d="M30 82C13 82 5 72 9 60C12 50 23 45 35 48C32 36 41 24 56 21C69 18 81 26 85 37C89 25 100 16 115 18C131 20 141 32 142 45C151 38 165 37 175 44C190 40 203 48 205 59C214 59 220 66 217 74C215 80 207 82 198 82Z"
           fill="var(--scene-cloud)"
-          opacity="0.9"
-        />
-        <path
-          d="M34 50c9-3 19-2 27 2M78 34c5-4 11-5 17-3"
-          stroke="var(--scene-cloud-light)"
-          strokeWidth="2"
-          strokeLinecap="round"
-          opacity="0.55"
         />
       </svg>
     </div>
@@ -219,64 +213,7 @@ function MobileLandscape() {
         </g>
       </g>
 
-      {/* Same house artwork as the desktop panorama */}
-      <g className="hero-parallax hero-parallax--near">
-        <g transform="translate(306 260)">
-          <g stroke="var(--scene-wood-dark)" strokeWidth="2" strokeLinecap="round" opacity="0.8">
-            <path d="M-66 0v-23M-56 0v-23M-46 0v-23M-36 0v-23M-26 0v-23" />
-            <path d="M-70-14h48M-66-6h40" strokeWidth="1.4" />
-          </g>
-          <path d="M-34-2h68v-42h-68Z" fill="var(--scene-stone)" />
-          <path d="M-34-44h68v-8h-68Z" fill="var(--scene-wood)" />
-          <path d="M-34-2h20v-42h-20Z" fill="var(--scene-stone-light)" opacity="0.35" />
-          <path d="M-44-44L0-74L44-44Z" fill="var(--scene-roof)" />
-          <path d="M-44-44L0-74V-68L-36-44Z" fill="var(--scene-roof-light)" opacity="0.55" />
-          <g stroke="var(--scene-roof-light)" strokeOpacity="0.35" strokeWidth="1">
-            <path d="M-36-40h72M-30-34h60M-24-48h48M-18-42h36" />
-          </g>
-          <path d="M22-68h10v18h-10Z" fill="var(--scene-stone)" />
-          <path d="M20-70h14v4H20Z" fill="var(--scene-roof-light)" />
-          <ellipse cx="-15" cy="-27" rx="20" ry="16" fill="var(--scene-window-glow)" opacity="0.24" filter="url(#hero-glow)" />
-          <ellipse cx="16" cy="-27" rx="18" ry="15" fill="var(--scene-window-glow)" opacity="0.2" filter="url(#hero-glow)" />
-          <rect x="-22" y="-34" width="14" height="14" rx="2" fill="var(--scene-window)" />
-          <rect x="10" y="-34" width="12" height="14" rx="2" fill="var(--scene-window)" />
-          <path
-            d="M-15-34v14M-22-27h14M16-34v14M10-27h12"
-            stroke="var(--scene-wood-dark)"
-            strokeWidth="1.2"
-          />
-          <path d="M-5-2v-20h10v20Z" fill="var(--scene-wood-dark)" />
-          <circle cx="2" cy="-12" r="1" fill="var(--scene-window)" />
-          <g transform="translate(27 -70)">
-            <g className="smoke-rise" fill="var(--scene-snow)" opacity="0.55">
-              <circle cx="0" cy="0" r="3" />
-              <circle cx="3" cy="-7" r="4" opacity="0.7" />
-              <circle cx="-1" cy="-14" r="5" opacity="0.45" />
-              <circle cx="-5" cy="-22" r="6" opacity="0.24" />
-            </g>
-            <g
-              className="smoke-rise"
-              fill="var(--scene-snow)"
-              opacity="0.35"
-              style={{ animationDelay: '-2.2s' }}
-            >
-              <circle cx="1" cy="-4" r="2.5" />
-              <circle cx="4" cy="-11" r="3.5" opacity="0.7" />
-              <circle cx="0" cy="-18" r="4.5" opacity="0.4" />
-            </g>
-          </g>
-          <g transform="translate(-48 -15)">
-            <path d="M0-14v10" stroke="var(--scene-wood-dark)" strokeWidth="1.2" />
-            <rect x="-3" y="-4" width="6" height="8" rx="1" fill="var(--scene-lantern)" />
-            <circle cx="0" cy="0" r="7" fill="var(--scene-lantern)" opacity="0.18" filter="url(#hero-glow)" />
-          </g>
-          <g stroke="var(--scene-wood-dark)" strokeWidth="2" strokeLinecap="round" opacity="0.75">
-            <path d="M-64-2v-23M-54-2v-23M-44-2v-23M-34-2v-23" />
-            <path d="M-68-14h38M-64-6h30" strokeWidth="1.4" />
-          </g>
-        </g>
-      </g>
-    </svg>
+      </svg>
   );
 }
 
@@ -309,7 +246,7 @@ export function HeroScene() {
       </div>
 
       <Cloud
-        className="cloud-drift absolute left-[4%] top-[clamp(9.75rem,18%,11rem)] w-32 opacity-90 dark:opacity-55 sm:left-[7%] sm:top-[20%] sm:w-52 sm:opacity-95"
+        className="cloud-drift absolute left-[4%] top-[clamp(9.75rem,18%,11rem)] hidden w-28 opacity-90 dark:opacity-55 sm:left-[7%] sm:top-[20%] sm:block sm:w-48 sm:opacity-95"
         duration={38}
       />
 
@@ -328,19 +265,7 @@ export function HeroScene() {
           <path d="M142 54c3-3 6-3 9 0 3-3 6-3 9 0" />
         </g>
       </svg>
-      <svg
-        className="bird-drift absolute left-[17%] top-[24%] hidden w-24 text-ink/30 dark:text-paper/25 sm:block"
-        viewBox="0 0 120 44"
-        fill="none"
-        aria-hidden
-        style={{ animationDuration: '47s', animationDelay: '-18s' }}
-      >
-        <g stroke="currentColor" strokeWidth="1.4" strokeLinecap="round">
-          <path d="M6 24c4-4 8-4 12 0 4-4 8-4 12 0" />
-          <path d="M38 12c3-3 6-3 9 0 3-3 6-3 9 0" />
-          <path d="M70 30c3-3 6-3 9 0 3-3 6-3 9 0" />
-        </g>
-      </svg>
+      <Pollen />
 
       <div
         className="hero-balloon balloon-drift absolute right-[17%] top-[27%] hidden w-20 opacity-80 dark:opacity-65 sm:block"
