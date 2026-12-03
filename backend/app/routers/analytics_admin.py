@@ -118,15 +118,28 @@ def _event_where(internal_ids: set[int]):
 
 
 def _viewers_for(db, start: date, end: date, internal_ids: set[int], first_view) -> tuple[int, int]:
-    """Distinct viewers and first-ever viewers for an inclusive/exclusive day range."""
+    """Distinct viewers and first-ever viewers for an inclusive/exclusive day range.
+
+    "New" means the person's first recorded page view fell inside the range, so
+    people-aware new/returning only knows the period since per-view tracking
+    began. Device-based new/returning in the series covers legacy history.
+    """
     viewers_stmt = select(func.count(func.distinct(_person_key()))).where(
         PageViewEvent.day >= start,
         PageViewEvent.day < end,
         *_event_where(internal_ids),
     )
-    new_stmt = select(func.count()).select_from(first_view).where(
-        first_view.c.first_day >= start,
-        first_view.c.first_day < end,
+    new_stmt = (
+        select(func.count(func.distinct(_person_key())))
+        .select_from(PageViewEvent)
+        .join(first_view, first_view.c.person == _person_key())
+        .where(
+            PageViewEvent.day >= start,
+            PageViewEvent.day < end,
+            first_view.c.first_day >= start,
+            first_view.c.first_day < end,
+            *_event_where(internal_ids),
+        )
     )
     viewers = int(db.scalar(viewers_stmt) or 0)
     new = int(db.scalar(new_stmt) or 0)
@@ -134,13 +147,18 @@ def _viewers_for(db, start: date, end: date, internal_ids: set[int], first_view)
 
 
 def _engagement_for(
-    db, start: date | None, end: date | None, internal_ids: set[int]
+    db,
+    start: date | None,
+    end: date | None,
+    internal_ids: set[int],
+    active_devices: int,
 ) -> dict:
-    """Depth and visit frequency from per-view events.
+    """Depth from per-view events, totals from all recorded history.
 
-    A visit is one person on one IST day, so ``visits / viewers`` is how often
-    a viewer came back and ``event_views / visits`` is how many pages they read
-    per visit. Ranges are omitted for all-time.
+    Page and visit totals fall back to the aggregate view and activity tables so
+    all-time and monthly ranges stay meaningful before the per-view cutover.
+    Bounce and depth still need one row per view, so they only cover tracked
+    viewers and are labelled that way in the dashboard.
     """
     filters: list = []
     if start is not None:
@@ -169,23 +187,64 @@ def _engagement_for(
     viewers, event_views, one, two_four, five_nine, ten_plus = (
         int(value or 0) for value in row
     )
+
+    view_filters: list = []
+    if start is not None:
+        view_filters.append(PageView.day >= start)
+    if end is not None:
+        view_filters.append(PageView.day < end)
+    view_filters.append(PageView.day_timezone.in_(("UTC", "IST")))
+    aggregate_views = int(
+        db.scalar(
+            select(func.coalesce(func.sum(PageView.count), 0)).where(*view_filters)
+        )
+        or 0
+    )
+
+    visitor_person = func.coalesce(
+        cast(Visitor.user_id, String), Visitor.cookie_id, Visitor.visitor_id
+    )
+    activity_filters: list = []
+    if start is not None:
+        activity_filters.append(VisitorActivity.day >= start)
+    if end is not None:
+        activity_filters.append(VisitorActivity.day < end)
+    activity_filters.append(VisitorActivity.day_timezone.in_(("UTC", "IST")))
+    if internal_ids:
+        activity_filters.append(
+            or_(Visitor.user_id.is_(None), Visitor.user_id.not_in(internal_ids))
+        )
     visits = int(
         db.scalar(
             select(func.count()).select_from(
-                select(person, PageViewEvent.day)
-                .where(*filters)
-                .group_by(person, PageViewEvent.day)
+                select(visitor_person, VisitorActivity.day)
+                .select_from(VisitorActivity)
+                .join(Visitor, Visitor.visitor_id == VisitorActivity.visitor_id)
+                .where(*activity_filters)
+                .group_by(visitor_person, VisitorActivity.day)
                 .subquery()
             )
         )
         or 0
     )
+    visit_viewers = int(
+        db.scalar(
+            select(func.count(func.distinct(visitor_person)))
+            .select_from(VisitorActivity)
+            .join(Visitor, Visitor.visitor_id == VisitorActivity.visitor_id)
+            .where(*activity_filters)
+        )
+        or 0
+    )
+    devices = max(0, active_devices)
     return {
         "event_views": event_views,
         "visits": visits,
-        "pages_per_viewer": round(event_views / viewers, 2) if viewers else 0.0,
-        "pages_per_visit": round(event_views / visits, 2) if visits else 0.0,
-        "active_days_per_viewer": round(visits / viewers, 2) if viewers else 0.0,
+        "pages_per_viewer": round(aggregate_views / devices, 2) if devices else 0.0,
+        "pages_per_visit": round(aggregate_views / visits, 2) if visits else 0.0,
+        "active_days_per_viewer": (
+            round(visits / visit_viewers, 2) if visit_viewers else 0.0
+        ),
         "single_page_viewers": one,
         "bounce_rate": round(one / viewers, 4) if viewers else 0.0,
         "viewers_1_page": one,
@@ -234,23 +293,48 @@ def analytics(
     for start, end, label in buckets:
         start_dt = datetime.combine(start, time.min, tzinfo=INDIA_TIMEZONE).astimezone(UTC).replace(tzinfo=None)
         end_dt = datetime.combine(end, time.min, tzinfo=INDIA_TIMEZONE).astimezone(UTC).replace(tzinfo=None)
-        active_ids = union(
-            select(VisitorActivity.visitor_id).where(
-                VisitorActivity.day >= start,
-                VisitorActivity.day < end,
-                VisitorActivity.day_timezone.in_(("UTC", "IST")),
-            ),
-            select(Visitor.visitor_id).where(
-                Visitor.first_seen >= start_dt,
-                Visitor.first_seen < end_dt,
-            ),
-        ).subquery()
-        active = select(func.count()).select_from(active_ids).scalar_subquery()
-        new_visitors = (
-            select(func.count(Visitor.visitor_id))
-            .where(Visitor.first_seen >= start_dt, Visitor.first_seen < end_dt)
-            .scalar_subquery()
+        activity_ids = select(VisitorActivity.visitor_id)
+        if internal:
+            activity_ids = activity_ids.join(
+                Visitor, Visitor.visitor_id == VisitorActivity.visitor_id
+            ).where(
+                or_(Visitor.user_id.is_(None), Visitor.user_id.not_in(internal))
+            )
+        activity_ids = activity_ids.where(
+            VisitorActivity.day >= start,
+            VisitorActivity.day < end,
+            VisitorActivity.day_timezone.in_(("UTC", "IST")),
         )
+        first_seen_ids = select(Visitor.visitor_id).where(
+            Visitor.first_seen >= start_dt,
+            Visitor.first_seen < end_dt,
+        )
+        if internal:
+            first_seen_ids = first_seen_ids.where(
+                or_(Visitor.user_id.is_(None), Visitor.user_id.not_in(internal))
+            )
+        event_ids = select(PageViewEvent.visitor_id).where(
+            PageViewEvent.day >= start,
+            PageViewEvent.day < end,
+            PageViewEvent.visitor_id.is_not(None),
+        )
+        if internal:
+            event_ids = event_ids.where(
+                or_(
+                    PageViewEvent.user_id.is_(None),
+                    PageViewEvent.user_id.not_in(internal),
+                )
+            )
+        active_ids = union(activity_ids, first_seen_ids, event_ids).subquery()
+        active = select(func.count()).select_from(active_ids).scalar_subquery()
+        new_visitors_stmt = select(func.count(Visitor.visitor_id)).where(
+            Visitor.first_seen >= start_dt, Visitor.first_seen < end_dt
+        )
+        if internal:
+            new_visitors_stmt = new_visitors_stmt.where(
+                or_(Visitor.user_id.is_(None), Visitor.user_id.not_in(internal))
+            )
+        new_visitors = new_visitors_stmt.scalar_subquery()
         page_views = (
             select(func.coalesce(func.sum(PageView.count), 0))
             .where(
@@ -283,21 +367,22 @@ def analytics(
             }
         )
 
-    active_window = max(1, int(get_settings().PRESENCE_ACTIVE_WINDOW_SECONDS))
+    active_window = max(1, int(get_settings().PRESENCE_ONLINE_WINDOW_SECONDS))
     online_since = _utcnow() - timedelta(seconds=active_window)
-    online_person = func.coalesce(cast(Visitor.user_id, String), Visitor.cookie_id)
-    online_stmt = select(func.count(func.distinct(online_person))).select_from(Visitor).where(
-        Visitor.last_seen >= online_since
+    online_person = func.coalesce(
+        cast(Visitor.user_id, String), Visitor.cookie_id, Visitor.visitor_id
+    )
+    # Live presence includes the reader: "Active now" should never hide the
+    # person looking at it. Internal exclusion still applies to audience totals.
+    online_stmt = (
+        select(func.count(func.distinct(online_person)))
+        .select_from(Visitor)
+        .where(Visitor.last_seen >= online_since)
     )
     online_users_stmt = select(func.count(func.distinct(Visitor.user_id))).where(
         Visitor.last_seen >= online_since,
         Visitor.user_id.is_not(None),
     )
-    if internal:
-        online_stmt = online_stmt.where(
-            or_(Visitor.user_id.is_(None), Visitor.user_id.not_in(internal))
-        )
-        online_users_stmt = online_users_stmt.where(Visitor.user_id.not_in(internal))
     online = db.scalar(online_stmt) or 0
     online_users = db.scalar(online_users_stmt) or 0
 
@@ -346,11 +431,24 @@ def analytics(
         else:
             first_seen_day = func.date(Visitor.first_seen, "+330 minutes")
             last_seen_day = func.date(Visitor.last_seen, "+330 minutes")
-        returning_visitors = union(
+        activity_returners = (
             select(VisitorActivity.visitor_id)
+            .join(Visitor, Visitor.visitor_id == VisitorActivity.visitor_id)
             .group_by(VisitorActivity.visitor_id)
-            .having(func.count(func.distinct(VisitorActivity.day)) > 1),
-            select(Visitor.visitor_id).where(last_seen_day > first_seen_day),
+            .having(func.count(func.distinct(VisitorActivity.day)) > 1)
+        )
+        timestamp_returners = select(Visitor.visitor_id).where(
+            last_seen_day > first_seen_day
+        )
+        if internal:
+            activity_returners = activity_returners.where(
+                or_(Visitor.user_id.is_(None), Visitor.user_id.not_in(internal))
+            )
+            timestamp_returners = timestamp_returners.where(
+                or_(Visitor.user_id.is_(None), Visitor.user_id.not_in(internal))
+            )
+        returning_visitors = union(
+            activity_returners, timestamp_returners
         ).subquery()
         all_time_returning = db.scalar(
             select(func.count()).select_from(returning_visitors)
@@ -392,6 +490,7 @@ def analytics(
         None if period == "all" else active_start,
         None if period == "all" else active_end,
         internal,
+        int(current["unique_visitors"]),
     )
 
     community = db.execute(
@@ -485,9 +584,24 @@ def analytics(
         Visitor.first_seen >= active_start_dt,
         Visitor.first_seen < active_end_dt,
     )
+    event_activity_filters = () if period == "all" else (
+        PageViewEvent.day >= active_start,
+        PageViewEvent.day < active_end,
+    )
+    event_ids = select(PageViewEvent.visitor_id).where(
+        PageViewEvent.visitor_id.is_not(None), *event_activity_filters
+    )
+    if internal:
+        event_ids = event_ids.where(
+            or_(
+                PageViewEvent.user_id.is_(None),
+                PageViewEvent.user_id.not_in(internal),
+            )
+        )
     active_visitors = union(
         select(VisitorActivity.visitor_id).where(*active_visitor_filters),
         select(Visitor.visitor_id).where(*first_seen_filters),
+        event_ids,
     ).subquery()
     signed_in_stmt = (
         select(func.count(func.distinct(Visitor.user_id)))
@@ -525,7 +639,7 @@ def analytics(
     return {
         "period": period,
         "timezone": "Asia/Kolkata",
-        "history_note": "New and returning visitor totals compare recorded activity with each device's first-seen date. Visitor counts before the cookie cutover are device estimates; switching devices or networks can count separately. Viewer counts use one row per page view from the cutover onward, so they are people, not devices. Aggregate route views still include every recorded view, including internal ones.",
+        "history_note": "Unique visitors and returning totals compare recorded activity with each device's first-seen date. Counts before the cookie cutover are device estimates, so switching devices or networks can count separately. Engagement depth uses one row per page view from the cutover onward, so tracked viewers are people, not devices. Aggregate route views still include every recorded view, including internal ones.",
         "current": current,
         "online_now": int(online),
         "all_time_visitors": int(all_time_visitors),

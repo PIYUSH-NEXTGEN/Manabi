@@ -152,7 +152,7 @@ def test_analytics_reports_people_not_device_rows(client, db_session, admin):
     assert body["include_internal"] is True
     assert body["event_views"] == 3
     assert body["visits"] == 2
-    assert body["pages_per_viewer"] == 1.5
+    assert body["pages_per_viewer"] == 1.0
     assert body["pages_per_visit"] == 1.5
     assert body["active_days_per_viewer"] == 1.0
     assert body["single_page_viewers"] == 1
@@ -168,12 +168,12 @@ def test_analytics_reports_people_not_device_rows(client, db_session, admin):
     assert default["visitors_who_viewed"] == 1
     assert default["all_time_people"] == 1
     assert default["all_time_visitors"] == 2
-    assert default["online_now"] == 1
+    assert default["online_now"] == 2
     assert default["include_internal"] is False
     assert default["event_views"] == 2
     assert default["visits"] == 1
-    assert default["pages_per_viewer"] == 2.0
-    assert default["pages_per_visit"] == 2.0
+    assert default["pages_per_viewer"] == 1.5
+    assert default["pages_per_visit"] == 3.0
     assert default["single_page_viewers"] == 0
     assert default["bounce_rate"] == 0.0
 
@@ -240,7 +240,9 @@ def test_internal_accounts_are_excluded_by_default(client, db_session, admin):
     db_session.commit()
 
     default = client.get("/api/admin/analytics?period=day&page_limit=25").json()
-    assert default["online_now"] == 0
+    assert default["online_now"] == 1
+    assert default["current"]["unique_visitors"] == 0
+    assert default["current"]["returning_visitors"] == 0
     assert default["visitors_who_viewed"] == 0
     assert default["all_time_people"] == 0
 
@@ -248,8 +250,44 @@ def test_internal_accounts_are_excluded_by_default(client, db_session, admin):
         "/api/admin/analytics?period=day&page_limit=25&include_internal=true"
     ).json()
     assert included["online_now"] == 1
+    assert included["current"]["unique_visitors"] == 1
     assert included["visitors_who_viewed"] == 1
     assert included["all_time_people"] == 1
+
+
+def test_event_only_returning_visitor_counts_in_daily_devices(
+    client, db_session, admin
+):
+    now = datetime.now(UTC).replace(tzinfo=None)
+    ist_day = datetime.now(UTC).astimezone(INDIA_TIMEZONE).date()
+    db_session.add_all(
+        [
+            Visitor(
+                visitor_id="returning-viewer",
+                cookie_id="returning-viewer",
+                first_seen=now - timedelta(days=2),
+                last_seen=now,
+            ),
+            PageViewEvent(
+                visitor_id="returning-viewer",
+                path="/problems",
+                created_at=now,
+                day=ist_day,
+                day_timezone="IST",
+            ),
+            PageView(day=ist_day, path="/problems", count=1, day_timezone="IST"),
+        ]
+    )
+    db_session.commit()
+
+    body = client.get("/api/admin/analytics?period=day&page_limit=25").json()
+
+    assert body["current"]["unique_visitors"] == 1
+    assert body["current"]["new_visitors"] == 0
+    assert body["current"]["returning_visitors"] == 1
+    assert body["current"]["viewers"] == 1
+    assert body["visitors_who_viewed"] == 1
+    assert body["event_views"] == 1
 
 
 def test_analytics_includes_community_counters(client, db_session, admin):
