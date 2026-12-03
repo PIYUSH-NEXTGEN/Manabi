@@ -8,7 +8,14 @@ import { HeroScene } from '@/components/home/HeroScene';
 const HEADLINE_LINES = ['Stop Searching', 'Start Building'];
 const HEADLINE_STEP_MS = 700;
 
-/** Two-line centered headline, revealed without layout shift. */
+/**
+ * Two-line centered headline, revealed without layout shift.
+ *
+ * The copy animates position only. Fading it in from `opacity: 0` made this
+ * text the LCP element with a multi-second paint time on mobile, because the
+ * browser cannot count text it is still hiding. Keep it visible on first paint
+ * and let the rise be the entrance.
+ */
 function HeroHeadline() {
   const reduced = usePrefersReducedMotion();
 
@@ -22,14 +29,14 @@ function HeroHeadline() {
               ? 'block font-serif font-normal italic tracking-[-0.02em]'
               : 'block'
           }
-          initial={reduced ? false : { opacity: 0, y: 22 }}
-          animate={{ opacity: 1, y: 0 }}
+          initial={reduced ? false : { y: 22 }}
+          animate={{ y: 0 }}
           transition={
             reduced
               ? { duration: 0 }
               : {
                   duration: 0.8,
-                  delay: 0.12 + (index * HEADLINE_STEP_MS) / 1000,
+                  delay: (index * HEADLINE_STEP_MS) / 1000,
                   ease: EASE_SNAP,
                 }
           }
@@ -57,12 +64,10 @@ export function Hero() {
           <HeroHeadline />
 
           <motion.div
-            initial={reduced ? false : { opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
+            initial={reduced ? false : { y: 16 }}
+            animate={{ y: 0 }}
             transition={
-              reduced
-                ? { duration: 0 }
-                : { duration: 0.6, delay: 0.45, ease: EASE_SNAP }
+              reduced ? { duration: 0 } : { duration: 0.6, ease: EASE_SNAP }
             }
             className="hero-sub mx-auto mt-7 max-w-2xl text-balance text-lead leading-relaxed font-medium text-ink/85"
           >

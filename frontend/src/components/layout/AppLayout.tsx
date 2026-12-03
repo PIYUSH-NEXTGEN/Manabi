@@ -1,14 +1,23 @@
-import { useEffect } from 'react';
+import { lazy, Suspense, useEffect } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 import { MotionConfig } from 'motion/react';
 import { Nav } from './Nav';
 import { Footer } from './Footer';
-import { ChatWidget } from '@/components/chat/ChatWidget';
 import { ConsentBanner } from '@/components/analytics/ConsentBanner';
 import { V2Announcement } from '@/components/announcement/V2Announcement';
 import { Mascot } from '@/components/mascot';
 import { clearDiscoverSeeds } from '@/lib/discoverSeed';
 import { usePresence } from '@/hooks/usePresence';
+
+// The chat panel carries the markdown renderer (react-markdown and its parser
+// chain, ~36 kB gzipped). Nobody needs it until they ask a question, so it is
+// loaded on demand rather than with the page. The trade is that the floating
+// trigger shows up a moment after first paint instead of with it.
+const ChatWidget = lazy(() =>
+  import('@/components/chat/ChatWidget').then((m) => ({
+    default: m.ChatWidget,
+  })),
+);
 
 export function AppLayout() {
   const { pathname } = useLocation();
@@ -56,7 +65,9 @@ export function AppLayout() {
             import.meta.env.MODE !== 'smoke'
           }
         />
-        <ChatWidget />
+        <Suspense fallback={null}>
+          <ChatWidget />
+        </Suspense>
       </div>
     </MotionConfig>
   );
