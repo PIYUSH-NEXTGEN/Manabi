@@ -82,9 +82,8 @@ function Cloud({
 }
 
 /**
- * Portrait landscape for phones. Drawn at its own aspect ratio so the hills,
- * windmill and house keep their proportions instead of being stretched from
- * the wide desktop scene.
+ * Phone scene. The hills are intentionally absent on small screens; only the
+ * windmill remains so the hero stays calm above the fold.
  */
 function MobileLandscape() {
   return (
@@ -94,49 +93,6 @@ function MobileLandscape() {
       fill="none"
       aria-hidden
     >
-      {/* Distant ridge */}
-      <path
-        d="M0 162C18 158 30 150 44 142C58 134 70 138 82 148C94 158 102 168 116 166C130 164 142 150 158 146C174 142 186 150 198 160C212 170 224 176 238 168C254 160 266 148 282 146C298 144 310 154 324 160C338 166 352 164 366 156C376 150 384 150 390 152V360H0V162Z"
-        fill="var(--sketch-wash)"
-        stroke="var(--sketch-ink-faint)"
-        strokeOpacity="0.6"
-        strokeWidth="1.2"
-      />
-      <g fill="var(--sketch-highlight)" opacity="0.65" stroke="none">
-        <path d="M44 142C52 150 62 156 74 156C66 148 58 142 44 142Z" />
-        <path d="M282 146C290 154 300 158 312 158C304 150 296 144 282 146Z" />
-      </g>
-
-      {/* Middle ridge */}
-      <path
-        d="M0 190C28 178 56 156 84 158C106 160 120 176 140 182C162 188 184 172 206 166C230 160 248 172 270 180C294 188 316 172 340 170C360 168 378 176 390 174V360H0V190Z"
-        fill="var(--sketch-shade)"
-        stroke="var(--sketch-ink-soft)"
-        strokeOpacity="0.6"
-        strokeWidth="1.3"
-      />
-      {/* Meadows */}
-      <path
-        d="M0 224C64 210 116 226 176 216C236 206 288 224 342 214C360 211 376 214 390 210V360H0V224Z"
-        fill="var(--scene-far)"
-        stroke="none"
-      />
-      <path
-        d="M0 256C62 244 116 260 178 250C240 240 296 258 352 248C368 245 380 247 390 244V360H0V256Z"
-        fill="var(--scene-mid)"
-        stroke="none"
-      />
-      <path
-        d="M0 296C70 284 128 300 194 290C258 280 314 298 366 288C376 286 384 287 390 285V360H0V296Z"
-        fill="var(--scene-near)"
-        stroke="none"
-      />
-      <path
-        d="M0 330C74 322 140 334 208 328C270 322 330 330 390 324V360H0V330Z"
-        fill="var(--scene-front)"
-        stroke="none"
-      />
-
       {/* Same windmill artwork as the desktop panorama */}
       <g className="hero-parallax hero-parallax--near">
         <ellipse cx="84" cy="328" rx="30" ry="5" fill="var(--scene-shadow)" opacity="0.12" stroke="none" />
@@ -212,8 +168,7 @@ function MobileLandscape() {
           </g>
         </g>
       </g>
-
-      </svg>
+    </svg>
   );
 }
 
@@ -251,7 +206,7 @@ export function HeroScene() {
       />
 
       <svg
-        className="bird-drift absolute right-[8%] top-[clamp(9.25rem,16%,10.5rem)] w-32 text-ink/45 dark:text-paper/40 sm:right-[29%] sm:top-[19%] sm:w-40"
+        className="bird-drift absolute left-[45%] top-[26%] w-32 text-ink/45 dark:text-paper/40 sm:left-auto sm:right-[29%] sm:top-[19%] sm:w-40"
         viewBox="0 0 180 80"
         fill="none"
         aria-hidden

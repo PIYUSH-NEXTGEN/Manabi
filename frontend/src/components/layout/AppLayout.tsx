@@ -34,14 +34,8 @@ export function AppLayout() {
   return (
     <MotionConfig reducedMotion="user">
       <div className="flex min-h-screen flex-col bg-paper text-ink">
-        <a
-          href="#content"
-          className="sr-only focus:not-sr-only focus:absolute focus:left-3 focus:top-3 focus:z-50 focus:rounded-full focus:bg-accent focus:px-4 focus:py-2.5 focus:text-[0.875rem] focus:font-semibold focus:text-white focus:shadow-lift"
-        >
-          Skip to content
-        </a>
         <Nav overlay={overlayNav} />
-        <div className="flex-1 outline-none" id="content" tabIndex={-1}>
+        <div className="flex-1">
           <Outlet />
         </div>
         <div className="relative">
