@@ -144,7 +144,7 @@ export function HighlightGrid({
               <span
                 className={cx(
                   'text-[0.75rem] leading-tight',
-                  highlighted && active ? 'text-paper/70' : 'text-muted',
+                  highlighted && active ? 'text-paper/70' : 'text-ink-soft',
                 )}
               >
                 {item.meta}

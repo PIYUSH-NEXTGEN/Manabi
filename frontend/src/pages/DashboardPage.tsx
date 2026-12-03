@@ -325,7 +325,7 @@ export function DashboardPage() {
           <EmptyState
             role="note"
             className="mt-4"
-            title="No projects yet"
+            title="No projects yet."
             description={
               <>
                 <Link
