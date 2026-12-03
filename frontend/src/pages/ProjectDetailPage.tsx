@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 import type { ReactNode } from 'react';
 import { Star } from 'lucide-react';
 import { cx } from '@/lib/cx';
@@ -8,6 +8,12 @@ import { buttonClasses, Button, Stamp, Tag, useToast } from '@/design/primitives
 import { LoadErrorPanel, PageSkeleton } from '@/pages/detailStates';
 import { NotFoundPage } from '@/pages/NotFoundPage';
 import { ProjectProgressBadge } from '@/components/problems/ProjectProgressBadge';
+import {
+  CopyButton,
+  GlowBorderCard,
+  LineHoverLink,
+  StaggerText,
+} from '@/components/vengeance';
 import { useProject } from '@/hooks/useProject';
 import { useRefreshProgress } from '@/hooks/useRefreshProgress';
 import { useMe } from '@/hooks/useMe';
@@ -235,9 +241,11 @@ function ProjectView({ projectId }: { projectId: number }) {
     <main className="border-b border-line">
       <div className="mx-auto w-full max-w-[940px] px-5 py-14 sm:px-6">
         <p className={panelHeading}>Project · {data.repo_owner}/{data.repo_name}</p>
-        <h1 className="mt-2 font-display text-display leading-[1.05] tracking-[-0.03em]">
-          {data.repo_name}
-        </h1>
+        <StaggerText
+          as="h1"
+          text={data.repo_name}
+          className="mt-2 font-display text-display leading-[1.05] tracking-[-0.03em]"
+        />
 
         <div className="mt-4 flex flex-wrap items-center gap-2">
           <StarButton
@@ -262,28 +270,33 @@ function ProjectView({ projectId }: { projectId: number }) {
           </p>
         ) : null}
 
-        <p className="mt-3">
-          {repoHref ? (
-            <a
-              href={repoHref}
-              target="_blank"
-              rel="noreferrer"
-              className="break-all font-mono text-label font-bold underline underline-offset-4"
-            >
-              {data.repo_url} ↗
-            </a>
-          ) : (
-            <span className="font-mono text-label font-bold">{data.repo_url}</span>
-          )}
-        </p>
+        <div className="mt-3 flex items-start gap-2">
+          <p className="min-w-0">
+            {repoHref ? (
+              <a
+                href={repoHref}
+                target="_blank"
+                rel="noreferrer"
+                className="break-all font-mono text-label font-bold underline underline-offset-4"
+              >
+                {data.repo_url} ↗
+              </a>
+            ) : (
+              <span className="break-all font-mono text-label font-bold">
+                {data.repo_url}
+              </span>
+            )}
+          </p>
+          <CopyButton value={data.repo_url} label="repository URL" />
+        </div>
         <p className={cx(smallMono, 'mt-1')}>
           Problem:{' '}
-          <Link
+          <LineHoverLink
             to={`/problems/${data.problem_id}`}
-            className="text-accent underline underline-offset-4"
+            className="text-accent"
           >
             {data.problem_title}
-          </Link>
+          </LineHoverLink>
         </p>
 
         {data.solution_summary ? (
@@ -310,10 +323,11 @@ function ProjectView({ projectId }: { projectId: number }) {
           </section>
         ) : null}
 
-        <section
-          aria-label="GitHub progress"
-          className="mt-8 rounded-card border border-line bg-sheet p-5 shadow-soft"
-        >
+        <GlowBorderCard className="mt-8 rounded-card">
+          <section
+            aria-label="GitHub progress"
+            className="rounded-card border border-line bg-sheet p-5 shadow-soft"
+          >
           <div className="flex items-center justify-between gap-3">
             <h2 className={panelHeading}>Progress</h2>
             <button
@@ -420,8 +434,9 @@ function ProjectView({ projectId }: { projectId: number }) {
             <p className="mt-2 text-body">No open issues right now.</p>
           )}
 
-          <ReportRow projectId={data.id} isOwner={owner != null && owner === (me.data?.username ?? null)} />
-        </section>
+            <ReportRow projectId={data.id} isOwner={owner != null && owner === (me.data?.username ?? null)} />
+          </section>
+        </GlowBorderCard>
       </div>
     </main>
   );

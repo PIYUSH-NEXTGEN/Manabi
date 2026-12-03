@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, type ReactNode } from "react";
-import { Link, useParams } from "react-router-dom";
+import { useParams } from "react-router-dom";
 import { motion } from "motion/react";
 import { ArrowUpRight, Star } from "lucide-react";
 import { cx } from "@/lib/cx";
@@ -10,6 +10,12 @@ import { NotFoundPage } from "@/pages/NotFoundPage";
 import { ProjectProgressBadge } from "@/components/problems/ProjectProgressBadge";
 import { SubmitProjectDialog } from "@/components/problems/SubmitProjectDialog";
 import { SubmitProjectPanel } from "@/components/problems/SubmitProjectPanel";
+import {
+  EmptyState,
+  GlowBorderCard,
+  LineHoverLink,
+  StaggerText,
+} from "@/components/vengeance";
 import { GithubMark } from "@/components/icons/GithubMark";
 import { GlossaryHint } from "@/components/glossary/GlossaryHint";
 import { GlossaryText } from "@/components/glossary/GlossaryText";
@@ -197,9 +203,9 @@ function ProjectsInTheWild({
                     : null}
                 </p>
               ) : null}
-              <Link
+              <LineHoverLink
                 to={`/projects/${project.id}`}
-                className="group inline-flex w-fit items-center gap-1 font-mono text-label font-bold uppercase tracking-[0.16em] text-accent underline decoration-accent/40 underline-offset-4 hover:text-ink"
+                className="group inline-flex w-fit items-center gap-1 font-mono text-label font-bold uppercase tracking-[0.16em] text-accent hover:text-ink"
               >
                 Open project
                 <ArrowUpRight
@@ -208,13 +214,18 @@ function ProjectsInTheWild({
                   strokeWidth={2.6}
                   className="transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
                 />
-              </Link>
+              </LineHoverLink>
             </li>
           );
         })}
         {projects.length === 0 ? (
-          <li className="border-b border-line py-3 text-body text-ink-soft">
-            No projects linked yet. Be the first.
+          <li className="border-b border-line py-3">
+            <EmptyState
+              role="note"
+              title="No projects linked yet"
+              description="Be the first to build this brief."
+              className="border-0 bg-transparent px-0 py-2"
+            />
           </li>
         ) : null}
       </ul>
@@ -388,9 +399,11 @@ function DetailView({ problemId }: { problemId: number }) {
               <span aria-hidden className="block size-1.5 rounded-full bg-accent" />
               Problem brief / {data.source_id ?? `NO. ${data.id}`}
             </p>
-            <h1 className="mt-4 text-balance font-display text-display leading-[1.05] tracking-[-0.03em]">
-              {data.title}
-            </h1>
+            <StaggerText
+              as="h1"
+              text={data.title}
+              className="mt-4 text-balance font-display text-display leading-[1.05] tracking-[-0.03em]"
+            />
 
             {isHackathon ? (
               <div className="mt-6 max-w-3xl space-y-6 border-l-2 border-accent/50 pl-5 text-body leading-relaxed text-ink-soft ">
@@ -484,12 +497,14 @@ function DetailView({ problemId }: { problemId: number }) {
             </div>
 
             <div className="mt-6 md:hidden">
-              <div className="rounded-card border border-line bg-sheet p-5 shadow-soft">
-                <SubmitProjectDialog problemId={data.id} />
-                <div className="mt-5 border-t border-line pt-5">
-                  <ProjectsInTheWild projects={data.projects} />
+              <GlowBorderCard className="rounded-card">
+                <div className="rounded-card border border-line bg-sheet p-5 shadow-soft">
+                  <SubmitProjectDialog problemId={data.id} />
+                  <div className="mt-5 border-t border-line pt-5">
+                    <ProjectsInTheWild projects={data.projects} />
+                  </div>
                 </div>
-              </div>
+              </GlowBorderCard>
             </div>
           </div>
 
@@ -801,7 +816,9 @@ function DetailView({ problemId }: { problemId: number }) {
 
           <aside className="flex flex-col gap-9 md:sticky md:top-24 md:self-start">
             <div className="hidden md:block">
-              <SubmitProjectPanel problemId={data.id} />
+              <GlowBorderCard className="rounded-card">
+                <SubmitProjectPanel problemId={data.id} />
+              </GlowBorderCard>
             </div>
 
             <div className="hidden md:block">

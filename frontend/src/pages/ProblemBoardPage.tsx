@@ -6,6 +6,12 @@ import { EASE_SNAP } from '@/design/motion';
 import { buttonClasses, Input, Skeleton } from '@/design/primitives';
 import { ProblemCard } from '@/components/problems/ProblemCard';
 import { FilterSelect } from '@/components/problems/FilterSelect';
+import {
+  EmptyState,
+  HighlightGrid,
+  KineticTextLoader,
+  StaggerText,
+} from '@/components/vengeance';
 import { useFacets } from '@/hooks/useFacets';
 import { discoverSeedFor } from '@/lib/discoverSeed';
 import {
@@ -25,8 +31,10 @@ const GOAL_OPTIONS: { value: GoalKey; label: string }[] = [
 
 function BoardSkeletons() {
   return (
-    <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
-      {Array.from({ length: 6 }, (_, index) => (
+    <div className="flex flex-col gap-3">
+      <KineticTextLoader text="Indexing board" />
+      <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+        {Array.from({ length: 6 }, (_, index) => (
         <div
           key={index}
           className="overflow-hidden rounded-card border border-line bg-sheet"
@@ -42,7 +50,8 @@ function BoardSkeletons() {
             <Skeleton className="h-3 w-2/3" />
           </div>
         </div>
-      ))}
+        ))}
+      </div>
     </div>
   );
 }
@@ -128,9 +137,11 @@ export function ProblemBoardPage() {
     <main className="border-b border-line bg-paper">
       <div className="mx-auto w-full max-w-[1280px] px-5 py-12 sm:px-6 md:py-16">
         <header className="max-w-2xl">
-          <h1 className="font-display text-display leading-[1.02] tracking-[-0.03em] text-ink">
-            Projects
-          </h1>
+          <StaggerText
+            as="h1"
+            text="Projects"
+            className="font-display text-display leading-[1.02] tracking-[-0.03em] text-ink"
+          />
           <p className="mt-4 text-lead leading-relaxed text-ink-soft">
             Every brief is written and reviewed by the MANABI team. Filter it
             down, pick the one you can finish, and build the thing.
@@ -173,38 +184,26 @@ export function ProblemBoardPage() {
             ) : null}
           </div>
 
-          <div className="mt-5 flex flex-wrap items-center gap-2">
-            <span className="mr-1 text-sm text-muted">Goal</span>
-            {GOAL_OPTIONS.map((option) => {
-              const active = goal === option.value;
-              const count = goalCounts.get(option.value) ?? 0;
-              return (
-                <button
-                  key={option.value}
-                  type="button"
-                  aria-pressed={active}
-                  onClick={() => selectGoal(active ? '' : option.value)}
-                  className={cx(
-                    'inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-sm font-medium transition-colors',
-                    active
-                      ? 'border-ink bg-ink text-paper'
-                      : 'border-line bg-paper text-ink-soft hover:border-ink/30 hover:text-ink',
-                  )}
-                >
-                  {option.label}
-                  <span
-                    className={cx(
-                      'text-xs',
-                      active ? 'text-paper/70' : 'text-muted',
-                    )}
-                  >
-                    {board.data
-                      ? `${count} ${count === 1 ? 'project' : 'projects'}`
-                      : 'Counting…'}
-                  </span>
-                </button>
-              );
-            })}
+          <div className="mt-5 flex flex-col gap-2">
+            <span className="text-sm text-muted">Goal</span>
+            <HighlightGrid
+              label="Goal"
+              columns={3}
+              className="max-w-xl"
+              items={GOAL_OPTIONS.map((option) => {
+                const active = goal === option.value;
+                const count = goalCounts.get(option.value) ?? 0;
+                return {
+                  id: option.value,
+                  label: option.label,
+                  active,
+                  meta: board.data
+                    ? `${count} ${count === 1 ? 'project' : 'projects'}`
+                    : 'Counting…',
+                  onSelect: () => selectGoal(active ? '' : option.value),
+                };
+              })}
+            />
           </div>
         </section>
 
@@ -249,25 +248,30 @@ export function ProblemBoardPage() {
         {board.data &&
         problems.length === 0 &&
         (!goal ? hasFilters : true) ? (
-          <section role="status" className="mt-6 border-y border-line py-6">
-            {goal ? (
-              <p className="text-body leading-relaxed text-ink-soft">
-                No projects in this track yet. New briefs land here as soon as
-                they&apos;re tagged for the{' '}
-                {goal === 'resume'
-                  ? 'resume'
-                  : goal === 'hackathon'
-                    ? 'hackathon'
-                    : 'learning'}{' '}
-                track.
-              </p>
-            ) : (
-              <p className="text-body leading-relaxed text-ink-soft">
-                Nothing in the index matches those filters yet. Clear one or two
-                and look again.
-              </p>
-            )}
-          </section>
+          <EmptyState
+            role="note"
+            className="mt-6"
+            title={
+              goal
+                ? 'No projects in this track yet'
+                : 'Nothing in the index matches those filters yet.'
+            }
+            description={
+              goal ? (
+                <>
+                  New briefs land here as soon as they&apos;re tagged for the{' '}
+                  {goal === 'resume'
+                    ? 'resume'
+                    : goal === 'hackathon'
+                      ? 'hackathon'
+                      : 'learning'}{' '}
+                  track.
+                </>
+              ) : (
+                'Clear one or two filters and look again.'
+              )
+            }
+          />
         ) : null}
 
         {problems.length > 0 ? (
