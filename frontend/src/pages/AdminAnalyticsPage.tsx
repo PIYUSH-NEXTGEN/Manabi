@@ -400,12 +400,12 @@ function AudiencePanel({
   legacyDevices: number;
   reducedMotion: boolean;
 }) {
-  const viewers = current.viewers;
-  const returningShare = viewers
-    ? (current.returning_viewers / viewers) * 100
+  const devices = current.unique_visitors;
+  const returningShare = devices
+    ? (current.returning_visitors / devices) * 100
     : 0;
-  const newShare = viewers ? 100 - returningShare : 0;
-  const pagesPerVisitor = viewers ? current.page_views / viewers : 0;
+  const newShare = devices ? (current.new_visitors / devices) * 100 : 0;
+  const pagesPerVisitor = devices ? current.page_views / devices : 0;
 
   return (
     <motion.section
@@ -418,7 +418,7 @@ function AudiencePanel({
         <div>
           <p className={labelStyle}>Audience</p>
           <h2 className="mt-1 font-display text-xl leading-tight tracking-[-0.02em] text-ink">
-            New vs returning
+            New vs returning devices
           </h2>
         </div>
         <span className="grid size-9 place-items-center rounded-xl border border-line bg-paper text-ink">
@@ -427,7 +427,7 @@ function AudiencePanel({
       </div>
 
       <div className="mt-5 flex h-3 overflow-hidden rounded-full bg-tint">
-        {viewers ? (
+        {devices ? (
           <>
             <motion.span
               initial={reducedMotion ? false : { width: 0 }}
@@ -450,10 +450,10 @@ function AudiencePanel({
           <span className="flex items-center gap-2 text-[0.75rem] font-medium text-ink-soft">
             <span className="size-2 rounded-full bg-ink" aria-hidden="true" />
             New
-            <InfoHint text="Viewers whose first recorded page view was inside this period." />
+            <InfoHint text="Devices whose first-seen date is inside this period." />
           </span>
           <span className="font-mono text-[0.8125rem] font-semibold tabular-nums text-ink">
-            {integer(current.new_viewers)}
+            {integer(current.new_visitors)}
             <span className="ml-1.5 text-[0.6875rem] font-normal text-muted">
               {percent(newShare)}
             </span>
@@ -463,10 +463,10 @@ function AudiencePanel({
           <span className="flex items-center gap-2 text-[0.75rem] font-medium text-ink-soft">
             <span className="size-2 rounded-full bg-sky-strong" aria-hidden="true" />
             Returning
-            <InfoHint text="Viewers whose first recorded page view was before this period." />
+            <InfoHint text="Devices whose first-seen date is before this period." />
           </span>
           <span className="font-mono text-[0.8125rem] font-semibold tabular-nums text-ink">
-            {integer(current.returning_viewers)}
+            {integer(current.returning_visitors)}
             <span className="ml-1.5 text-[0.6875rem] font-normal text-muted">
               {percent(returningShare)}
             </span>
@@ -496,7 +496,7 @@ function AudiencePanel({
         <div className="sm:px-3">
           <dt className={cx('flex items-center gap-1.5', labelStyle)}>
             Pages / visitor
-            <InfoHint text="Total page views divided by distinct viewers in this period." />
+            <InfoHint text="Total page views divided by distinct active devices in this period." />
           </dt>
           <dd className="mt-1 font-display text-lg leading-none tabular-nums text-ink">
             {pagesPerVisitor.toFixed(1)}
@@ -1711,21 +1711,21 @@ export function AdminAnalyticsPage() {
               live
             />
             <KpiCard
-              label="Visitors"
-              value={data.visitors_who_viewed}
-              note="People who viewed a page this period"
-              info="Distinct people who viewed at least one page in this period. Accounts count once; anonymous visitors are keyed by their first-party cookie."
-              values={data.series.map((item) => item.viewers)}
+              label="Unique visitors"
+              value={data.current.unique_visitors}
+              note="Active devices from 12 AM IST"
+              info="Distinct devices active in this period, counted from 12 AM IST. Includes legacy history; people-aware per-view counts are in Engagement."
+              values={data.series.map((item) => item.unique_visitors)}
               color={METRICS[1].color}
               index={1}
               reducedMotion={prefersReducedMotion}
             />
             <KpiCard
               label="Returning"
-              value={data.returning_viewers}
-              note="Viewers seen before this period"
-              info="Viewers whose first recorded page view was before this period started. The rest are new to this period."
-              values={data.series.map((item) => item.returning_viewers)}
+              value={data.current.returning_visitors}
+              note="Devices seen before this period"
+              info="Devices whose first-seen date is before this period started. The rest are new to this period."
+              values={data.series.map((item) => item.returning_visitors)}
               color={METRICS[2].color}
               index={2}
               reducedMotion={prefersReducedMotion}
