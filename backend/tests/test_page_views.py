@@ -11,6 +11,8 @@ from app.main import app
 from app.models import PageView, PageViewEvent, Visitor
 from app.routers import views
 
+HINTS = {"screen": "1920x1080", "cores": 8, "timezone": "Asia/Kolkata"}
+
 
 @pytest.fixture
 def db_session():
@@ -34,8 +36,13 @@ def client(db_session):
         yield test_client
 
 
-def _record(client: TestClient, path: str, visitor_id: str | None = None):
-    body = {"path": path}
+def _record(
+    client: TestClient,
+    path: str,
+    visitor_id: str | None = None,
+    hints: dict | None = None,
+):
+    body = {"path": path, **(hints or {})}
     if visitor_id is not None:
         body["visitor_id"] = visitor_id
     return client.post("/api/views", json=body)
@@ -116,9 +123,9 @@ def test_two_different_devices_are_two_viewers(client, db_session: Session):
 
 
 def test_same_device_without_cookie_is_one_viewer(client, db_session: Session):
-    _record(client, "/", visitor_id="visitor-bbbbbbbb")
+    _record(client, "/", visitor_id="visitor-bbbbbbbb", hints=HINTS)
     client.cookies.clear()
-    _record(client, "/", visitor_id="visitor-cccccccc")
+    _record(client, "/", visitor_id="visitor-cccccccc", hints=HINTS)
 
     events = db_session.scalars(select(PageViewEvent)).all()
     assert len(events) == 2

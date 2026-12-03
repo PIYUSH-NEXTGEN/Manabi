@@ -143,6 +143,76 @@ def test_clearing_cookie_and_id_on_the_same_device_keeps_one_person(client):
     assert again.json() == {"online": 1, "total": 1}
 
 
+def test_cached_frontend_without_hints_does_not_write_a_device_key(
+    client, db_session: Session
+):
+    """An old cached bundle sends no hints; it must not claim a bogus key."""
+    assert _heartbeat(client, "visitor-vvvvvvvv", hints=None).json() == {
+        "online": 1,
+        "total": 1,
+    }
+    row = db_session.scalars(select(Visitor)).one()
+    assert row.device_key is None
+
+    # A current tab with hints adopts the same cookie row instead of adding one.
+    assert _heartbeat(client, "visitor-vvvvvvvv").json() == {
+        "online": 1,
+        "total": 1,
+    }
+    db_session.expire_all()
+    row = db_session.scalars(select(Visitor)).one()
+    assert row.device_key is not None
+
+
+def test_current_key_replaces_a_stale_key_and_merges_the_private_row(
+    db_session: Session,
+):
+    """A pre-fix row may hold a key derived without hints; the live key wins."""
+    with TestClient(app, client=("203.0.113.7", 50000)) as normal:
+        assert _heartbeat(normal, "visitor-wwwwwwww").json() == {
+            "online": 1,
+            "total": 1,
+        }
+    row = db_session.scalars(select(Visitor)).one()
+    row.device_key = "s" * 40
+    db_session.commit()
+
+    with TestClient(app, client=("203.0.113.7", 50000)) as private:
+        assert _heartbeat(private, "visitor-xxxxxxxx").json() == {
+            "online": 2,
+            "total": 2,
+        }
+    db_session.expire_all()
+    rows = db_session.scalars(select(Visitor)).all()
+    assert len(rows) == 2
+    live_key = next(
+        current.device_key
+        for current in rows
+        if current.cookie_id == "visitor-xxxxxxxx"
+    )
+    assert live_key != "s" * 40
+
+    # The normal tab checks in: its cookie row wins, folds the private row in,
+    # and adopts the live key so the next private session matches it.
+    with TestClient(app, client=("203.0.113.7", 50000)) as normal:
+        assert _heartbeat(normal, "visitor-wwwwwwww").json() == {
+            "online": 1,
+            "total": 1,
+        }
+    db_session.expire_all()
+    rows = db_session.scalars(select(Visitor)).all()
+    assert len(rows) == 1
+    assert rows[0].device_key == live_key
+
+    with TestClient(app, client=("203.0.113.7", 50000)) as private:
+        assert _heartbeat(private, "visitor-yyyyyyyy").json() == {
+            "online": 1,
+            "total": 1,
+        }
+    db_session.expire_all()
+    assert len(db_session.scalars(select(Visitor)).all()) == 1
+
+
 def test_one_account_on_two_devices_counts_once_online(db_session):
     user = User(github_id=4242, username="two-devices")
     db_session.add(user)

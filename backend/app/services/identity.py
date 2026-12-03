@@ -71,14 +71,25 @@ def compute_device_key(
     screen: str | None = None,
     cores: int | None = None,
     timezone: str | None = None,
-) -> str:
+) -> str | None:
     """Salted browser-independent key for this device.
 
     The inputs are deliberately coarse and version-free: the hash must survive
     a browser update, private mode and a site-data wipe. The salt never reaches
     the browser; without it the hash could be reversed by enumerating the IPv4
     space.
+
+    Returns ``None`` unless every hint is present. An older cached frontend
+    sends no hints; hashing only IP/OS/language for it would write a key that
+    can never match a current tab (which sends hints), so every private window
+    would look like a new device. Such requests keep the cookie/legacy identity
+    only, and a later hint-bearing request can adopt the row instead.
     """
+    screen = (screen or "").strip()
+    timezone = (timezone or "").strip()
+    if not screen or not cores or cores <= 0 or not timezone:
+        return None
+
     settings = get_settings()
     salt = settings.PRESENCE_HASH_SALT or settings.SESSION_SECRET
     language = (
@@ -89,9 +100,9 @@ def compute_device_key(
         client_ip(request),
         _os_family(request.headers.get("user-agent", "")),
         language,
-        screen or "",
-        "" if cores is None else str(cores),
-        (timezone or "").lower(),
+        screen,
+        str(cores),
+        timezone.lower(),
     )
     return hashlib.sha256("|".join(parts).encode("utf-8")).hexdigest()[:40]
 
@@ -206,7 +217,11 @@ def resolve_visitor_id(
     for other in others:
         _merge_visitor(db, canonical, other)
 
-    if device_key and canonical.device_key is None:
+    # The current request's key is authoritative: it was just derived from the
+    # live hints, while an existing row may hold a stale key written by a cached
+    # frontend that sent no hints. Adopting it lets the next private session
+    # (which sends the same hints) match this row instead of creating another.
+    if device_key and canonical.device_key != device_key:
         canonical.device_key = device_key
     return canonical.visitor_id
 
