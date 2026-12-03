@@ -993,15 +993,22 @@ export interface components {
          * PageViewIn
          * @description Route path to count.
          *
-         *     `visitor_id` is optional: the server prefers the signed cookie, then this
-         *     legacy localStorage id, then mints one. The resolved id is stored on the
-         *     per-view event, never exposed.
+         *     `visitor_id` is optional: the server prefers the signed cookie, then the
+         *     device key derived from the request and these hints, then this legacy
+         *     localStorage id, then mints one. The resolved id is stored on the per-view
+         *     event, never exposed.
          */
         PageViewIn: {
             /** Path */
             path: string;
             /** Visitor Id */
             visitor_id?: string | null;
+            /** Screen */
+            screen?: string | null;
+            /** Cores */
+            cores?: number | null;
+            /** Timezone */
+            timezone?: string | null;
         };
         /**
          * PitchBeat

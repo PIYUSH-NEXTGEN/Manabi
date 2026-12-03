@@ -2701,6 +2701,45 @@
               }
             ],
             "title": "Visitor Id"
+          },
+          "screen": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 11,
+                "pattern": "^\\d{2,5}x\\d{2,5}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Screen"
+          },
+          "cores": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 256.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cores"
+          },
+          "timezone": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64,
+                "pattern": "^[A-Za-z0-9_+\\-/]+$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Timezone"
           }
         },
         "type": "object",
@@ -2708,7 +2747,7 @@
           "path"
         ],
         "title": "PageViewIn",
-        "description": "Route path to count.\n\n`visitor_id` is optional: the server prefers the signed cookie, then this\nlegacy localStorage id, then mints one. The resolved id is stored on the\nper-view event, never exposed."
+        "description": "Route path to count.\n\n`visitor_id` is optional: the server prefers the signed cookie, then the\ndevice key derived from the request and these hints, then this legacy\nlocalStorage id, then mints one. The resolved id is stored on the per-view\nevent, never exposed."
       },
       "PitchBeat": {
         "properties": {
