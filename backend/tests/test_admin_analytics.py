@@ -1,4 +1,4 @@
-"""Private analytics endpoint: IST buckets, audience and community counters."""
+"""Private analytics endpoint: IST buckets, people-aware audience, community."""
 
 from datetime import UTC, datetime, timedelta, timezone
 
@@ -15,6 +15,7 @@ from app.main import app
 from app.models import (
     VERIFICATION_VERIFIED,
     PageView,
+    PageViewEvent,
     Problem,
     ProblemStar,
     Project,
@@ -66,9 +67,192 @@ def client(db_session):
         yield test_client
 
 
-def test_analytics_includes_audience_and_community_counters(
+def test_analytics_reports_people_not_device_rows(client, db_session, admin):
+    now = datetime.now(UTC).replace(tzinfo=None)
+    ist_day = datetime.now(UTC).astimezone(INDIA_TIMEZONE).date()
+
+    member = User(github_id=7, username="helper", created_at=now)
+    db_session.add(member)
+    db_session.flush()
+
+    db_session.add_all(
+        [
+            Visitor(
+                visitor_id="member-laptop",
+                device_key="member-laptop",
+                first_seen=now,
+                last_seen=now,
+                user_id=member.id,
+            ),
+            Visitor(
+                visitor_id="member-phone",
+                device_key="member-phone",
+                first_seen=now,
+                last_seen=now,
+                user_id=member.id,
+            ),
+            VisitorActivity(
+                visitor_id="member-laptop", day=ist_day, day_timezone="IST"
+            ),
+            VisitorActivity(
+                visitor_id="member-phone", day=ist_day, day_timezone="IST"
+            ),
+            Visitor(
+                visitor_id="admin-device",
+                cookie_id="admin-device",
+                first_seen=now,
+                last_seen=now,
+                user_id=admin.id,
+            ),
+            VisitorActivity(
+                visitor_id="admin-device", day=ist_day, day_timezone="IST"
+            ),
+            PageViewEvent(
+                visitor_id=None,
+                user_id=member.id,
+                path="/problems",
+                created_at=now,
+                day=ist_day,
+                day_timezone="IST",
+            ),
+            PageViewEvent(
+                visitor_id=None,
+                user_id=member.id,
+                path="/problems",
+                created_at=now,
+                day=ist_day,
+                day_timezone="IST",
+            ),
+            PageViewEvent(
+                visitor_id="admin-device",
+                user_id=admin.id,
+                path="/",
+                created_at=now,
+                day=ist_day,
+                day_timezone="IST",
+            ),
+            PageView(day=ist_day, path="/problems", count=2, day_timezone="IST"),
+            PageView(day=ist_day, path="/", count=1, day_timezone="IST"),
+        ]
+    )
+    db_session.commit()
+
+    body = client.get(
+        "/api/admin/analytics?period=day&page_limit=25&include_internal=true"
+    ).json()
+
+    assert body["current"]["page_views"] == 3
+    assert body["current"]["unique_visitors"] == 3  # three device rows
+    assert body["current"]["viewers"] == 2  # admin + member
+    assert body["visitors_who_viewed"] == 2
+    assert body["signed_in_visitors"] == 2
+    assert body["all_time_people"] == 2
+    assert body["all_time_visitors"] == 3
+    assert body["online_now"] == 2
+    assert body["include_internal"] is True
+    assert body["event_views"] == 3
+    assert body["visits"] == 2
+    assert body["pages_per_viewer"] == 1.5
+    assert body["pages_per_visit"] == 1.5
+    assert body["active_days_per_viewer"] == 1.0
+    assert body["single_page_viewers"] == 1
+    assert body["bounce_rate"] == 0.5
+    assert body["viewers_1_page"] == 1
+    assert body["viewers_2_4_pages"] == 1
+    assert body["viewers_5_9_pages"] == 0
+    assert body["viewers_10_plus_pages"] == 0
+
+    default = client.get("/api/admin/analytics?period=day&page_limit=25").json()
+
+    assert default["current"]["viewers"] == 1
+    assert default["visitors_who_viewed"] == 1
+    assert default["all_time_people"] == 1
+    assert default["all_time_visitors"] == 2
+    assert default["online_now"] == 1
+    assert default["include_internal"] is False
+    assert default["event_views"] == 2
+    assert default["visits"] == 1
+    assert default["pages_per_viewer"] == 2.0
+    assert default["pages_per_visit"] == 2.0
+    assert default["single_page_viewers"] == 0
+    assert default["bounce_rate"] == 0.0
+
+
+def test_anonymous_cookie_people_count_once_and_legacy_devices_are_separate(
     client, db_session, admin
 ):
+    now = datetime.now(UTC).replace(tzinfo=None)
+    ist_day = datetime.now(UTC).astimezone(INDIA_TIMEZONE).date()
+    db_session.add_all(
+        [
+            Visitor(
+                visitor_id="cookie-person",
+                cookie_id="cookie-person",
+                first_seen=now,
+                last_seen=now,
+            ),
+            VisitorActivity(
+                visitor_id="cookie-person", day=ist_day, day_timezone="IST"
+            ),
+            Visitor(visitor_id="legacy-device", first_seen=now, last_seen=now),
+            VisitorActivity(
+                visitor_id="legacy-device", day=ist_day, day_timezone="IST"
+            ),
+        ]
+    )
+    db_session.commit()
+
+    body = client.get(
+        "/api/admin/analytics?period=day&page_limit=25&include_internal=true"
+    ).json()
+
+    assert body["anonymous_visitors"] == 1
+    assert body["signed_in_visitors"] == 0
+    assert body["all_time_people"] == 1
+    assert body["legacy_devices"] == 1
+
+
+def test_internal_accounts_are_excluded_by_default(client, db_session, admin):
+    now = datetime.now(UTC).replace(tzinfo=None)
+    ist_day = datetime.now(UTC).astimezone(INDIA_TIMEZONE).date()
+    db_session.add_all(
+        [
+            Visitor(
+                visitor_id="admin-device",
+                cookie_id="admin-device",
+                first_seen=now,
+                last_seen=now,
+                user_id=admin.id,
+            ),
+            VisitorActivity(
+                visitor_id="admin-device", day=ist_day, day_timezone="IST"
+            ),
+            PageViewEvent(
+                visitor_id="admin-device",
+                user_id=admin.id,
+                path="/",
+                created_at=now,
+                day=ist_day,
+                day_timezone="IST",
+            ),
+        ]
+    )
+    db_session.commit()
+
+    default = client.get("/api/admin/analytics?period=day&page_limit=25").json()
+    assert default["online_now"] == 0
+    assert default["visitors_who_viewed"] == 0
+    assert default["all_time_people"] == 0
+
+    included = client.get(
+        "/api/admin/analytics?period=day&page_limit=25&include_internal=true"
+    ).json()
+    assert included["online_now"] == 1
+    assert included["visitors_who_viewed"] == 1
+    assert included["all_time_people"] == 1
+
+
+def test_analytics_includes_community_counters(client, db_session, admin):
     now = datetime.now(UTC).replace(tzinfo=None)
     ist_day = datetime.now(UTC).astimezone(INDIA_TIMEZONE).date()
 
@@ -132,9 +316,9 @@ def test_analytics_includes_audience_and_community_counters(
     )
     db_session.commit()
 
-    res = client.get("/api/admin/analytics?period=day&page_limit=25")
-    assert res.status_code == 200
-    body = res.json()
+    body = client.get(
+        "/api/admin/analytics?period=day&page_limit=25&include_internal=true"
+    ).json()
 
     assert body["timezone"] == "Asia/Kolkata"
     assert body["current"]["new_users"] == 2
@@ -151,46 +335,6 @@ def test_analytics_includes_audience_and_community_counters(
     assert body["all_time_stars"] == 2
     assert body["all_time_reports"] == 1
     assert body["top_pages"][0] == {"path": "/problems", "page_views": 5}
-
-
-def test_signed_in_counts_accounts_not_device_rows(client, db_session, admin):
-    """One person can own several visitor rows (a new IP mints a new key)."""
-    now = datetime.now(UTC).replace(tzinfo=None)
-    ist_day = datetime.now(UTC).astimezone(INDIA_TIMEZONE).date()
-    db_session.add_all(
-        [
-            Visitor(
-                visitor_id="laptop-wifi",
-                device_key="laptop-wifi",
-                first_seen=now,
-                last_seen=now,
-                user_id=admin.id,
-            ),
-            Visitor(
-                visitor_id="phone-mobile",
-                device_key="phone-mobile",
-                first_seen=now,
-                last_seen=now,
-                user_id=admin.id,
-            ),
-            VisitorActivity(
-                visitor_id="laptop-wifi", day=ist_day, day_timezone="IST"
-            ),
-            VisitorActivity(
-                visitor_id="phone-mobile", day=ist_day, day_timezone="IST"
-            ),
-        ]
-    )
-    db_session.commit()
-
-    res = client.get("/api/admin/analytics?period=day&page_limit=25")
-
-    assert res.status_code == 200
-    body = res.json()
-    assert body["signed_in_visitors"] == 1
-    assert body["current"]["unique_visitors"] == 2
-    # Both rows belong to the same account, so neither is anonymous.
-    assert body["anonymous_visitors"] == 0
 
 
 def test_analytics_requires_admin(client, db_session):

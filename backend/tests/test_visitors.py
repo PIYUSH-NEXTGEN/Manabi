@@ -6,9 +6,11 @@ from sqlalchemy import create_engine, select
 from sqlalchemy.orm import Session, sessionmaker
 from sqlalchemy.pool import StaticPool
 
+from app import config
 from app.db import Base, get_db
 from app.main import app
 from app.models import Visitor
+from app.routers import visitors
 from app.routers.visitors import _utcnow
 
 WINDOWS = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"
@@ -48,12 +50,15 @@ def _heartbeat(
     hints: dict | None = HINTS,
     forwarded_for: str | None = None,
     cf_connecting_ip: str | None = None,
+    proxy_secret: str | None = None,
 ):
     headers = {"user-agent": user_agent, "accept-language": language}
     if forwarded_for is not None:
         headers["x-forwarded-for"] = forwarded_for
     if cf_connecting_ip is not None:
         headers["cf-connecting-ip"] = cf_connecting_ip
+    if proxy_secret is not None:
+        headers["x-manabi-proxy"] = proxy_secret
     return client.post(
         "/api/visitors/heartbeat",
         json={"visitor_id": visitor_id, **(hints if hints is not None else {})},
@@ -61,39 +66,29 @@ def _heartbeat(
     )
 
 
-def test_first_heartbeat_counts_one_online_and_one_total(client, db_session: Session):
+def _cookie(client: TestClient) -> str | None:
+    return client.cookies.get("manabi_vid")
+
+
+def test_first_heartbeat_counts_one_and_sets_cookie(client, db_session: Session):
     res = _heartbeat(client, "visitor-aaaaaaaa")
     assert res.status_code == 200
     assert res.json() == {"online": 1, "total": 1}
 
-    row = db_session.scalars(
-        select(Visitor).where(Visitor.device_key.is_not(None))
-    ).first()
-    assert row is not None
+    assert "manabi_vid" in res.headers["set-cookie"]
+    assert "HttpOnly" in res.headers["set-cookie"]
+    assert _cookie(client) is not None
+
+    row = db_session.scalars(select(Visitor)).one()
+    assert row.cookie_id == row.visitor_id
     assert row.first_seen == row.last_seen
-    assert row.device_key is not None
-    # The browser id is not the identity any more; the device key is.
-    assert row.visitor_id == row.device_key
-
-
-def test_clearing_storage_does_not_create_a_new_visitor(client):
-    """The point of the device key: a new browser id from the same device."""
-    assert _heartbeat(client, "visitor-aaaaaaaa").json() == {
-        "online": 1,
-        "total": 1,
-    }
-    assert _heartbeat(client, "visitor-bbbbbbbb").json() == {
-        "online": 1,
-        "total": 1,
-    }
+    # Device keys are historical now; new rows are cookie people.
+    assert row.device_key is None
 
 
 def test_repeat_heartbeat_updates_last_seen_without_new_row(client, db_session: Session):
     _heartbeat(client, "visitor-cccccccc")
-    row = db_session.scalars(
-        select(Visitor).where(Visitor.device_key.is_not(None))
-    ).first()
-    assert row is not None
+    row = db_session.scalars(select(Visitor)).one()
     original_first_seen = row.first_seen
 
     assert _heartbeat(client, "visitor-cccccccc").json() == {
@@ -102,19 +97,30 @@ def test_repeat_heartbeat_updates_last_seen_without_new_row(client, db_session: 
     }
 
     db_session.expire_all()
-    refreshed = db_session.scalars(
-        select(Visitor).where(Visitor.device_key.is_not(None))
-    ).first()
-    assert refreshed is not None
+    refreshed = db_session.scalars(select(Visitor)).one()
     assert refreshed.first_seen == original_first_seen
     assert refreshed.last_seen >= original_first_seen
 
 
-def test_different_devices_are_counted_separately(client):
+def test_clearing_cookie_but_keeping_legacy_id_adopts_same_person(client, db_session: Session):
+    assert _heartbeat(client, "visitor-bbbbbbbb").json() == {
+        "online": 1,
+        "total": 1,
+    }
+    client.cookies.clear()
+    assert _heartbeat(client, "visitor-bbbbbbbb").json() == {
+        "online": 1,
+        "total": 1,
+    }
+    assert len(db_session.scalars(select(Visitor)).all()) == 1
+
+
+def test_clearing_cookie_and_id_creates_a_new_person(client):
     assert _heartbeat(client, "visitor-dddddddd").json() == {
         "online": 1,
         "total": 1,
     }
+    client.cookies.clear()
     other = _heartbeat(
         client,
         "visitor-eeeeeeee",
@@ -141,20 +147,15 @@ def test_legacy_row_is_adopted_instead_of_duplicated(client, db_session: Session
     db_session.expire_all()
     row = db_session.get(Visitor, "visitor-legacy01")
     assert row is not None
-    assert row.device_key is not None
+    assert row.cookie_id == "visitor-legacy01"
     # Adopting keeps the original row (and its first_seen) instead of adding.
     assert row.first_seen <= _utcnow() - timedelta(days=2)
 
-    # Later heartbeats with no browser id at all still land on that row.
-    assert _heartbeat(client, "visitor-ffffffff").json() == {
-        "online": 1,
-        "total": 1,
-    }
 
-
-def test_stale_visitor_stays_in_total_but_not_online(client, db_session: Session):
+def test_stale_person_stays_in_total_but_not_online(client, db_session: Session):
     stale = Visitor(
         visitor_id="visitor-gggggggg",
+        cookie_id="visitor-gggggggg",
         first_seen=_utcnow() - timedelta(hours=2),
         last_seen=_utcnow() - timedelta(hours=2),
     )
@@ -164,6 +165,20 @@ def test_stale_visitor_stays_in_total_but_not_online(client, db_session: Session
     res = _heartbeat(client, "visitor-hhhhhhhh")
     assert res.status_code == 200
     assert res.json() == {"online": 1, "total": 2}
+
+
+def test_legacy_anonymous_devices_keep_the_public_all_time_total(db_session: Session):
+    """The homepage total stays continuous even though legacy rows are not online."""
+    db_session.add_all(
+        [
+            Visitor(visitor_id="legacy-device-1"),
+            Visitor(visitor_id="legacy-device-2"),
+        ]
+    )
+    db_session.commit()
+    totals = visitors._totals(db_session, _utcnow())
+    assert totals.online == 0
+    assert totals.total == 2
 
 
 def test_invalid_visitor_id_is_rejected(client):
@@ -182,13 +197,8 @@ def test_invalid_device_hints_are_rejected(client):
     assert too_many_cores.status_code == 422
 
 
-def test_client_supplied_forwarded_headers_do_not_change_identity(client):
-    """Only the proxy-validated peer address identifies a visitor.
-
-    Uvicorn rewrites `request.client` from X-Forwarded-For only for trusted
-    proxies. Parsing the header in the app would let a direct caller mint a new
-    visitor (and bypass the per-visitor cap) on every request.
-    """
+def test_forwarded_headers_do_not_change_identity(client):
+    """Only the cookie or legacy id identifies a person, never a header."""
     first = _heartbeat(
         client, "visitor-kkkkkkkk", forwarded_for="203.0.113.7, 10.0.0.4"
     )
@@ -196,14 +206,14 @@ def test_client_supplied_forwarded_headers_do_not_change_identity(client):
 
     again = _heartbeat(
         client,
-        "visitor-llllllll",
+        "visitor-kkkkkkkk",
         forwarded_for="198.51.100.9",
         cf_connecting_ip="192.0.2.5",
     )
     assert again.json() == {"online": 1, "total": 1}
 
 
-def test_distinct_peer_addresses_are_distinct_visitors(db_session):
+def test_distinct_legacy_ids_are_distinct_people(db_session):
     with TestClient(app, client=("203.0.113.7", 50000)) as first_client:
         assert _heartbeat(first_client, "visitor-oooooooo").json() == {
             "online": 1,
@@ -221,3 +231,28 @@ def test_unparseable_forwarded_address_is_ignored(client):
     res = _heartbeat(client, "visitor-nnnnnnnn", forwarded_for="not-an-address")
     assert res.status_code == 200
     assert res.json() == {"online": 1, "total": 1}
+
+
+def test_proxy_secret_lets_the_real_client_ip_reach_the_limiter(
+    client, db_session, monkeypatch
+):
+    seen: list[str] = []
+
+    def capture(_db, key: str):
+        seen.append(key)
+        return None
+
+    monkeypatch.setenv("PROXY_SHARED_SECRET", "proxy-secret")
+    config.get_settings.cache_clear()
+    monkeypatch.setattr(visitors.IP_LIMITER, "check", capture)
+    try:
+        _heartbeat(
+            client,
+            "visitor-qqqqqqqq",
+            proxy_secret="proxy-secret",
+            cf_connecting_ip="203.0.113.7",
+        )
+    finally:
+        config.get_settings.cache_clear()
+
+    assert "presence-ip:203.0.113.7" in seen

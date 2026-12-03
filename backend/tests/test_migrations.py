@@ -402,6 +402,38 @@ def test_downgrade_last_step_recreates_schema_empty(sqlite_url):
     assert not (REMOVED_TABLES & names)
 
 
+def test_0029_adds_cookie_identity_and_view_events(sqlite_url):
+    cfg = alembic_config(sqlite_url)
+    command.upgrade(cfg, "0028_user_session_version")
+    command.upgrade(cfg, "head")
+    engine = create_engine(sqlite_url)
+    visitor_cols = {c["name"] for c in inspect(engine).get_columns("visitors")}
+    event_cols = {
+        c["name"] for c in inspect(engine).get_columns("page_view_events")
+    }
+    indexes = {i["name"] for i in inspect(engine).get_indexes("page_view_events")}
+    engine.dispose()
+    assert {"cookie_id", "country"} <= visitor_cols
+    assert {
+        "id", "visitor_id", "user_id", "path", "created_at", "day",
+        "day_timezone", "country",
+    } <= event_cols
+    assert {
+        "ix_page_view_events_day_path",
+        "ix_page_view_events_visitor_day",
+        "ix_page_view_events_user_day",
+    } <= indexes
+
+    command.downgrade(cfg, "0028_user_session_version")
+    engine = create_engine(sqlite_url)
+    visitor_cols = {c["name"] for c in inspect(engine).get_columns("visitors")}
+    names = set(inspect(engine).get_table_names())
+    engine.dispose()
+    assert "cookie_id" not in visitor_cols
+    assert "country" not in visitor_cols
+    assert "page_view_events" not in names
+
+
 def test_models_match_migrated_schema(sqlite_url):
     """No drift: after upgrade head, the migrated DB matches Base.metadata."""
     upgrade_to_head(sqlite_url)

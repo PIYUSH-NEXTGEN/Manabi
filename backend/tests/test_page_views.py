@@ -8,7 +8,7 @@ from sqlalchemy.pool import StaticPool
 
 from app.db import Base, get_db
 from app.main import app
-from app.models import PageView
+from app.models import PageView, PageViewEvent, Visitor
 from app.routers import views
 
 
@@ -34,15 +34,21 @@ def client(db_session):
         yield test_client
 
 
-def _record(client: TestClient, path: str):
-    return client.post("/api/views", json={"path": path})
+def _record(client: TestClient, path: str, visitor_id: str | None = None):
+    body = {"path": path}
+    if visitor_id is not None:
+        body["visitor_id"] = visitor_id
+    return client.post("/api/views", json=body)
 
 
-def test_first_view_creates_one_row(client, db_session: Session, monkeypatch):
+def test_first_view_creates_aggregate_and_event(
+    client, db_session: Session, monkeypatch
+):
     expected_day = date(2026, 12, 1)
     monkeypatch.setattr(views, "_today_ist", lambda: expected_day)
     res = _record(client, "/problems")
     assert res.status_code == 204
+    assert "manabi_vid" in res.headers["set-cookie"]
 
     rows = db_session.scalars(select(PageView)).all()
     assert len(rows) == 1
@@ -51,8 +57,19 @@ def test_first_view_creates_one_row(client, db_session: Session, monkeypatch):
     assert rows[0].day_timezone == "IST"
     assert rows[0].count == 1
 
+    events = db_session.scalars(select(PageViewEvent)).all()
+    assert len(events) == 1
+    assert events[0].path == "/problems"
+    assert events[0].day == expected_day
+    assert events[0].visitor_id
+    person = db_session.get(Visitor, events[0].visitor_id)
+    assert person is not None
+    assert person.cookie_id == events[0].visitor_id
 
-def test_repeat_view_increments_the_same_row(client, db_session: Session):
+
+def test_repeat_view_increments_aggregate_and_keeps_events(
+    client, db_session: Session
+):
     _record(client, "/")
     _record(client, "/")
     _record(client, "/")
@@ -60,6 +77,10 @@ def test_repeat_view_increments_the_same_row(client, db_session: Session):
     rows = db_session.scalars(select(PageView)).all()
     assert len(rows) == 1
     assert rows[0].count == 3
+    # One cookie on this client means one person and three view events.
+    events = db_session.scalars(select(PageViewEvent)).all()
+    assert len(events) == 3
+    assert len({event.visitor_id for event in events}) == 1
 
 
 def test_paths_are_counted_separately(client, db_session: Session):
@@ -71,6 +92,27 @@ def test_paths_are_counted_separately(client, db_session: Session):
         row.path: row.count for row in db_session.scalars(select(PageView)).all()
     }
     assert counts == {"/": 1, "/problems": 2}
+
+
+def test_body_visitor_id_is_used_when_no_cookie_exists(
+    client, db_session: Session
+):
+    _record(client, "/", visitor_id="visitor-aaaaaaaa")
+    event = db_session.scalars(select(PageViewEvent)).one()
+    assert event.visitor_id == "visitor-aaaaaaaa"
+    person = db_session.get(Visitor, "visitor-aaaaaaaa")
+    assert person is not None
+    assert person.cookie_id == "visitor-aaaaaaaa"
+
+
+def test_two_clients_are_two_viewers(client, db_session: Session):
+    _record(client, "/")
+    with TestClient(app) as other:
+        _record(other, "/")
+
+    events = db_session.scalars(select(PageViewEvent)).all()
+    assert len(events) == 2
+    assert len({event.visitor_id for event in events}) == 2
 
 
 def test_path_must_start_with_a_slash(client):

@@ -1,18 +1,23 @@
-"""Aggregate page-view counters grouped by India Standard Time day.
+"""Page-view counters grouped by India Standard Time day.
 
-Every recorded view increments one row per (IST day, path). Rows carry no IP,
-cookie, visitor id or account data. The private admin analytics endpoint reads
-the aggregate totals; page views are never joined to visitor identities.
+Every recorded view increments one aggregate row per (IST day, path) and writes
+one event row carrying the resolved person id. The aggregate table stays the
+source of total counts (including legacy history); the event table lets the
+private dashboard report distinct viewers instead of device rows. Neither table
+is exposed per person.
 """
 
 from datetime import UTC, date, datetime, timedelta, timezone
 
 from fastapi import APIRouter, Request, Response, status
 from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
 
 from app import schemas
-from app.deps import DB
-from app.models import PageView
+from app.deps import DB, OptionalUser
+from app.models import PageView, PageViewEvent
+from app.services.client_ip import client_ip, country_code
+from app.services.identity import resolve_visitor_id, set_visitor_cookie, touch_visitor
 from app.services.ratelimit import RateLimiter, rate_limited
 
 router = APIRouter(prefix="/api", tags=["views"])
@@ -21,12 +26,12 @@ INDIA_TIMEZONE = timezone(timedelta(hours=5, minutes=30), "IST")
 VIEW_IP_LIMITER = RateLimiter("VIEWS_IP_RATE_LIMIT_PER_HOUR")
 
 
+def _utcnow() -> datetime:
+    return datetime.now(UTC).replace(tzinfo=None)
+
+
 def _today_ist() -> date:
     return datetime.now(UTC).astimezone(INDIA_TIMEZONE).date()
-
-
-def _client_ip(request: Request) -> str:
-    return request.client.host if request.client else "unknown"
 
 
 def _increment(db, day, path: str, day_timezone: str = "IST") -> None:
@@ -63,12 +68,46 @@ def _increment(db, day, path: str, day_timezone: str = "IST") -> None:
 
 @router.post("/views", status_code=status.HTTP_204_NO_CONTENT)
 def record_view(
-    body: schemas.PageViewIn, request: Request, db: DB
+    body: schemas.PageViewIn,
+    request: Request,
+    db: DB,
+    user: OptionalUser,
 ) -> Response:
-    retry = VIEW_IP_LIMITER.check(db, f"views-ip:{_client_ip(request)}")
+    visitor_id = resolve_visitor_id(request, body.visitor_id)
+    retry = VIEW_IP_LIMITER.check(db, f"views-ip:{client_ip(request)}")
     if retry is not None:
         raise rate_limited(retry, "Too many page views. Try again shortly.")
 
-    _increment(db, _today_ist(), body.path)
-    db.commit()
-    return Response(status_code=status.HTTP_204_NO_CONTENT)
+    now = _utcnow()
+    day = _today_ist()
+    country = country_code(request)
+    user_id = user.id if user else None
+
+    def write() -> None:
+        touch_visitor(db, visitor_id, now, user_id, country)
+        _increment(db, day, body.path)
+        db.add(
+            PageViewEvent(
+                visitor_id=visitor_id,
+                user_id=user_id,
+                path=body.path,
+                created_at=now,
+                day=day,
+                day_timezone="IST",
+                country=country,
+            )
+        )
+
+    try:
+        write()
+        db.commit()
+    except IntegrityError:
+        # Two first views raced to insert the same new visitor; retry on the
+        # row the other request created so the view is not lost.
+        db.rollback()
+        write()
+        db.commit()
+
+    response = Response(status_code=status.HTTP_204_NO_CONTENT)
+    set_visitor_cookie(response, visitor_id)
+    return response
