@@ -25,12 +25,6 @@ describe('HomePage', () => {
     ).toBeInTheDocument();
 
     expect(
-      screen.getByRole('link', { name: 'Browse all projects' }),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByRole('link', { name: 'How the platform works' }),
-    ).toBeInTheDocument();
-    expect(
       screen.getByRole('heading', {
         name: 'Find a project worth building.',
         level: 2,

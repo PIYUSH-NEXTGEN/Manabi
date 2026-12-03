@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AnimatePresence, motion } from 'motion/react';
-import { ArrowRight, ArrowUpRight } from 'lucide-react';
+import { ArrowUpRight } from 'lucide-react';
 import type { ProblemSummary } from '@/api/client';
 import { EASE_SNAP } from '@/design/motion';
 import { cx } from '@/lib/cx';
@@ -389,74 +389,58 @@ export function ProjectsSection() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.2 }}
             transition={{ duration: reduced ? 0 : 0.45, ease: EASE_SNAP }}
-            className="flex flex-col justify-between gap-8"
+            className="flex flex-col lg:h-full"
           >
-            <p className={`max-w-lg text-lead leading-relaxed ${BODY}`}>
-              Real problems with a full brief, a difficulty level, and a clear
-              path to finish. Pick one, build it, and show the work.
-            </p>
-
-            <div className="flex flex-col gap-6">
-              <div>
-                <p className={`font-mono text-label font-bold uppercase tracking-[0.14em] ${MUTED}`}>
+            <div className="flex w-full flex-col lg:h-full">
+              <div className="mx-auto flex w-fit min-w-[13rem] flex-col items-center rounded-xl border border-[#e0e0e0] bg-white px-6 py-4 shadow-sm dark:border-line dark:bg-sheet sm:min-w-[17rem] sm:px-8 sm:py-5">
+                <span
+                  className={`font-mono text-label font-bold uppercase tracking-[0.16em] sm:tracking-[0.18em] ${MUTED}`}
+                >
                   Project ideas
-                </p>
-                <p className={`mt-1.5 font-display text-[2.75rem] leading-[0.85] tracking-[-0.04em] sm:text-[3.25rem] ${INK}`}>
-                  <StatValue value={stats.data?.problems} />
-                </p>
-              </div>
-
-              <div>
-                <p className={`font-mono text-label font-bold uppercase tracking-[0.14em] ${MUTED}`}>
-                  Divided into 3 categories
-                </p>
-                <p className={`mt-2 text-[0.9375rem] font-semibold ${BODY}`}>
-                  {CATEGORIES.join(' · ')}
-                </p>
-              </div>
-            </div>
-
-            <div>
-              <p className={`font-mono text-label font-bold uppercase tracking-[0.14em] ${MUTED}`}>
-                Each brief includes
-              </p>
-              <p className={`mt-2 max-w-sm text-[0.8125rem] leading-relaxed ${BODY}`}>
-                A summary, who it affects, suggested approaches, tech tags, and
-                a time estimate.
-              </p>
-            </div>
-
-            <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-4 sm:gap-y-3">
-              <Link
-                to="/problems"
-                className="press group inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#1a1a1a] px-5 py-3.5 text-[0.875rem] font-semibold text-white transition-colors hover:bg-black dark:bg-ink dark:text-paper dark:hover:bg-ink/90 sm:w-auto"
-              >
-                Browse all projects
-                <ArrowRight
-                  aria-hidden
-                  size={15}
-                  strokeWidth={2.5}
-                  className="transition-transform duration-200 group-hover:translate-x-0.5"
-                />
-              </Link>
-              <Link
-                to="/about"
-                className="group inline-flex items-center justify-center gap-1.5 rounded-full px-3 py-3 text-[0.875rem] font-semibold text-[#333333] transition-colors hover:bg-[#e0e0e0]/60 hover:text-[#1a1a1a] dark:text-ink-soft dark:hover:bg-tint dark:hover:text-ink"
-              >
-                <span className="relative">
-                  How the platform works
-                  <span
-                    aria-hidden
-                    className="absolute inset-x-0 -bottom-0.5 h-px origin-left scale-x-0 bg-current transition-transform duration-300 group-hover:scale-x-100 motion-reduce:transition-none"
-                  />
                 </span>
-                <ArrowUpRight
-                  aria-hidden
-                  size={14}
-                  strokeWidth={2.4}
-                  className="transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 motion-reduce:transition-none"
-                />
-              </Link>
+                <span
+                  className={`mt-1 font-display text-[2.25rem] leading-none tracking-[-0.04em] tabular-nums sm:mt-1.5 sm:text-[3.25rem] ${INK}`}
+                >
+                  <StatValue value={stats.data?.problems} />
+                </span>
+              </div>
+
+              <div aria-hidden className="relative min-h-6 flex-1 sm:min-h-8">
+                <span className="absolute left-1/2 top-0 h-full w-px -translate-x-1/2 bg-[#c9c4bb] dark:bg-line" />
+                <span className="absolute bottom-0 left-[16.667%] right-[16.667%] h-px bg-[#c9c4bb] dark:bg-line" />
+              </div>
+
+              <div className="grid grid-cols-3 gap-1.5 sm:gap-4">
+                {CATEGORIES.map((category, i) => (
+                  <div
+                    key={category}
+                    className="relative flex flex-col items-center"
+                  >
+                    <span
+                      aria-hidden
+                      className="h-6 w-px bg-[#c9c4bb] dark:bg-line sm:h-8"
+                    />
+                    <span
+                      aria-hidden
+                      className="size-0 border-x-[5px] border-t-[6px] border-x-transparent border-t-[#c9c4bb] dark:border-t-line sm:border-x-[6px] sm:border-t-[7px]"
+                    />
+                    <div
+                      className="mt-2 w-full rounded-xl border border-[#e0e0e0] bg-white px-2 py-3 text-center shadow-sm dark:border-line dark:bg-sheet sm:mt-2.5 sm:px-4 sm:py-4"
+                    >
+                      <span
+                        className={`block font-mono text-[0.5625rem] font-bold tabular-nums tracking-[0.14em] sm:text-[0.6875rem] sm:tracking-[0.16em] ${MUTED}`}
+                      >
+                        {String(i + 1).padStart(2, '0')}
+                      </span>
+                      <span
+                        className={`mt-1 block text-[0.8125rem] font-semibold sm:mt-1.5 sm:text-[1rem] ${BODY}`}
+                      >
+                        {category}
+                      </span>
+                    </div>
+                  </div>
+                ))}
+              </div>
             </div>
           </motion.div>
 
