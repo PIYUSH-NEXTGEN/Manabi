@@ -14,6 +14,7 @@ import { track } from '@/lib/analytics';
 const NAV_LINKS = [
   { to: '/problems', label: 'Projects' },
   { to: '/me', label: 'Dashboard' },
+  { to: '/about', label: 'About' },
 ];
 
 const navLinkClasses = ({ isActive }: { isActive: boolean }) =>
@@ -68,7 +69,7 @@ export function Nav({ overlay = false }: { overlay?: boolean }) {
     >
       <nav
         aria-label="Main"
-        className="relative mx-auto flex w-full max-w-[680px] items-center justify-between gap-2 rounded-full border border-ink/15 bg-paper/85 px-3 py-2 shadow-[0_18px_50px_-28px_rgba(10,11,13,0.35)] backdrop-blur-xl md:gap-3 md:px-4"
+        className="relative mx-auto flex w-full max-w-[680px] items-center justify-between gap-2 rounded-full border border-ink/15 bg-paper/85 px-3 py-2 shadow-[0_18px_50px_-28px_rgba(10,11,13,0.35)] backdrop-blur-xl md:px-4 min-[620px]:w-fit min-[620px]:justify-start"
       >
         <div className="flex items-center gap-2 md:gap-4">
           <Link
@@ -80,7 +81,7 @@ export function Nav({ overlay = false }: { overlay?: boolean }) {
             </span>
           </Link>
 
-          <ul className="hidden items-center gap-1 min-[500px]:flex">
+          <ul className="hidden items-center gap-1 min-[620px]:flex min-[620px]:gap-2">
             {NAV_LINKS.map((link) => (
               <li key={link.to}>
                 <NavLink to={link.to} className={navLinkClasses}>
@@ -91,7 +92,7 @@ export function Nav({ overlay = false }: { overlay?: boolean }) {
           </ul>
         </div>
 
-        <div className="flex shrink-0 items-center justify-end gap-2">
+        <div className="flex shrink-0 items-center justify-end gap-2 min-[620px]:gap-3">
           {me.data ? (
             <Link
               to="/me"
@@ -150,7 +151,7 @@ export function Nav({ overlay = false }: { overlay?: boolean }) {
 
       <nav
         aria-label="Mobile"
-        className="mx-auto mt-2 w-fit rounded-full border border-ink/15 bg-paper/85 p-1 shadow-soft backdrop-blur-xl min-[500px]:hidden"
+        className="mx-auto mt-2 w-fit rounded-full border border-ink/15 bg-paper/85 p-1 shadow-soft backdrop-blur-xl min-[620px]:hidden"
       >
         <ul className="flex items-center gap-1">
           {NAV_LINKS.map((link) => (
