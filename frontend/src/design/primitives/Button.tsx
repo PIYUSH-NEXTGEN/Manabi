@@ -1,5 +1,6 @@
 import { forwardRef, type ButtonHTMLAttributes } from 'react';
 import { cx } from '@/lib/cx';
+import { MagneticButton } from '@/components/vengeance/MagneticButton';
 
 export type ButtonVariant = 'primary' | 'secondary' | 'danger' | 'link';
 export type ButtonSize = 'default' | 'small';
@@ -23,7 +24,13 @@ const VARIANT_CLASSES: Record<ButtonVariant, string> = {
 };
 
 export function buttonClasses(variant: ButtonVariant, className?: string): string {
-  return cx(BASE_CLASSES, SIZE_CLASSES.default, VARIANT_CLASSES[variant], className);
+  return cx(
+    BASE_CLASSES,
+    SIZE_CLASSES.default,
+    VARIANT_CLASSES[variant],
+    variant !== 'link' && 'v-shine',
+    className,
+  );
 }
 
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
@@ -36,13 +43,14 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
   ref,
 ) {
   return (
-    <button
+    <MagneticButton
       ref={ref}
       type={type}
       className={cx(
         BASE_CLASSES,
         SIZE_CLASSES[size],
         VARIANT_CLASSES[variant],
+        variant !== 'link' && 'v-shine',
         className,
       )}
       {...rest}
