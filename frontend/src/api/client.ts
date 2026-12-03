@@ -245,10 +245,15 @@ export function sendHeartbeat(
 export function recordPageview(
   path: string,
   visitorId?: string,
+  hints?: DeviceHints,
 ): Promise<void> {
   return apiFetch<void>('/api/views', {
     method: 'POST',
-    body: JSON.stringify({ path, ...(visitorId ? { visitor_id: visitorId } : {}) }),
+    body: JSON.stringify({
+      path,
+      ...(visitorId ? { visitor_id: visitorId } : {}),
+      ...hints,
+    }),
     keepalive: true,
   });
 }

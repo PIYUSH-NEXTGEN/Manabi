@@ -8,7 +8,7 @@ import { ScrollToTop } from '@/components/layout/ScrollToTop';
 import { ToastProvider } from '@/design/primitives';
 import { identifyUser, resetAnalytics, trackPageview } from '@/lib/analytics';
 import { recordPageview } from '@/api/client';
-import { getVisitorId } from '@/lib/visitorId';
+import { getDeviceHints, getVisitorId } from '@/lib/visitorId';
 import { useSmoothScroll } from '@/lib/useSmoothScroll';
 import { useMe } from '@/hooks/useMe';
 
@@ -196,7 +196,9 @@ function RoutePageview() {
     if (recorded.current === pathname) return;
     recorded.current = pathname;
     // Aggregate row in the database only; the counter is never rendered.
-    void recordPageview(pathname, getVisitorId()).catch(() => {});
+    void recordPageview(pathname, getVisitorId(), getDeviceHints()).catch(
+      () => {},
+    );
   }, [pathname]);
 
   return null;
