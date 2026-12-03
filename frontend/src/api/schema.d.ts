@@ -628,7 +628,7 @@ export interface components {
             legacy_devices: number;
             /**
              * Active Window Minutes
-             * @default 30
+             * @default 5
              */
             active_window_minutes: number;
             /**

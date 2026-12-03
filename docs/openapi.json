@@ -1737,7 +1737,7 @@
           "active_window_minutes": {
             "type": "integer",
             "title": "Active Window Minutes",
-            "default": 30
+            "default": 5
           },
           "include_internal": {
             "type": "boolean",

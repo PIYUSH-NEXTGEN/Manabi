@@ -413,11 +413,12 @@ class AdminAnalyticsOut(BaseModel):
     returning_viewers: int = 0
     all_time_people: int = 0
     legacy_devices: int = 0
-    active_window_minutes: int = 30
+    active_window_minutes: int = 5
     include_internal: bool = False
 
-    # Engagement for the selected period, from per-view events written since the
-    # cookie cutover. A visit is one person on one IST day.
+    # Engagement for the selected period. Page and visit totals use all recorded
+    # history; bounce and depth use per-view events from the cookie cutover. A
+    # visit is one active device on one IST day.
     event_views: int = 0
     visits: int = 0
     pages_per_viewer: float = 0
