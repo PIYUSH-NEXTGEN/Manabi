@@ -5,11 +5,18 @@ import {
   type MouseEvent,
   type ReactNode,
 } from 'react';
-import { ArrowDown, ArrowUpRight, Check, Plus } from 'lucide-react';
-import { buttonClasses } from '@/design/primitives';
+import { ArrowDown, ArrowUpRight, Check } from 'lucide-react';
 import { useStats } from '@/hooks/useStats';
 import { cx } from '@/lib/cx';
 import { usePrefersReducedMotion } from '@/lib/usePrefersReducedMotion';
+import {
+  FaqAccordion,
+  GlowBorderCard,
+  GlowLink,
+  LineHoverLink,
+  StaggerText,
+  StatsCounter,
+} from '@/components/vengeance';
 import {
   AUDIENCE,
   FAQ,
@@ -27,7 +34,6 @@ import {
 
 export function SponsorsPage() {
   const reduced = usePrefersReducedMotion();
-  const [openFaq, setOpenFaq] = useState<string | null>(null);
 
   const jumpToOffer = (event: MouseEvent<HTMLAnchorElement>) => {
     const target = document.getElementById('offer');
@@ -52,22 +58,23 @@ export function SponsorsPage() {
         />
 
         <div className="relative mx-auto w-full max-w-[1160px] px-5 py-14 sm:px-6 md:py-20">
-          <h1 className="max-w-3xl text-balance font-display text-display leading-[1.03] tracking-[-0.03em] text-ink">
-            {HERO.title}
-          </h1>
+          <StaggerText
+            as="h1"
+            text={HERO.title}
+            className="max-w-3xl text-balance font-display text-display leading-[1.03] tracking-[-0.03em] text-ink"
+          />
           <p className="mt-5 max-w-2xl text-lead leading-relaxed text-ink-soft">
             {HERO.subline}
           </p>
 
           <div className="mt-8">
-            <a
+            <GlowLink
               href="#offer"
               onClick={jumpToOffer}
-              className={buttonClasses('primary')}
+              icon={<ArrowDown aria-hidden size={13} strokeWidth={2.6} />}
             >
               {HERO.cta}
-              <ArrowDown aria-hidden size={13} strokeWidth={2.6} />
-            </a>
+            </GlowLink>
           </div>
 
           <p className="mt-4 max-w-md text-label leading-relaxed text-muted">
@@ -107,8 +114,9 @@ export function SponsorsPage() {
           title={OFFER.title}
           intro={OFFER.intro}
         >
-          <div className="rounded-card border border-line-strong bg-ink p-6 text-paper shadow-lift md:p-8 dark:border-line dark:bg-sheet dark:text-ink dark:shadow-soft">
-            <div className="flex flex-wrap items-start justify-between gap-5">
+          <GlowBorderCard className="rounded-card">
+            <div className="rounded-card border border-line-strong bg-ink p-6 text-paper shadow-lift md:p-8 dark:border-line dark:bg-sheet dark:text-ink dark:shadow-soft">
+              <div className="flex flex-wrap items-start justify-between gap-5">
               <div className="max-w-sm">
                 <h3 className="font-display text-[1.25rem] leading-snug text-paper dark:text-ink">
                   {OFFER.cardTitle}
@@ -157,7 +165,8 @@ export function SponsorsPage() {
               <ArrowUpRight aria-hidden size={13} strokeWidth={2.6} />
             </a>
             <SponsorEmailFallback />
-          </div>
+            </div>
+          </GlowBorderCard>
 
           <div className="mt-8">
             <p className="font-mono text-label font-bold uppercase tracking-[0.14em] text-muted">
@@ -237,63 +246,22 @@ export function SponsorsPage() {
           intro={
             <>
               {FAQ.introPrefix}{' '}
-              <a
+              <LineHoverLink
                 href={MAILTO_URL}
-                className="break-words text-ink underline decoration-line underline-offset-4 transition-colors hover:decoration-ink"
+                className="break-words text-ink transition-colors"
               >
                 {SPONSOR_EMAIL}
-              </a>
+              </LineHoverLink>
               .
             </>
           }
         >
-          <div className="flex flex-col">
-            {FAQ.items.map((entry) => {
-              const open = openFaq === entry.id;
-              const panelId = `sponsor-faq-panel-${entry.id}`;
-              const buttonId = `sponsor-faq-toggle-${entry.id}`;
-
-              return (
-                <div
-                  key={entry.id}
-                  className="border-t border-line first:border-t-0"
-                >
-                  <h3>
-                    <button
-                      type="button"
-                      id={buttonId}
-                      aria-expanded={open}
-                      aria-controls={panelId}
-                      onClick={() => setOpenFaq(open ? null : entry.id)}
-                      className="flex w-full cursor-pointer list-none items-start justify-between gap-4 py-4 text-left font-medium text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
-                    >
-                      <span>{entry.question}</span>
-                      <Plus
-                        aria-hidden
-                        size={14}
-                        strokeWidth={2}
-                        className={cx(
-                          'mt-1 shrink-0 text-muted transition-transform duration-200',
-                          open && 'rotate-45',
-                        )}
-                      />
-                    </button>
-                  </h3>
-                  <div
-                    id={panelId}
-                    role="region"
-                    aria-labelledby={buttonId}
-                    hidden={!open}
-                    className="max-w-2xl pr-6 pb-4"
-                  >
-                    <p className="text-body leading-relaxed text-ink-soft">
-                      {entry.answer}
-                    </p>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
+          <FaqAccordion
+            items={FAQ.items.map((entry) => ({
+              question: entry.question,
+              answer: entry.answer,
+            }))}
+          />
         </Section>
       </div>
     </main>
@@ -367,9 +335,13 @@ function TodayOnManabi() {
     <p className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-label font-bold uppercase tracking-[0.14em] text-muted">
       <span>{AUDIENCE.statsLabel}</span>
       <span aria-hidden>·</span>
-      <span className="text-ink-soft">{problems} project ideas</span>
+      <span className="text-ink-soft">
+        <StatsCounter value={problems} duration={0.4} suffix=" project ideas" />
+      </span>
       <span aria-hidden>·</span>
-      <span className="text-ink-soft">{fields} fields</span>
+      <span className="text-ink-soft">
+        <StatsCounter value={fields} duration={0.4} suffix=" fields" />
+      </span>
     </p>
   );
 }
@@ -396,9 +368,11 @@ function Section({
           <p className="font-mono text-label font-bold uppercase tracking-[0.18em] text-muted">
             <span className="text-accent">{index}</span> / {label}
           </p>
-          <h2 className="mt-3 text-balance font-display text-[1.75rem] leading-[1.15] tracking-[-0.02em] text-ink">
-            {title}
-          </h2>
+          <StaggerText
+            as="h2"
+            text={title}
+            className="mt-3 text-balance font-display text-[1.75rem] leading-[1.15] tracking-[-0.02em] text-ink"
+          />
           {intro ? (
             <p className="mt-3 text-body leading-relaxed text-ink-soft">{intro}</p>
           ) : null}
