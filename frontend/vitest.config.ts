@@ -14,5 +14,8 @@ export default defineConfig({
     setupFiles: ['./src/test/setup.ts'],
     include: ['src/**/*.test.{ts,tsx}'],
     restoreMocks: true,
+    // Coverage instrumentation makes the userEvent-heavy suites noticeably
+    // slower on shared runners; the default 5s clips them mid-stroke.
+    testTimeout: 15_000,
   },
 });
