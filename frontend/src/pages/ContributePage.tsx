@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { GithubMark } from '@/components/icons/GithubMark';
 import { buttonClasses } from '@/design/primitives';
+import { LineHoverLink } from '@/components/vengeance';
 import { ProsePage, ProseSection } from './staticParts';
 
 const REPO_URL = 'https://github.com/PIYUSH-NEXTGEN/Manabi';
@@ -21,19 +22,22 @@ export function ContributePage() {
         <p>
           Include the source or a link, who the problem affects and why it
           matters, and roughly how big the build is. Send it through the{' '}
-          <Link to="/contact" className="text-ink underline decoration-line underline-offset-4 transition-colors hover:decoration-ink">
+          <LineHoverLink
+            to="/contact"
+            className="text-ink transition-colors"
+          >
             Contact page
-          </Link>{' '}
+          </LineHoverLink>{' '}
           or open an issue in the{' '}
-          <a
+          <LineHoverLink
             href={REPO_URL}
             target="_blank"
             rel="noreferrer"
-            className="inline-flex items-center gap-1.5 text-ink underline decoration-line underline-offset-4 transition-colors hover:decoration-ink"
+            className="inline-flex items-center gap-1.5 text-ink transition-colors"
           >
             <GithubMark size={13} />
             GitHub repository
-          </a>
+          </LineHoverLink>
           . The team reads each one and documents the ideas that fit the catalog.
         </p>
       </ProseSection>

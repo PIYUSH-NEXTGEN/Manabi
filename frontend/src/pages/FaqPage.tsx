@@ -1,7 +1,6 @@
-import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
-import { Plus } from 'lucide-react';
 import { buttonClasses } from '@/design/primitives';
+import { FaqAccordion } from '@/components/vengeance';
 import { ProsePage, ProseSection } from './staticParts';
 
 const linkClass =
@@ -177,7 +176,13 @@ export function FaqPage() {
     >
       {GROUPS.map((group) => (
         <ProseSection key={group.id} id={group.id} title={group.title}>
-          <FaqList items={group.items} />
+          <FaqAccordion
+            allowMultiple
+            items={group.items.map((entry) => ({
+              question: entry.q,
+              answer: entry.a,
+            }))}
+          />
         </ProseSection>
       ))}
 
@@ -190,33 +195,5 @@ export function FaqPage() {
         </Link>
       </div>
     </ProsePage>
-  );
-}
-
-function FaqList({
-  items,
-}: {
-  items: { q: string; a: ReactNode }[];
-}) {
-  return (
-    <div className="flex flex-col">
-      {items.map((entry) => (
-        <details
-          key={entry.q}
-          className="group border-t border-line py-4 first:border-t-0 first:pt-0"
-        >
-          <summary className="flex cursor-pointer list-none items-start justify-between gap-4 [&::-webkit-details-marker]:hidden">
-            <span className="font-medium text-ink">{entry.q}</span>
-            <Plus
-              aria-hidden
-              size={14}
-              strokeWidth={2}
-              className="mt-1 shrink-0 text-muted transition-transform duration-200 group-open:rotate-45"
-            />
-          </summary>
-          <p className="mt-2 pr-6">{entry.a}</p>
-        </details>
-      ))}
-    </div>
   );
 }

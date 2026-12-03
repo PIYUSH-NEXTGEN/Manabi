@@ -1,12 +1,12 @@
 import { Link } from 'react-router-dom';
 import { GithubMark } from '@/components/icons/GithubMark';
 import { buttonClasses } from '@/design/primitives';
+import { LineHoverLink } from '@/components/vengeance';
 import { ProsePage, ProseSection } from './staticParts';
 
 const REPO_URL = 'https://github.com/PIYUSH-NEXTGEN/Manabi';
 
-const linkClass =
-  'text-ink underline decoration-line underline-offset-4 transition-colors hover:decoration-ink';
+const linkClass = 'text-ink transition-colors';
 
 export function AboutPage() {
   return (
@@ -159,7 +159,7 @@ export function AboutPage() {
         <p>
           The code is MIT-licensed and developed in the open. You can read it,
           report a bug, suggest an idea or open an issue in the{' '}
-          <a
+          <LineHoverLink
             href={REPO_URL}
             target="_blank"
             rel="noreferrer"
@@ -167,11 +167,11 @@ export function AboutPage() {
           >
             <GithubMark size={13} />
             GitHub repository
-          </a>
+          </LineHoverLink>
           . The{' '}
-          <Link to="/contribute" className={linkClass}>
+          <LineHoverLink to="/contribute" className={linkClass}>
             Contribute page
-          </Link>{' '}
+          </LineHoverLink>{' '}
           covers the ways to get involved.
         </p>
       </ProseSection>
@@ -182,9 +182,9 @@ export function AboutPage() {
           dashboard or Ask MANABI, and starring projects need a GitHub account.
           Your GitHub token stays on the server and is never sent to the
           browser. Chat messages are not saved. The{' '}
-          <Link to="/privacy" className={linkClass}>
+          <LineHoverLink to="/privacy" className={linkClass}>
             Privacy page
-          </Link>{' '}
+          </LineHoverLink>{' '}
           lists everything that is stored.
         </p>
       </ProseSection>

@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { StaggerText } from '@/components/vengeance';
 
 interface ProsePageProps {
   kicker?: string;
@@ -14,9 +15,11 @@ export function ProsePage({ kicker, title, intro, children }: ProsePageProps) {
         {kicker ? (
           <p className="text-sm font-medium text-muted">{kicker}</p>
         ) : null}
-        <h1 className="mt-2 text-balance font-display text-display leading-[1.05] text-ink">
-          {title}
-        </h1>
+        <StaggerText
+          as="h1"
+          text={title}
+          className="mt-2 text-balance font-display text-display leading-[1.05] text-ink"
+        />
         {intro ? (
           <p className="mt-5 max-w-2xl text-lead leading-relaxed text-ink-soft">
             {intro}
@@ -37,9 +40,11 @@ interface ProseSectionProps {
 export function ProseSection({ id, title, children }: ProseSectionProps) {
   return (
     <section id={id} className="scroll-mt-24 border-t border-line pt-8">
-      <h2 className="font-display text-[1.375rem] leading-snug text-ink">
-        {title}
-      </h2>
+      <StaggerText
+        as="h2"
+        text={title}
+        className="font-display text-[1.375rem] leading-snug text-ink"
+      />
       <div className="mt-3 flex flex-col gap-3 text-body leading-relaxed text-ink-soft">
         {children}
       </div>

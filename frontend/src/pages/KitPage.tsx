@@ -1,6 +1,8 @@
 import { useState, type ReactNode } from 'react';
+import { ArrowRight } from 'lucide-react';
 import {
   Button,
+  buttonClasses,
   Dialog,
   IndexCard,
   Input,
@@ -12,6 +14,23 @@ import {
   useToast,
   type StampTone,
 } from '@/design/primitives';
+import {
+  AsciiGlitchLink,
+  CopyButton,
+  EmptyState,
+  FaqAccordion,
+  FlipText,
+  GlowBorderCard,
+  GlowLink,
+  HighlightGrid,
+  InteractiveLink,
+  LineHoverLink,
+  MagneticButton,
+  PixelatedImageTrail,
+  StaggerText,
+  StatsCounter,
+  TapReveal,
+} from '@/components/vengeance';
 
 const STAMP_TONES: StampTone[] = [
   'open',
@@ -24,6 +43,7 @@ const STAMP_TONES: StampTone[] = [
 ];
 
 const MARQUEE_ITEMS = ['Source one', 'Source two', 'Source three', 'Source four'];
+const TRAIL_IMAGES = ['/ansimuz.png', '/footer.webp'];
 
 function Section({
   title,
@@ -45,6 +65,7 @@ function Section({
 export function KitPage() {
   const pushToast = useToast();
   const [name, setName] = useState('');
+  const [track, setTrack] = useState('learning');
 
   return (
     <main className="mx-auto flex w-[min(960px,92vw)] flex-col gap-10 py-10">
@@ -52,7 +73,11 @@ export function KitPage() {
         <p className="font-mono text-label font-bold uppercase tracking-[0.14em] text-muted">
           Design system / dawn editorial
         </p>
-        <h1 className="font-display text-display leading-[1.02] tracking-[-0.03em]">MANABI /_kit</h1>
+        <StaggerText
+          as="h1"
+          text="MANABI /_kit"
+          className="font-display text-display leading-[1.02] tracking-[-0.03em]"
+        />
       </header>
 
       <Section title="Button">
@@ -97,19 +122,128 @@ export function KitPage() {
 
       <Section title="IndexCard">
         <div className="grid gap-6 md:grid-cols-2">
-          <IndexCard
-            sourceId="SIH26017"
-            field="web-dev"
-            title="Crop disease triage"
-            summary="Sample card for the design kit. Real cards come from the API."
-            difficulty="beginner"
+          <GlowBorderCard className="rounded-card">
+            <IndexCard
+              sourceId="SIH26017"
+              field="web-dev"
+              title="Crop disease triage"
+              summary="Sample card for the design kit. Real cards come from the API."
+              difficulty="beginner"
+            />
+          </GlowBorderCard>
+          <GlowBorderCard className="rounded-card" animationDuration={11}>
+            <IndexCard
+              sourceId="OGDC-04"
+              field="aiml"
+              title="Ambulance ETA board"
+              difficulty="intermediate"
+            />
+          </GlowBorderCard>
+        </div>
+      </Section>
+
+      <Section title="Vengeance motion">
+        <div className="flex flex-wrap items-center gap-6">
+          <StaggerText
+            as="p"
+            text="Motion, without the weight."
+            className="font-display text-[1.25rem] text-ink"
           />
-          <IndexCard
-            sourceId="OGDC-04"
-            field="aiml"
-            title="Ambulance ETA board"
-            difficulty="intermediate"
+          <FlipText
+            text="KIT"
+            className="font-display text-[2rem] leading-none tracking-[-0.03em] text-accent"
           />
+          <span className="font-display text-[1.5rem] text-ink">
+            <StatsCounter value={1250} suffix="+" duration={0.6} />
+          </span>
+        </div>
+        <div className="max-w-xl">
+          <HighlightGrid
+            label="Sample tracks"
+            columns={3}
+            items={[
+              { id: 'resume', label: 'Resume', meta: '12 briefs', active: track === 'resume', onSelect: () => setTrack('resume') },
+              { id: 'hackathon', label: 'Hackathon', meta: '08 briefs', active: track === 'hackathon', onSelect: () => setTrack('hackathon') },
+              { id: 'learning', label: 'Learning', meta: '16 briefs', active: track === 'learning', onSelect: () => setTrack('learning') },
+            ]}
+          />
+        </div>
+      </Section>
+
+      <Section title="Vengeance actions">
+        <div className="flex flex-wrap items-center gap-4">
+          <MagneticButton className={buttonClasses('primary')}>
+            Magnetic primary
+          </MagneticButton>
+          <InteractiveLink href="/problems" tone="outline">
+            Interactive link
+          </InteractiveLink>
+          <GlowLink href="/sponsors" icon={<ArrowRight aria-hidden size={14} strokeWidth={2.4} />}>
+            Glow link
+          </GlowLink>
+          <AsciiGlitchLink
+            href="/problems"
+            text="ASCII ripple"
+            className="font-mono text-label font-bold uppercase tracking-[0.14em] text-ink"
+          />
+        </div>
+        <div className="flex flex-wrap items-center gap-4">
+          <span className="rounded-full border border-line bg-sheet px-4 py-2 font-mono text-label">
+            npm run dev
+          </span>
+          <CopyButton value="npm run dev" label="dev command" />
+          <LineHoverLink href="/problems" className="text-body font-semibold text-ink">
+            Browse the board
+          </LineHoverLink>
+        </div>
+        <FaqAccordion
+          items={[
+            {
+              question: 'Does the accordion move focus?',
+              answer:
+                'No. It keeps the trigger in place and only reveals the answer, so keyboard users never lose their spot.',
+            },
+            {
+              question: 'Does the line link work externally?',
+              answer: 'Yes. The same underline treatment works for internal and external URLs.',
+            },
+          ]}
+          className="max-w-xl"
+        />
+      </Section>
+
+      <Section title="Empty state">
+        <EmptyState
+          role="note"
+          title="Nothing here yet"
+          description="A quiet placeholder for lists that have no records."
+          className="max-w-xl"
+        />
+      </Section>
+
+      <Section title="Tap reveal">
+        <TapReveal className="max-w-xl" label="Tap to reveal the note">
+          <p className="font-mono text-label font-bold uppercase tracking-[0.16em] text-muted">
+            Sealed note
+          </p>
+          <p className="mt-2 text-body leading-relaxed text-ink">
+            The pixel field dissolves from the point you tap, then leaves the
+            content in place with a quiet way to seal it again.
+          </p>
+        </TapReveal>
+      </Section>
+
+      <Section title="Pixelated image trail">
+        <div className="relative h-44 overflow-hidden rounded-card border border-line bg-tint/40">
+          <PixelatedImageTrail
+            images={TRAIL_IMAGES}
+            imageSize={110}
+            spawnThreshold={44}
+            smoothing={0.24}
+          />
+          <p className="relative z-10 max-w-xs p-5 font-mono text-label font-bold uppercase tracking-[0.14em] text-muted">
+            Move the pointer across this panel
+          </p>
         </div>
       </Section>
 

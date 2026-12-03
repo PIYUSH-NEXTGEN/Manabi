@@ -1,6 +1,7 @@
 import { ArrowUpRight } from 'lucide-react';
 import { GithubMark } from '@/components/icons/GithubMark';
 import { buttonClasses } from '@/design/primitives';
+import { CopyButton, LineHoverLink } from '@/components/vengeance';
 import { CONTACT_EMAIL } from '@/lib/contact';
 import { ProsePage, ProseSection } from './staticParts';
 
@@ -16,8 +17,7 @@ const INCLUDED = [
   'For verification errors, the error code and message from the response. Remove tokens, cookies and personal data first.',
 ];
 
-const linkClass =
-  'text-ink underline decoration-line underline-offset-4 transition-colors hover:decoration-ink';
+const linkClass = 'text-ink transition-colors';
 
 export function ContactPage() {
   return (
@@ -53,7 +53,10 @@ export function ContactPage() {
               Use email for account data, deletion requests, security reports,
               or anything you would rather not post publicly.
             </p>
-            <p className="break-all font-medium text-ink">{CONTACT_EMAIL}</p>
+            <div className="flex items-center gap-2">
+              <p className="break-all font-medium text-ink">{CONTACT_EMAIL}</p>
+              <CopyButton value={CONTACT_EMAIL} label="contact email" />
+            </div>
             <div>
               <a
                 href={`mailto:${CONTACT_EMAIL}`}
@@ -107,9 +110,9 @@ export function ContactPage() {
           first, and the issues already accepted.
         </p>
         <p>
-          <a href={SECURITY_URL} className={linkClass}>
+          <LineHoverLink href={SECURITY_URL} className={linkClass}>
             Read the security policy
-          </a>
+          </LineHoverLink>
         </p>
       </ProseSection>
 
