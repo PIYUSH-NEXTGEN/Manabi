@@ -167,8 +167,10 @@ def test_stale_person_stays_in_total_but_not_online(client, db_session: Session)
     assert res.json() == {"online": 1, "total": 2}
 
 
-def test_legacy_anonymous_devices_keep_the_public_all_time_total(db_session: Session):
-    """The homepage total stays continuous even though legacy rows are not online."""
+def test_legacy_anonymous_devices_count_online_and_in_the_public_total(
+    db_session: Session,
+):
+    """Legacy rows have no cookie or account, but they are still people online."""
     db_session.add_all(
         [
             Visitor(visitor_id="legacy-device-1"),
@@ -177,7 +179,7 @@ def test_legacy_anonymous_devices_keep_the_public_all_time_total(db_session: Ses
     )
     db_session.commit()
     totals = visitors._totals(db_session, _utcnow())
-    assert totals.online == 0
+    assert totals.online == 2
     assert totals.total == 2
 
 

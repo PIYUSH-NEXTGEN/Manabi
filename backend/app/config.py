@@ -139,11 +139,9 @@ class Settings(BaseSettings):
     ALERT_WEBHOOK_URL: str = ""
     ALERT_MIN_INTERVAL_SECONDS: int = 60
     # Anonymous presence heartbeat: a browser pings once a minute, and a
-    # visitor counts as online while last_seen is inside this window.
+    # visitor counts as online while last_seen is inside this window. The
+    # public line and the dashboard's "Active now" card share it.
     PRESENCE_ONLINE_WINDOW_SECONDS: int = 300
-    # The admin dashboard's "Active now" card uses a wider window so a reader
-    # sees meaningful traffic instead of the handful of tabs currently open.
-    PRESENCE_ACTIVE_WINDOW_SECONDS: int = 1800
     # Shared secret the Cloudflare Pages proxy sends as `x-manabi-proxy`.
     # When set, the backend trusts the forwarded client address (and country);
     # empty keeps the proxy-validated peer address.

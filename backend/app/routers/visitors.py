@@ -70,8 +70,10 @@ def _record_activity(db, visitor_id: str, day, day_timezone: str = "IST") -> Non
 
 
 def _people_key():
-    """One key per person: account first, then cookie; legacy devices excluded."""
-    return func.coalesce(cast(Visitor.user_id, String), Visitor.cookie_id)
+    """One key per online person: account first, then cookie, then legacy row."""
+    return func.coalesce(
+        cast(Visitor.user_id, String), Visitor.cookie_id, Visitor.visitor_id
+    )
 
 
 def _without_internal(stmt, internal_ids: set[int]):
@@ -86,11 +88,12 @@ def _totals(db, now: datetime) -> schemas.PresenceOut:
     window = max(1, int(get_settings().PRESENCE_ONLINE_WINDOW_SECONDS))
     cutoff = now - timedelta(seconds=window)
     internal = internal_user_ids(db)
-    online_stmt = _without_internal(
+    # Live presence is a public, self-inclusive count: the reader is one of the
+    # people online, so staff are not removed here.
+    online_stmt = (
         select(func.count(func.distinct(_people_key())))
         .select_from(Visitor)
-        .where(Visitor.last_seen >= cutoff),
-        internal,
+        .where(Visitor.last_seen >= cutoff)
     )
     # The public all-time figure stays a unique-visitor count for continuity:
     # every historical device row counts once. The dashboard's people totals
