@@ -2,9 +2,10 @@ import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { Check, Plus } from 'lucide-react';
 import { X_URL } from '@/lib/socials';
-import { SPONSOR_PRICE } from '@/pages/sponsors/sponsorContent';
+import { SPONSORS } from '@/lib/sponsors';
+import { SPONSOR_PRICE, SPONSOR_SLOTS } from '@/pages/sponsors/sponsorContent';
 
-const SLOT_COUNT = 5;
+const SLOT_COUNT = SPONSOR_SLOTS;
 
 const PERKS: { id: string; content: ReactNode }[] = [
   {
@@ -29,44 +30,14 @@ const PERKS: { id: string; content: ReactNode }[] = [
     ),
   },
   {
-    id: 'price',
-    content: `Founding sponsor price: ${SPONSOR_PRICE}/month`,
-  },
-  {
     id: 'project',
     content: 'Suggest your own project - it will be featured on the MANABI projects page',
   },
 ];
 
-// Sponsors appear in slot order. Add one here and its tile shows the sponsor's
-// icon and name; clicking it opens the sponsor's website.
-type Sponsor = {
-  name: string;
-  href: string;
-  /** Path or URL to the sponsor's icon. Falls back to their initial. */
-  icon?: string;
-  /** One or two lines about the sponsor's product, shown under the block. */
-  blurb?: string;
-};
-
-const SPONSORS: Sponsor[] = [
-  {
-    name: 'ANSIMUZ',
-    href: 'https://ansimuz.is-a.software/',
-    icon: '/ansimuz.png',
-  },
-];
-
+// Sponsors appear in slot order. Add one in `@/lib/sponsors` and its tile shows
+// the sponsor's icon and name; clicking it opens the sponsor's website.
 export function Sponsors() {
-  const remaining = SLOT_COUNT - SPONSORS.length;
-
-  const status =
-    remaining === 0
-      ? 'All five slots are taken.'
-      : remaining === SLOT_COUNT
-        ? 'Five slots. All open right now.'
-        : `${remaining} of five slots open.`;
-
   return (
     <section
       aria-labelledby="sponsors-heading"
@@ -93,17 +64,11 @@ export function Sponsors() {
             Sponsors.
           </h2>
           <p className="mt-4 text-body leading-relaxed text-ink-soft">
-            MANABI is free to use, and it stays that way with help from the
-            people and teams who back it. Their icon and name sit right here,
-            and clicking one opens their website.
+            MANABI is free to use, and it stays that way.
           </p>
         </div>
 
-        <p className="mt-9 font-mono text-label font-bold uppercase tracking-[0.16em] text-muted">
-          {status}
-        </p>
-
-        <ul className="mt-6 grid max-w-4xl grid-cols-2 gap-6 sm:grid-cols-3 sm:gap-7 lg:grid-cols-5 lg:gap-8">
+        <ul className="mt-9 grid max-w-4xl grid-cols-2 gap-6 sm:grid-cols-3 sm:gap-7 lg:grid-cols-5 lg:gap-8">
           {Array.from({ length: SLOT_COUNT }, (_, index) => {
             const sponsor = SPONSORS[index];
 
