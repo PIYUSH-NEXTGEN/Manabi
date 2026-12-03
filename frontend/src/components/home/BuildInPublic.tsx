@@ -1,6 +1,4 @@
-import { Link } from 'react-router-dom';
 import { motion } from 'motion/react';
-import { ArrowUpRight } from 'lucide-react';
 import { EASE_SNAP, slideUpReveal } from '@/design/motion';
 
 const POINTS = [
