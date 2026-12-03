@@ -561,6 +561,21 @@ export interface components {
             page_views: number;
             /** New Users */
             new_users: number;
+            /**
+             * Viewers
+             * @default 0
+             */
+            viewers: number;
+            /**
+             * New Viewers
+             * @default 0
+             */
+            new_viewers: number;
+            /**
+             * Returning Viewers
+             * @default 0
+             */
+            returning_viewers: number;
         };
         /** AdminAnalyticsOut */
         AdminAnalyticsOut: {
@@ -586,6 +601,96 @@ export interface components {
             top_pages: components["schemas"]["AdminAnalyticsPage"][];
             /** Top Pages Total */
             top_pages_total: number;
+            /**
+             * Visitors Who Viewed
+             * @default 0
+             */
+            visitors_who_viewed: number;
+            /**
+             * New Viewers
+             * @default 0
+             */
+            new_viewers: number;
+            /**
+             * Returning Viewers
+             * @default 0
+             */
+            returning_viewers: number;
+            /**
+             * All Time People
+             * @default 0
+             */
+            all_time_people: number;
+            /**
+             * Legacy Devices
+             * @default 0
+             */
+            legacy_devices: number;
+            /**
+             * Active Window Minutes
+             * @default 30
+             */
+            active_window_minutes: number;
+            /**
+             * Include Internal
+             * @default false
+             */
+            include_internal: boolean;
+            /**
+             * Event Views
+             * @default 0
+             */
+            event_views: number;
+            /**
+             * Visits
+             * @default 0
+             */
+            visits: number;
+            /**
+             * Pages Per Viewer
+             * @default 0
+             */
+            pages_per_viewer: number;
+            /**
+             * Pages Per Visit
+             * @default 0
+             */
+            pages_per_visit: number;
+            /**
+             * Active Days Per Viewer
+             * @default 0
+             */
+            active_days_per_viewer: number;
+            /**
+             * Single Page Viewers
+             * @default 0
+             */
+            single_page_viewers: number;
+            /**
+             * Bounce Rate
+             * @default 0
+             */
+            bounce_rate: number;
+            /**
+             * Viewers 1 Page
+             * @default 0
+             */
+            viewers_1_page: number;
+            /**
+             * Viewers 2 4 Pages
+             * @default 0
+             */
+            viewers_2_4_pages: number;
+            /**
+             * Viewers 5 9 Pages
+             * @default 0
+             */
+            viewers_5_9_pages: number;
+            /**
+             * Viewers 10 Plus Pages
+             * @default 0
+             */
+            viewers_10_plus_pages: number;
             /** Online Users */
             online_users: number;
             /** Signed In Visitors */
@@ -886,11 +991,17 @@ export interface components {
         };
         /**
          * PageViewIn
-         * @description Route path to count. No visitor identifier is sent or stored.
+         * @description Route path to count.
+         *
+         *     `visitor_id` is optional: the server prefers the signed cookie, then this
+         *     legacy localStorage id, then mints one. The resolved id is stored on the
+         *     per-view event, never exposed.
          */
         PageViewIn: {
             /** Path */
             path: string;
+            /** Visitor Id */
+            visitor_id?: string | null;
         };
         /**
          * PitchBeat
@@ -2215,6 +2326,7 @@ export interface operations {
             query?: {
                 period?: "day" | "week" | "month" | "all";
                 page_limit?: number;
+                include_internal?: boolean;
             };
             header?: never;
             path?: never;

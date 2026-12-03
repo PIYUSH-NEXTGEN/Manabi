@@ -8,11 +8,12 @@ import {
 export function useAdminAnalytics(
   period: AdminAnalyticsOut['period'],
   pageLimit: number,
+  includeInternal = false,
   enabled = true,
 ) {
   return useQuery<AdminAnalyticsOut, ApiError>({
-    queryKey: ['admin', 'analytics', period, pageLimit],
-    queryFn: () => getAdminAnalytics(period, pageLimit),
+    queryKey: ['admin', 'analytics', period, pageLimit, includeInternal],
+    queryFn: () => getAdminAnalytics(period, pageLimit, includeInternal),
     enabled,
     retry: false,
     refetchInterval: period === 'all' ? 60_000 : 10_000,

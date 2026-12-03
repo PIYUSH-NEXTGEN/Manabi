@@ -1277,6 +1277,16 @@
               "default": 50,
               "title": "Page Limit"
             }
+          },
+          {
+            "name": "include_internal",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false,
+              "title": "Include Internal"
+            }
           }
         ],
         "responses": {
@@ -1618,6 +1628,21 @@
           "new_users": {
             "type": "integer",
             "title": "New Users"
+          },
+          "viewers": {
+            "type": "integer",
+            "title": "Viewers",
+            "default": 0
+          },
+          "new_viewers": {
+            "type": "integer",
+            "title": "New Viewers",
+            "default": 0
+          },
+          "returning_viewers": {
+            "type": "integer",
+            "title": "Returning Viewers",
+            "default": 0
           }
         },
         "type": "object",
@@ -1683,6 +1708,96 @@
           "top_pages_total": {
             "type": "integer",
             "title": "Top Pages Total"
+          },
+          "visitors_who_viewed": {
+            "type": "integer",
+            "title": "Visitors Who Viewed",
+            "default": 0
+          },
+          "new_viewers": {
+            "type": "integer",
+            "title": "New Viewers",
+            "default": 0
+          },
+          "returning_viewers": {
+            "type": "integer",
+            "title": "Returning Viewers",
+            "default": 0
+          },
+          "all_time_people": {
+            "type": "integer",
+            "title": "All Time People",
+            "default": 0
+          },
+          "legacy_devices": {
+            "type": "integer",
+            "title": "Legacy Devices",
+            "default": 0
+          },
+          "active_window_minutes": {
+            "type": "integer",
+            "title": "Active Window Minutes",
+            "default": 30
+          },
+          "include_internal": {
+            "type": "boolean",
+            "title": "Include Internal",
+            "default": false
+          },
+          "event_views": {
+            "type": "integer",
+            "title": "Event Views",
+            "default": 0
+          },
+          "visits": {
+            "type": "integer",
+            "title": "Visits",
+            "default": 0
+          },
+          "pages_per_viewer": {
+            "type": "number",
+            "title": "Pages Per Viewer",
+            "default": 0
+          },
+          "pages_per_visit": {
+            "type": "number",
+            "title": "Pages Per Visit",
+            "default": 0
+          },
+          "active_days_per_viewer": {
+            "type": "number",
+            "title": "Active Days Per Viewer",
+            "default": 0
+          },
+          "single_page_viewers": {
+            "type": "integer",
+            "title": "Single Page Viewers",
+            "default": 0
+          },
+          "bounce_rate": {
+            "type": "number",
+            "title": "Bounce Rate",
+            "default": 0
+          },
+          "viewers_1_page": {
+            "type": "integer",
+            "title": "Viewers 1 Page",
+            "default": 0
+          },
+          "viewers_2_4_pages": {
+            "type": "integer",
+            "title": "Viewers 2 4 Pages",
+            "default": 0
+          },
+          "viewers_5_9_pages": {
+            "type": "integer",
+            "title": "Viewers 5 9 Pages",
+            "default": 0
+          },
+          "viewers_10_plus_pages": {
+            "type": "integer",
+            "title": "Viewers 10 Plus Pages",
+            "default": 0
           },
           "online_users": {
             "type": "integer",
@@ -2572,6 +2687,20 @@
             "minLength": 1,
             "pattern": "^/",
             "title": "Path"
+          },
+          "visitor_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64,
+                "minLength": 16,
+                "pattern": "^[A-Za-z0-9_-]+$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Visitor Id"
           }
         },
         "type": "object",
@@ -2579,7 +2708,7 @@
           "path"
         ],
         "title": "PageViewIn",
-        "description": "Route path to count. No visitor identifier is sent or stored."
+        "description": "Route path to count.\n\n`visitor_id` is optional: the server prefers the signed cookie, then this\nlegacy localStorage id, then mints one. The resolved id is stored on the\nper-view event, never exposed."
       },
       "PitchBeat": {
         "properties": {

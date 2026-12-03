@@ -21,6 +21,8 @@
 interface Env {
   /** Render API origin, e.g. https://manabi-yu9f.onrender.com */
   API_ORIGIN?: string;
+  /** Shared secret the API uses to trust the forwarded client address. */
+  PROXY_SECRET?: string;
 }
 
 const DEFAULT_API_ORIGIN = 'https://manabi-yu9f.onrender.com';
@@ -65,7 +67,10 @@ export const onRequest = async ({
     if (hit) return hit;
   }
 
-  const upstream = await fetch(`${origin}${incoming.pathname}${incoming.search}`, buildInit(request));
+  const upstream = await fetch(
+    `${origin}${incoming.pathname}${incoming.search}`,
+    buildInit(request, env),
+  );
 
   const responseHeaders = new Headers(upstream.headers);
   // The runtime may have decompressed the body, so the original encoding and
@@ -98,7 +103,7 @@ export const onRequest = async ({
   return cacheable_response;
 };
 
-function buildInit(request: Request): RequestInit {
+function buildInit(request: Request, env: Env): RequestInit {
   const headers = new Headers(request.headers);
   headers.delete('host');
   // Preserve the end-user address so per-IP rate limits see real clients
@@ -106,6 +111,11 @@ function buildInit(request: Request): RequestInit {
   const clientIp = request.headers.get('cf-connecting-ip');
   if (clientIp) headers.set('x-forwarded-for', clientIp);
   headers.set('x-forwarded-proto', 'https');
+  // Only this Function can present the secret; strip any client-supplied value
+  // when no secret is configured so the API never trusts a spoofed address.
+  const proxySecret = (env.PROXY_SECRET || '').trim();
+  if (proxySecret) headers.set('x-manabi-proxy', proxySecret);
+  else headers.delete('x-manabi-proxy');
 
   const bodyAllowed = request.method !== 'GET' && request.method !== 'HEAD';
   return {

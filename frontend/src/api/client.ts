@@ -221,10 +221,14 @@ export function getStats(): Promise<StatsOut> {
 export function getAdminAnalytics(
   period: AdminAnalyticsOut['period'],
   pageLimit: number,
+  includeInternal = false,
 ): Promise<AdminAnalyticsOut> {
-  return apiFetch<AdminAnalyticsOut>(
-    `/api/admin/analytics?period=${encodeURIComponent(period)}&page_limit=${pageLimit}`,
-  );
+  const params = new URLSearchParams({
+    period,
+    page_limit: String(pageLimit),
+    include_internal: String(includeInternal),
+  });
+  return apiFetch<AdminAnalyticsOut>(`/api/admin/analytics?${params}`);
 }
 
 export function sendHeartbeat(
@@ -238,10 +242,13 @@ export function sendHeartbeat(
 }
 
 /** Counts one view of a route. Nothing is returned or shown to the user. */
-export function recordPageview(path: string): Promise<void> {
+export function recordPageview(
+  path: string,
+  visitorId?: string,
+): Promise<void> {
   return apiFetch<void>('/api/views', {
     method: 'POST',
-    body: JSON.stringify({ path }),
+    body: JSON.stringify({ path, ...(visitorId ? { visitor_id: visitorId } : {}) }),
     keepalive: true,
   });
 }

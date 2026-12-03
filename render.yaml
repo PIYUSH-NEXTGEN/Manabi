@@ -21,6 +21,11 @@ services:
       # platform's actual range before relying on per-IP login limits.
       - key: FORWARDED_ALLOW_IPS
         value: "10.0.0.0/8,127.0.0.1,::1"
+      # Shared secret the Cloudflare Pages Function sends as `x-manabi-proxy`.
+      # When set, per-IP limits see the real client address instead of one
+      # shared Cloudflare egress address. Must match PROXY_SECRET in Pages.
+      - key: PROXY_SHARED_SECRET
+        sync: false
       - key: BASE_URL
         sync: false # set to https://<your-service>.onrender.com after first deploy
       - key: FRONTEND_URL

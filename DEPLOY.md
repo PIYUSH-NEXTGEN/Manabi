@@ -66,6 +66,7 @@ Create a Pages project connected to this repository and set:
 | `VITE_API_BASE_URL` | Empty. API calls stay relative and go through the proxy below. |
 | `VITE_USE_MOCKS` | `false` |
 | `API_ORIGIN` | `https://<your-service>.onrender.com` (no trailing slash) |
+| `PROXY_SECRET` | Shared secret, identical to the API's `PROXY_SHARED_SECRET`. Lets the API trust `CF-Connecting-IP` for per-IP limits. Optional but recommended. |
 
 `frontend/functions/api/[[path]].ts` is a Pages Function that forwards every
 `/api/*` request to `API_ORIGIN`. The site and the API therefore share the
@@ -214,6 +215,7 @@ Platform/build variables:
 | `PYTHON_VERSION` | Render | No | `3.12.7`. |
 | `NODE_VERSION` | Cloudflare Pages | No | `22.13.0`; keep in sync with `.node-version`. Render never builds the frontend, so it needs no Node pin. |
 | `FORWARDED_ALLOW_IPS` | Proxied hosts | No | Uvicorn trusted proxy CIDRs. Defaults to loopback only; see section 6. Behind Cloudflare, requests reach Render from Cloudflare egress IPs (or the Pages proxy), so per-IP limits may bucket together until this is set to the real proxy range. |
+| `PROXY_SHARED_SECRET` | Proxied hosts | No | Must match `PROXY_SECRET` in Cloudflare Pages. When set, the API trusts `CF-Connecting-IP` (and `CF-IPCountry`) only from a request carrying the secret, so per-IP limits see real clients without trusting spoofed headers. |
 | `VITE_USE_MOCKS` | Build | No | Must be `false` in production. |
 | `VITE_API_BASE_URL` | Build | No | Backend origin for a split deploy, e.g. `https://manabi.onrender.com`. Empty keeps relative `/api/...` calls. |
 | `VITE_CONTACT_EMAIL` | Build | No | Public contact address. |
