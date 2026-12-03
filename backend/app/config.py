@@ -141,6 +141,13 @@ class Settings(BaseSettings):
     # Anonymous presence heartbeat: a browser pings once a minute, and a
     # visitor counts as online while last_seen is inside this window.
     PRESENCE_ONLINE_WINDOW_SECONDS: int = 300
+    # The admin dashboard's "Active now" card uses a wider window so a reader
+    # sees meaningful traffic instead of the handful of tabs currently open.
+    PRESENCE_ACTIVE_WINDOW_SECONDS: int = 1800
+    # Shared secret the Cloudflare Pages proxy sends as `x-manabi-proxy`.
+    # When set, the backend trusts the forwarded client address (and country);
+    # empty keeps the proxy-validated peer address.
+    PROXY_SHARED_SECRET: str = ""
     # Per-visitor cap: two updates a minute leaves room for focus refetches.
     PRESENCE_RATE_LIMIT_PER_HOUR: int = 120
     # Per-IP cap is deliberately generous: a campus or office NAT can hold many

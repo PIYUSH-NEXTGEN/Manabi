@@ -6,6 +6,8 @@
 - Owner/admin-only fields in ProjectOut never appear for anyone else.
 """
 
+from sqlalchemy import func, select
+
 from app.config import get_settings
 from app.models import Project, User, VERIFICATION_VERIFIED
 
@@ -25,6 +27,26 @@ def admin_github_ids() -> set[int]:
         if part.isdigit() and int(part) > 0:
             ids.add(int(part))
     return ids
+
+
+def internal_user_ids(db) -> set[int]:
+    """Database ids of configured admins, for excluding staff from analytics.
+
+    Numeric GitHub ids win whenever configured. The username list is only a
+    development fallback, matching ``is_admin``. Anonymous staff devices cannot
+    be identified and stay in the counts.
+    """
+    ids = admin_github_ids()
+    if ids:
+        stmt = select(User.id).where(User.github_id.in_(ids))
+        return set(db.scalars(stmt).all())
+    if get_settings().APP_ENV == "production":
+        return set()
+    usernames = admin_usernames()
+    if not usernames:
+        return set()
+    stmt = select(User.id).where(func.lower(User.username).in_(usernames))
+    return set(db.scalars(stmt).all())
 
 
 def is_admin(user: User | None) -> bool:
