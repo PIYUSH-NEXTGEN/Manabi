@@ -72,11 +72,9 @@ export function Hero() {
             className="hero-sub mx-auto mt-7 max-w-2xl text-balance text-lead leading-relaxed font-medium text-ink/85"
           >
             <p>
-              Tired of searching for the project to build? MANABI gives you
-              quality projects worth building. Pick a problem, build your
-              solution, connect your GitHub repo. Whether you're learning,
-              building resume, preparing for hackathons, find something worth
-              building with MANABI.
+              Tired of searching for project idea to build? MANABI gives you
+              quality projects ideas. Whether you're learning, building resume,
+              preparing for hackathons.
             </p>
           </motion.div>
 
