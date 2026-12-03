@@ -124,8 +124,8 @@ function PresenceLine() {
       </span>
       <span>
         {total == null
-          ? 'Unique visitors'
-          : `${total.toLocaleString()} unique visitors`}
+          ? 'All-time visitors'
+          : `${total.toLocaleString()} all-time visitors`}
       </span>
     </p>
   );

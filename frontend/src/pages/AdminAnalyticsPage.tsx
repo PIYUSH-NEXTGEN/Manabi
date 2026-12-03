@@ -19,6 +19,7 @@ import {
   Gauge,
   Info,
   GitPullRequest,
+  MousePointerClick,
   RefreshCw,
   RotateCcw,
   ShieldCheck,
@@ -64,8 +65,8 @@ const METRICS: {
   },
   {
     key: 'unique_visitors',
-    label: 'Visitors',
-    short: 'Visitors',
+    label: 'Active devices',
+    short: 'Devices',
     icon: UsersRound,
     color: 'color-mix(in srgb, var(--color-sky-strong) 55%, var(--color-ink))',
   },
@@ -89,6 +90,19 @@ const entranceEase = [0.22, 1, 0.36, 1] as const;
 
 const integer = (value: number) => numberFormat.format(value);
 const percent = (value: number) => `${percentFormat.format(value)}%`;
+
+function InfoHint({ text }: { text: string }) {
+  return (
+    <button
+      type="button"
+      aria-label={text}
+      title={text}
+      className="grid size-4 shrink-0 place-items-center rounded-full border border-line text-[0.5625rem] font-bold leading-none text-muted transition-colors hover:border-ink/30 hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+    >
+      i
+    </button>
+  );
+}
 
 function formatBucket(label: string, period: Period, long = false): string {
   if (period === 'month' || period === 'all') {
@@ -299,6 +313,7 @@ function KpiCard({
   label,
   value,
   note,
+  info,
   values,
   color = 'var(--color-accent)',
   index,
@@ -308,6 +323,7 @@ function KpiCard({
   label: string;
   value: number;
   note: string;
+  info?: string;
   values?: number[];
   color?: string;
   index: number;
@@ -339,6 +355,7 @@ function KpiCard({
             </span>
           ) : null}
           {label}
+          {info ? <InfoHint text={info} /> : null}
         </p>
         <motion.p
           key={value}
@@ -370,19 +387,25 @@ function AudiencePanel({
   current,
   signedInVisitors,
   anonymousVisitors,
+  allTimePeople,
   allTimeVisitors,
+  legacyDevices,
   reducedMotion,
 }: {
   current: AdminAnalyticsBucket;
   signedInVisitors: number;
   anonymousVisitors: number;
+  allTimePeople: number;
   allTimeVisitors: number;
+  legacyDevices: number;
   reducedMotion: boolean;
 }) {
-  const unique = current.unique_visitors;
-  const returningShare = unique ? (current.returning_visitors / unique) * 100 : 0;
-  const newShare = unique ? 100 - returningShare : 0;
-  const pagesPerVisitor = unique ? current.page_views / unique : 0;
+  const viewers = current.viewers;
+  const returningShare = viewers
+    ? (current.returning_viewers / viewers) * 100
+    : 0;
+  const newShare = viewers ? 100 - returningShare : 0;
+  const pagesPerVisitor = viewers ? current.page_views / viewers : 0;
 
   return (
     <motion.section
@@ -404,7 +427,7 @@ function AudiencePanel({
       </div>
 
       <div className="mt-5 flex h-3 overflow-hidden rounded-full bg-tint">
-        {unique ? (
+        {viewers ? (
           <>
             <motion.span
               initial={reducedMotion ? false : { width: 0 }}
@@ -427,9 +450,10 @@ function AudiencePanel({
           <span className="flex items-center gap-2 text-[0.75rem] font-medium text-ink-soft">
             <span className="size-2 rounded-full bg-ink" aria-hidden="true" />
             New
+            <InfoHint text="Viewers whose first recorded page view was inside this period." />
           </span>
           <span className="font-mono text-[0.8125rem] font-semibold tabular-nums text-ink">
-            {integer(current.new_visitors)}
+            {integer(current.new_viewers)}
             <span className="ml-1.5 text-[0.6875rem] font-normal text-muted">
               {percent(newShare)}
             </span>
@@ -439,9 +463,10 @@ function AudiencePanel({
           <span className="flex items-center gap-2 text-[0.75rem] font-medium text-ink-soft">
             <span className="size-2 rounded-full bg-sky-strong" aria-hidden="true" />
             Returning
+            <InfoHint text="Viewers whose first recorded page view was before this period." />
           </span>
           <span className="font-mono text-[0.8125rem] font-semibold tabular-nums text-ink">
-            {integer(current.returning_visitors)}
+            {integer(current.returning_viewers)}
             <span className="ml-1.5 text-[0.6875rem] font-normal text-muted">
               {percent(returningShare)}
             </span>
@@ -451,30 +476,181 @@ function AudiencePanel({
 
       <dl className="mt-4 grid grid-cols-2 gap-y-4 border-t border-line pt-4 sm:grid-cols-4 sm:divide-x sm:divide-line">
         <div className="sm:pr-3">
-          <dt className={labelStyle}>Signed in</dt>
+          <dt className={cx('flex items-center gap-1.5', labelStyle)}>
+            Signed in
+            <InfoHint text="Distinct accounts active in this period, counted once even on several devices." />
+          </dt>
           <dd className="mt-1 font-display text-lg leading-none tabular-nums text-ink">
             {integer(signedInVisitors)}
           </dd>
         </div>
         <div className="sm:px-3">
-          <dt className={labelStyle}>Anonymous</dt>
+          <dt className={cx('flex items-center gap-1.5', labelStyle)}>
+            Anonymous
+            <InfoHint text="Distinct cookie visitors active in this period. Legacy anonymous device rows are not counted here." />
+          </dt>
           <dd className="mt-1 font-display text-lg leading-none tabular-nums text-ink">
             {integer(anonymousVisitors)}
           </dd>
         </div>
         <div className="sm:px-3">
-          <dt className={labelStyle}>Pages / visitor</dt>
+          <dt className={cx('flex items-center gap-1.5', labelStyle)}>
+            Pages / visitor
+            <InfoHint text="Total page views divided by distinct viewers in this period." />
+          </dt>
           <dd className="mt-1 font-display text-lg leading-none tabular-nums text-ink">
             {pagesPerVisitor.toFixed(1)}
           </dd>
         </div>
         <div className="sm:pl-3">
-          <dt className={labelStyle}>All-time</dt>
+          <dt className={cx('flex items-center gap-1.5', labelStyle)}>
+            All-time people
+            <InfoHint text="Distinct accounts plus cookie visitors across all time. Legacy anonymous device rows are kept for history but excluded." />
+          </dt>
           <dd className="mt-1 font-display text-lg leading-none tabular-nums text-ink">
-            {integer(allTimeVisitors)}
+            {integer(allTimePeople)}
           </dd>
         </div>
       </dl>
+      <p className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-line pt-3 text-[0.6875rem] leading-relaxed text-muted">
+        <span>
+          <span className="font-semibold text-ink">
+            {integer(allTimeVisitors)}
+          </span>{' '}
+          all-time visitors including legacy devices
+        </span>
+        {legacyDevices > 0 ? (
+          <span>
+            <span className="font-semibold text-ink">
+              {integer(legacyDevices)}
+            </span>{' '}
+            legacy device rows excluded from people
+          </span>
+        ) : null}
+      </p>
+    </motion.section>
+  );
+}
+
+function EngagementPanel({
+  data,
+  reducedMotion,
+}: {
+  data: AdminAnalyticsOut;
+  reducedMotion: boolean;
+}) {
+  const depth = [
+    { label: '1 page', value: data.viewers_1_page },
+    { label: '2-4 pages', value: data.viewers_2_4_pages },
+    { label: '5-9 pages', value: data.viewers_5_9_pages },
+    { label: '10+ pages', value: data.viewers_10_plus_pages },
+  ];
+  const maxDepth = Math.max(1, ...depth.map((item) => item.value));
+  const stats = [
+    {
+      label: 'Pages / visit',
+      value: data.pages_per_visit.toFixed(1),
+      info: 'Page views divided by visits. A visit is one viewer on one IST day.',
+    },
+    {
+      label: 'Pages / viewer',
+      value: data.pages_per_viewer.toFixed(1),
+      info: 'Page views divided by distinct viewers in this period.',
+    },
+    {
+      label: 'Visits / viewer',
+      value: data.active_days_per_viewer.toFixed(1),
+      info: 'Average number of separate days a viewer came back in this period.',
+    },
+    {
+      label: 'Bounce rate',
+      value: percent(data.bounce_rate * 100),
+      info: 'Share of viewers who saw only one page in this period.',
+    },
+  ];
+
+  return (
+    <motion.section
+      initial={reducedMotion ? false : { opacity: 0, y: 10 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.42, delay: 0.22, ease: entranceEase }}
+      className="rounded-card border border-line bg-sheet p-5 shadow-soft sm:p-6"
+    >
+      <div className="flex items-start gap-3">
+        <span className="grid size-9 shrink-0 place-items-center rounded-xl border border-line bg-paper text-ink">
+          <MousePointerClick aria-hidden="true" size={16} strokeWidth={1.8} />
+        </span>
+        <div>
+          <p className={labelStyle}>Engagement</p>
+          <h2 className="mt-1 font-display text-xl leading-tight tracking-[-0.02em] text-ink">
+            How deep visitors go
+          </h2>
+          <p className="mt-1 text-[0.75rem] text-muted">
+            {integer(data.event_views)} tracked views · {integer(data.visits)}{' '}
+            visits · {integer(data.current.viewers)} viewers
+          </p>
+        </div>
+      </div>
+
+      <dl className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
+        {stats.map((stat) => (
+          <div
+            key={stat.label}
+            className="rounded-xl border border-line bg-paper px-3.5 py-3"
+          >
+            <dt className={cx('flex items-center gap-1.5', labelStyle)}>
+              {stat.label}
+              <InfoHint text={stat.info} />
+            </dt>
+            <dd className="mt-1.5 font-display text-xl leading-none tabular-nums text-ink">
+              {stat.value}
+            </dd>
+          </div>
+        ))}
+      </dl>
+
+      <div className="mt-5 border-t border-line pt-4">
+        <div className="flex items-center gap-1.5">
+          <p className={labelStyle}>Pages viewed per visitor</p>
+          <InfoHint text="How many pages each viewer read in this period. The four groups add up to all viewers." />
+        </div>
+        <div className="mt-3 grid gap-2.5">
+          {depth.map((item) => {
+            const share = data.current.viewers
+              ? (item.value / data.current.viewers) * 100
+              : 0;
+            return (
+              <div
+                key={item.label}
+                className="grid grid-cols-[4.25rem_minmax(0,1fr)_5rem] items-center gap-2 sm:grid-cols-[5.5rem_minmax(0,1fr)_5rem] sm:gap-3"
+              >
+                <span className="text-[0.6875rem] text-ink-soft">
+                  {item.label}
+                </span>
+                <div className="h-2 overflow-hidden rounded-full bg-tint">
+                  <motion.div
+                    initial={reducedMotion ? false : { width: 0 }}
+                    animate={{ width: `${(item.value / maxDepth) * 100}%` }}
+                    transition={{ duration: 0.5, ease: entranceEase }}
+                    className="h-full rounded-full bg-ink"
+                  />
+                </div>
+                <span className="whitespace-nowrap text-right font-mono text-[0.6875rem] tabular-nums text-ink">
+                  {integer(item.value)}
+                  <span className="ml-1 text-[0.5625rem] text-muted">
+                    {percent(share)}
+                  </span>
+                </span>
+              </div>
+            );
+          })}
+        </div>
+        <p className="mt-3 text-[0.6875rem] leading-relaxed text-muted">
+          Depth uses per-view events recorded since the cookie cutover. A visit
+          is one viewer on one IST day, so a viewer who returns tomorrow counts
+          as two visits.
+        </p>
+      </div>
     </motion.section>
   );
 }
@@ -490,8 +666,8 @@ function ContentInsightsPanel({
 }) {
   const total = data.current.page_views;
   const rows = [
-    { label: 'Problem pages', value: data.problem_page_views, icon: BookOpen },
-    { label: 'Project pages', value: data.project_page_views, icon: FolderGit2 },
+    { label: 'Problem detail views', value: data.problem_page_views, icon: BookOpen },
+    { label: 'Project detail views', value: data.project_page_views, icon: FolderGit2 },
     { label: 'Other routes', value: data.other_page_views, icon: ChartNoAxesCombined },
   ];
   const periodLabel =
@@ -506,7 +682,10 @@ function ContentInsightsPanel({
     >
       <div className="flex items-start justify-between gap-3">
         <div>
-          <p className={labelStyle}>Content interest</p>
+          <p className={cx('flex items-center gap-1.5', labelStyle)}>
+            Content interest
+            <InfoHint text="Page views split by route type. Detail views are /problems/:id and /projects/:id; everything else is grouped as other routes." />
+          </p>
           <h2 className="mt-1 font-display text-xl leading-tight tracking-[-0.02em] text-ink">
             Where views go
           </h2>
@@ -540,7 +719,9 @@ function ContentInsightsPanel({
         ))}
       </div>
       <p className="mt-3 border-t border-line pt-3 text-[0.6875rem] leading-relaxed text-muted">
-        Route totals are grouped by URL pattern. Views are aggregate counts and are not linked to individual visitors.
+        Only `/problems/:id` and `/projects/:id` count as detail views. List
+        pages and admin routes fall under other routes. Totals include every
+        recorded view.
       </p>
     </motion.section>
   );
@@ -570,7 +751,10 @@ function ProjectOutcomesPanel({
     >
       <div className="flex items-start justify-between gap-3">
         <div>
-          <p className={labelStyle}>Project outcomes · all time</p>
+          <p className={cx('flex items-center gap-1.5', labelStyle)}>
+            Project outcomes · all time
+            <InfoHint text="Current status of every submitted project. These are snapshots, not a historical conversion funnel." />
+          </p>
           <h2 className="mt-1 font-display text-xl leading-tight tracking-[-0.02em] text-ink">
             Submission health
           </h2>
@@ -643,7 +827,10 @@ function CommunityPanel({
     >
       <div className="flex items-start justify-between gap-3">
         <div>
-          <p className={labelStyle}>Community</p>
+          <p className={cx('flex items-center gap-1.5', labelStyle)}>
+            Community
+            <InfoHint text="All-time totals for accounts, submissions, published problems, stars, and reports." />
+          </p>
           <h2 className="mt-1 font-display text-xl leading-tight tracking-[-0.02em] text-ink">
             Builders &amp; library
           </h2>
@@ -970,7 +1157,7 @@ function ActivityChart({
               </p>
               <div className="mt-2 grid grid-cols-3 gap-2 border-t border-line pt-2">
                 {[
-                  ['Visitors', activePoint.item.unique_visitors],
+                  ['Viewers', activePoint.item.viewers],
                   ['Views', activePoint.item.page_views],
                   ['Signups', activePoint.item.new_users],
                 ].map(([label, value]) => (
@@ -1025,8 +1212,8 @@ function InsightsPanel({
   const average = values.length
     ? Math.round(values.reduce((sum, value) => sum + value, 0) / values.length)
     : 0;
-  const returningRate = current.unique_visitors
-    ? (current.returning_visitors / current.unique_visitors) * 100
+  const returningRate = current.viewers
+    ? (current.returning_viewers / current.viewers) * 100
     : 0;
   const topRoute = topPages[0];
 
@@ -1035,6 +1222,7 @@ function InsightsPanel({
     label: string;
     value: string;
     detail: string;
+    info: string;
   }[] = [
     {
       icon: Trophy,
@@ -1043,24 +1231,28 @@ function InsightsPanel({
       detail: peak
         ? `${bucketDescription(peak.label, period)} · ${metricLabel.toLowerCase()}`
         : 'No activity yet',
+      info: `The ${periodNoun} with the highest ${metricLabel.toLowerCase()} in the chart.`,
     },
     {
       icon: Gauge,
       label: `Average per ${periodNoun}`,
       value: integer(average),
       detail: `${metricLabel.toLowerCase()} across ${series.length} buckets`,
+      info: `The average ${metricLabel.toLowerCase()} across all buckets currently shown.`,
     },
     {
       icon: RotateCcw,
       label: 'Returning rate',
       value: percent(returningRate),
-      detail: `${integer(current.returning_visitors)} of ${integer(current.unique_visitors)} visitors`,
+      detail: `${integer(current.returning_viewers)} of ${integer(current.viewers)} visitors`,
+      info: 'Share of this period\'s viewers whose first recorded view was before the period started.',
     },
     {
       icon: ChartNoAxesCombined,
       label: 'Busiest route',
       value: topRoute ? integer(topRoute.page_views) : '0',
       detail: topRoute ? topRoute.path : 'No views recorded',
+      info: 'The route with the most page views in this period.',
     },
   ];
 
@@ -1084,7 +1276,7 @@ function InsightsPanel({
       </div>
 
       <dl className="mt-4 flex-1 divide-y divide-line">
-        {rows.map(({ icon: Icon, label, value, detail }) => (
+        {rows.map(({ icon: Icon, label, value, detail, info }) => (
           <div key={label} className="flex items-start gap-3 py-3.5 first:pt-1">
             <Icon
               aria-hidden="true"
@@ -1093,8 +1285,9 @@ function InsightsPanel({
               className="mt-0.5 shrink-0 text-muted"
             />
             <div className="min-w-0 flex-1">
-              <dt className="text-[0.6875rem] font-semibold text-ink-soft">
+              <dt className="flex items-center gap-1.5 text-[0.6875rem] font-semibold text-ink-soft">
                 {label}
+                <InfoHint text={info} />
               </dt>
               <dd className="mt-0.5 truncate font-mono text-[0.6875rem] text-muted">
                 {detail}
@@ -1158,7 +1351,10 @@ function TopPagesPanel({
             <ChartNoAxesCombined aria-hidden="true" size={16} strokeWidth={1.8} />
           </span>
           <div>
-            <p className={labelStyle}>Popular routes</p>
+            <p className={cx('flex items-center gap-1.5', labelStyle)}>
+              Popular routes
+              <InfoHint text="Routes ranked by total page views in the selected period. Share is the route's slice of all views." />
+            </p>
             <h2 className="mt-1 font-display text-[1.5rem] leading-tight tracking-[-0.02em] text-ink">
               Top pages {periodLabel}
             </h2>
@@ -1319,9 +1515,11 @@ export function AdminAnalyticsPage() {
   const [period, setPeriod] = useState<Period>('day');
   const [metric, setMetric] = useState<ChartMetric>('page_views');
   const [pageLimit, setPageLimit] = useState(50);
+  const [includeInternal, setIncludeInternal] = useState(false);
   const analytics = useAdminAnalytics(
     period,
     pageLimit,
+    includeInternal,
     Boolean(me.data?.is_admin),
   );
 
@@ -1454,11 +1652,22 @@ export function AdminAnalyticsPage() {
             {period === 'all' ? 'All stored history' : 'IST day boundaries'}
           </p>
         </div>
-        <PeriodToggle
-          value={period}
-          onChange={setPeriod}
-          reducedMotion={prefersReducedMotion}
-        />
+        <div className="flex flex-wrap items-center gap-2">
+          <label className="flex min-h-10 items-center gap-2 rounded-full border border-line bg-paper px-3.5 text-[0.75rem] font-semibold text-ink-soft">
+            <input
+              type="checkbox"
+              checked={includeInternal}
+              onChange={(event) => setIncludeInternal(event.target.checked)}
+              className="size-4 accent-ink"
+            />
+            Include internal
+          </label>
+          <PeriodToggle
+            value={period}
+            onChange={setPeriod}
+            reducedMotion={prefersReducedMotion}
+          />
+        </div>
       </section>
 
       {analytics.isError ? (
@@ -1493,27 +1702,30 @@ export function AdminAnalyticsPage() {
             className="mt-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-4"
           >
             <KpiCard
-              label="Online now"
+              label="Active now"
               value={data.online_now}
-              note={`${integer(data.online_users)} signed in · last 5 minutes`}
+              note={`${integer(data.online_users)} signed in · last ${data.active_window_minutes} minutes`}
+              info={`People with a heartbeat in the last ${data.active_window_minutes} minutes. A signed-in account counts once, even on several devices.`}
               index={0}
               reducedMotion={prefersReducedMotion}
               live
             />
             <KpiCard
-              label="Unique visitors"
-              value={data.current.unique_visitors}
-              note="Distinct devices active in this period"
-              values={metricValues('unique_visitors')}
+              label="Visitors"
+              value={data.visitors_who_viewed}
+              note="People who viewed a page this period"
+              info="Distinct people who viewed at least one page in this period. Accounts count once; anonymous visitors are keyed by their first-party cookie."
+              values={data.series.map((item) => item.viewers)}
               color={METRICS[1].color}
               index={1}
               reducedMotion={prefersReducedMotion}
             />
             <KpiCard
               label="Returning"
-              value={data.current.returning_visitors}
-              note="Visitors seen before this period"
-              values={data.series.map((item) => item.returning_visitors)}
+              value={data.returning_viewers}
+              note="Viewers seen before this period"
+              info="Viewers whose first recorded page view was before this period started. The rest are new to this period."
+              values={data.series.map((item) => item.returning_viewers)}
               color={METRICS[2].color}
               index={2}
               reducedMotion={prefersReducedMotion}
@@ -1522,6 +1734,7 @@ export function AdminAnalyticsPage() {
               label="Page views"
               value={data.current.page_views}
               note="Routes viewed during this period"
+              info="Every route view recorded in this period, including internal and legacy views. This is the total count, not a people count."
               values={metricValues('page_views')}
               index={3}
               reducedMotion={prefersReducedMotion}
@@ -1533,12 +1746,21 @@ export function AdminAnalyticsPage() {
               current={data.current}
               signedInVisitors={data.signed_in_visitors}
               anonymousVisitors={data.anonymous_visitors}
+              allTimePeople={data.all_time_people}
               allTimeVisitors={data.all_time_visitors}
+              legacyDevices={data.legacy_devices}
               reducedMotion={prefersReducedMotion}
             />
             <CommunityPanel
               data={data}
               period={period}
+              reducedMotion={prefersReducedMotion}
+            />
+          </section>
+
+          <section className="mt-3">
+            <EngagementPanel
+              data={data}
               reducedMotion={prefersReducedMotion}
             />
           </section>
@@ -1627,10 +1849,9 @@ export function AdminAnalyticsPage() {
               />
             </summary>
             <p className="mt-3 border-t border-line pt-3 text-[0.8125rem] leading-relaxed text-ink-soft">
-              {data.history_note} New and returning totals compare recorded
-              activity with each device’s first-seen date. New users count
-              accounts created inside the IST bucket. Visitor counts are device
-              estimates; switching devices or networks can count separately.
+              {data.history_note} New users count accounts created inside the
+              IST bucket. Admin accounts are excluded unless “Include internal”
+              is checked.
             </p>
           </details>
 
