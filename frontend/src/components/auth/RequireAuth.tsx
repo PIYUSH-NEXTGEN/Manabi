@@ -2,6 +2,7 @@ import { useEffect, type ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import { Skeleton, useToast } from '@/design/primitives';
+import { KineticTextLoader } from '@/components/vengeance';
 import { getMyProjects } from '@/api/client';
 import { useMe } from '@/hooks/useMe';
 import { MY_PROJECTS_QUERY_KEY } from '@/hooks/useMyProjects';
@@ -34,6 +35,7 @@ export function RequireAuth({ children }: { children: ReactNode }) {
     return (
       <main className="border-b border-line">
         <div className="mx-auto w-full max-w-[800px] space-y-3 px-5 py-16 sm:px-6">
+          <KineticTextLoader text="Checking session" />
           <Skeleton className="h-3 w-40" />
           <Skeleton className="h-8 w-64" />
           <Skeleton className="h-24 w-full" />

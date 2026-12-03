@@ -15,6 +15,11 @@ import { useProjectProgress } from '@/hooks/useProjectProgress';
 import { cx } from '@/lib/cx';
 import { SOLUTION_SUMMARY_MAX } from '@/lib/limits';
 import { track } from '@/lib/analytics';
+import {
+  EmptyState,
+  KineticTextLoader,
+  StaggerText,
+} from '@/components/vengeance';
 
 const STATUS_TAGS: Record<ProjectOut['verification_status'], { label: string; tone: string }> = {
   verified: { label: 'Verified', tone: 'text-ink' },
@@ -271,9 +276,11 @@ export function DashboardPage() {
     <main className="mx-auto w-full max-w-[1040px] flex-1 px-5 py-12 sm:px-6 md:py-16">
       <div className="flex flex-wrap items-start justify-between gap-4 border-b border-line pb-6">
         <div>
-          <h1 className="font-display text-display leading-[1.02] tracking-[-0.03em]">
-            Dashboard
-          </h1>
+          <StaggerText
+            as="h1"
+            text="Dashboard"
+            className="font-display text-display leading-[1.02] tracking-[-0.03em]"
+          />
           <p className="mt-2 text-body text-muted">
             {displayName ? `Logged in as ${displayName}` : 'Loading…'}
           </p>
@@ -292,9 +299,11 @@ export function DashboardPage() {
 
       <section aria-label="Your projects" className="mt-10">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <h2 className="font-display text-[1.25rem] tracking-[-0.015em] text-ink">
-            Your projects
-          </h2>
+          <StaggerText
+            as="h2"
+            text="Your projects"
+            className="font-display text-[1.25rem] tracking-[-0.015em] text-ink"
+          />
           {rows.length > 0 ? (
             <p className="text-sm text-muted">
               {rows.length} total · {buildingCount} building · {inReview} in
@@ -303,7 +312,9 @@ export function DashboardPage() {
           ) : null}
         </div>
         {projects.isLoading ? (
-          <p className="mt-4 text-body text-muted">Loading projects…</p>
+          <div className="mt-4">
+            <KineticTextLoader text="Loading projects" />
+          </div>
         ) : projects.data && projects.data.length > 0 ? (
           <ul className="mt-4 divide-y divide-line border-y border-line">
             {projects.data.map((project) => (
@@ -311,13 +322,22 @@ export function DashboardPage() {
             ))}
           </ul>
         ) : (
-          <p className="mt-4 border-y border-line py-6 text-body leading-relaxed text-ink-soft">
-            No projects yet.{' '}
-            <Link to="/problems" className="text-ink underline underline-offset-4">
-              Pick a problem
-            </Link>{' '}
-            and submit your repo against it.
-          </p>
+          <EmptyState
+            role="note"
+            className="mt-4"
+            title="No projects yet"
+            description={
+              <>
+                <Link
+                  to="/problems"
+                  className="font-semibold text-ink underline underline-offset-4"
+                >
+                  Pick a problem
+                </Link>{' '}
+                and submit your repo against it.
+              </>
+            }
+          />
         )}
         {projects.error ? (
           <p className="mt-3 text-sm text-danger">

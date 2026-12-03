@@ -33,6 +33,7 @@ import {
 import { motion } from 'motion/react';
 import { Link } from 'react-router-dom';
 import { Button, Skeleton } from '@/design/primitives';
+import { KineticTextLoader, StaggerText } from '@/components/vengeance';
 import { useAdminAnalytics } from '@/hooks/useAdminAnalytics';
 import { useMe } from '@/hooks/useMe';
 import { usePrefersReducedMotion } from '@/lib/usePrefersReducedMotion';
@@ -1536,6 +1537,7 @@ export function AdminAnalyticsPage() {
   if (me.isPending) {
     return (
       <main className="mx-auto w-full max-w-[1240px] px-5 py-10 sm:px-6 sm:py-14">
+        <KineticTextLoader text="Opening analytics" />
         <Skeleton className="h-12 w-72" />
         <DashboardSkeleton />
       </main>
@@ -1546,9 +1548,11 @@ export function AdminAnalyticsPage() {
     return (
       <main className="mx-auto w-full max-w-[800px] px-5 py-16 sm:px-6">
         <p className={labelStyle}>Admin</p>
-        <h1 className="mt-2 font-display text-display leading-[1.02] tracking-[-0.03em]">
-          Analytics
-        </h1>
+        <StaggerText
+          as="h1"
+          text="Analytics"
+          className="mt-2 font-display text-display leading-[1.02] tracking-[-0.03em]"
+        />
         <p
           role="alert"
           className="mt-5 rounded-panel border border-line bg-sheet p-5 text-ink-soft"
@@ -1610,9 +1614,11 @@ export function AdminAnalyticsPage() {
                 IST
               </span>
             </div>
-            <h1 className="mt-4 font-display text-[2.75rem] leading-[0.98] tracking-[-0.045em] text-ink sm:text-[3.5rem]">
-              Site activity
-            </h1>
+            <StaggerText
+              as="h1"
+              text="Site activity"
+              className="mt-4 font-display text-[2.75rem] leading-[0.98] tracking-[-0.045em] text-ink sm:text-[3.5rem]"
+            />
           </div>
 
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center lg:justify-end">

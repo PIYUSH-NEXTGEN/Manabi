@@ -7,6 +7,7 @@ import {
   useRejectSubmission,
 } from '@/hooks/useAdmin';
 import { useMe } from '@/hooks/useMe';
+import { EmptyState, KineticTextLoader, StaggerText } from '@/components/vengeance';
 import { ApiError, projectOwnerUsername } from '@/api/client';
 import { safeExternalUrl } from '@/lib/url';
 import { cx } from '@/lib/cx';
@@ -43,6 +44,7 @@ export function AdminReviewPage() {
   if (me.isPending) {
     return (
       <main className="mx-auto w-full max-w-[1140px] space-y-3 px-5 py-16 sm:px-6">
+        <KineticTextLoader text="Checking access" />
         <Skeleton className="h-8 w-64" />
         <Skeleton className="h-40" />
       </main>
@@ -52,7 +54,11 @@ export function AdminReviewPage() {
   if (!me.data?.is_admin) {
     return (
       <main className="mx-auto w-full max-w-[800px] px-5 py-16 sm:px-6">
-        <h1 className="font-display text-display leading-[1.02] tracking-[-0.03em]">Submissions</h1>
+        <StaggerText
+          as="h1"
+          text="Submissions"
+          className="font-display text-display leading-[1.02] tracking-[-0.03em]"
+        />
         <p className="mt-4 rounded-panel border border-line bg-sheet p-4">
           Admin access required. Add your GitHub account id to
           {' '}
@@ -111,7 +117,11 @@ export function AdminReviewPage() {
       <p className="font-mono text-label font-bold uppercase tracking-widest text-accent">
         Admin
       </p>
-      <h1 className="mt-2 font-display text-display leading-[1.02] tracking-[-0.03em]">Submissions</h1>
+      <StaggerText
+        as="h1"
+        text="Submissions"
+        className="mt-2 font-display text-display leading-[1.02] tracking-[-0.03em]"
+      />
       <p className="mt-3 max-w-2xl text-body leading-relaxed text-ink-soft">
         Project submissions against problems. Automatic checks first, humans
         for the edge cases.
@@ -141,9 +151,12 @@ export function AdminReviewPage() {
       ) : submissions.isPending ? (
         <Skeleton className="mt-6 h-48" />
       ) : submissions.data.items.length === 0 ? (
-        <p className="mt-6 rounded-panel border border-line bg-sheet p-4">
-          Nothing in this queue.
-        </p>
+        <EmptyState
+          role="note"
+          title="Nothing in this queue."
+          description="Try another status filter when more submissions arrive."
+          className="mt-6"
+        />
       ) : (
         <p className="mt-3 font-mono text-label font-bold uppercase tracking-widest text-ink/70">
           {submissions.data.total} total
