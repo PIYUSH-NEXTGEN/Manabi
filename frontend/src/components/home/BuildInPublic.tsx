@@ -61,26 +61,7 @@ export function BuildInPublic() {
               on the board. Read them once, then submit with confidence.
             </p>
 
-            <div className="mt-6 sm:mt-8">
-              <Link
-                to="/about"
-                className="group inline-flex items-center justify-center gap-1.5 rounded-full px-3 py-3 text-[0.875rem] font-semibold text-ink transition-colors hover:bg-[#e0e0e0]/60 dark:hover:bg-tint"
-              >
-                <span className="relative">
-                  Read the review guide
-                  <span
-                    aria-hidden
-                    className="absolute inset-x-0 -bottom-0.5 h-px origin-left scale-x-0 bg-current transition-transform duration-300 group-hover:scale-x-100 motion-reduce:transition-none"
-                  />
-                </span>
-                <ArrowUpRight
-                  aria-hidden
-                  size={14}
-                  strokeWidth={2.4}
-                  className="transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 motion-reduce:transition-none"
-                />
-              </Link>
-            </div>
+
           </motion.div>
 
           <motion.ol
