@@ -5,30 +5,79 @@ import { LineHoverLink } from '@/components/vengeance';
 import { ProsePage, ProseSection } from './staticParts';
 
 const REPO_URL = 'https://github.com/PIYUSH-NEXTGEN/Manabi';
+const NEW_ISSUE_URL = `${REPO_URL}/issues/new`;
 
 export function ContributePage() {
   return (
     <ProsePage
       kicker="Contribute"
       title="Contribute to MANABI"
-      intro="The catalog grows with the people who use it. You can suggest an idea, build a brief and show your repo, join a project that is open for contributors, or work on the platform itself."
+      intro="MANABI grows with its community. You can suggest project ideas, build projects, contribute to existing ones, or help improve the platform."
     >
       <ProseSection id="ideas" title="Suggest a project idea">
+        <p>Know a problem worth solving? Share it with us.</p>
         <p>
-          If you know a problem worth building, send it in. Good sources are
-          hackathon problem statements, open challenges, public programs and
-          problems you have run into yourself.
+          Good sources include hackathon problem statements, open challenges,
+          public programs, or problems you&apos;ve come across yourself.
         </p>
         <p>
-          Include the source or a link, who the problem affects and why it
-          matters, and roughly how big the build is. Send it through the{' '}
-          <LineHoverLink
-            to="/contact"
-            className="text-ink transition-colors"
-          >
+          Include the source, who it affects, why it matters, and an estimate of
+          the work involved. Submit it through the{' '}
+          <LineHoverLink to="/contact" className="text-ink transition-colors">
             Contact page
           </LineHoverLink>{' '}
-          or open an issue in the{' '}
+          or open an issue on{' '}
+          <LineHoverLink
+            href={NEW_ISSUE_URL}
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex items-center gap-1.5 text-ink transition-colors"
+          >
+            <GithubMark size={13} />
+            GitHub
+          </LineHoverLink>
+          .
+        </p>
+      </ProseSection>
+
+      <ProseSection id="build" title="Build a project">
+        <p>
+          Pick a brief, build it in your own public GitHub repository, and submit
+          it to MANABI.
+        </p>
+        <ol className="list-decimal space-y-2 pl-5">
+          <li>
+            <span className="text-ink">Claim a brief.</span> Sign in with GitHub
+            and choose a problem.
+          </li>
+          <li>
+            <span className="text-ink">Build in public.</span> Commit your
+            progress. Your project should have a README, at least five commits,
+            and a working demo.
+          </li>
+          <li>
+            <span className="text-ink">Submit your repo.</span> Share the
+            repository URL and a short description of what you built.
+          </li>
+        </ol>
+        <p>
+          MANABI reviews ownership, relevance, and activity before publishing
+          your project.
+        </p>
+        <p>
+          Once approved, your project appears on its brief page for others to
+          explore.
+        </p>
+      </ProseSection>
+
+      <ProseSection id="improve" title="Improve MANABI">
+        <p>MANABI is open source under the MIT license.</p>
+        <p>
+          Bug fixes, better documentation, tests, and small improvements are
+          always welcome.
+        </p>
+        <p>
+          Check the{' '}
           <LineHoverLink
             href={REPO_URL}
             target="_blank"
@@ -36,91 +85,22 @@ export function ContributePage() {
             className="inline-flex items-center gap-1.5 text-ink transition-colors"
           >
             <GithubMark size={13} />
-            GitHub repository
-          </LineHoverLink>
-          . The team reads each one and documents the ideas that fit the catalog.
-        </p>
-      </ProseSection>
-
-      <ProseSection id="build" title="Build a brief and submit your repo">
-        <p>
-          This is the main way to contribute. Pick a brief, build it in a public
-          repository you own, and submit the repo when there is real work in it.
-        </p>
-        <ol className="list-decimal space-y-2 pl-5">
-          <li>
-            <span className="text-ink">Claim a brief.</span> Sign in with GitHub
-            and open the problem you want to build.
-          </li>
-          <li>
-            <span className="text-ink">Build in public.</span> Commit as you go.
-            A README, at least five commits and a working demo are what get a
-            project through.
-          </li>
-          <li>
-            <span className="text-ink">Submit the repo.</span> Add the URL and a
-            short description of what you built. MANABI checks ownership,
-            relevance and activity before it goes live.
-          </li>
-        </ol>
-        <p>
-          Verified projects are published on the brief page for everyone to see.
-          Your work stops being a folder nobody opens.
-        </p>
-      </ProseSection>
-
-      <ProseSection id="join" title="Join a project that is open">
-        <p>
-          Some submitted projects are marked open for contributors. You can join
-          one without asking us for anything.
-        </p>
-        <ol className="list-decimal space-y-2 pl-5">
-          <li>
-            <span className="text-ink">Find an open project.</span> Open a
-            problem and look for the &quot;Open for contributors&quot; label in
-            its submitted projects.
-          </li>
-          <li>
-            <span className="text-ink">Pick an issue.</span> The project page
-            lists its GitHub issues, good-first-issue first. Read the
-            maintainer&apos;s notes before you start.
-          </li>
-          <li>
-            <span className="text-ink">Open a pull request.</span> Work in your
-            fork and open a PR as you would on any repository. MANABI follows
-            the commits from GitHub.
-          </li>
-        </ol>
-        <p>
-          The maintainer decides what gets merged. Keep the discussion in the
-          issue and do not ask for access you do not need.
-        </p>
-      </ProseSection>
-
-      <ProseSection id="code" title="Help build the platform">
-        <p>
-          MANABI is open source under the MIT license. Bug fixes, clearer error
-          text, docs that match the app and test coverage are all useful. Large
-          rewrites and features nobody asked for usually are not, so open an
-          issue first if you are unsure.
+            repository
+          </LineHoverLink>{' '}
+          for setup instructions for the FastAPI backend and Vite frontend,
+          along with the contributing guide and code of conduct.
         </p>
         <p>
-          The repository has setup steps for both the FastAPI backend and the
-          Vite frontend, plus a contributing guide and a code of conduct. Start
-          with an issue or a small pull request.
-        </p>
-      </ProseSection>
-
-      <ProseSection id="rules" title="A few ground rules">
-        <p>
-          Be honest about what you built. Do not submit someone else&apos;s
-          repository, a fork, or a project that only borrows the brief&apos;s
-          name. Reports from other users send a project back to review, and
-          repeat cases can lose access.
-        </p>
-        <p>
-          Be respectful in issues, pull requests and project pages. The code of
-          conduct in the repository applies to every space around MANABI.
+          Not sure where to start?{' '}
+          <LineHoverLink
+            href={NEW_ISSUE_URL}
+            target="_blank"
+            rel="noreferrer"
+            className="text-ink transition-colors"
+          >
+            Open an issue
+          </LineHoverLink>{' '}
+          first.
         </p>
       </ProseSection>
 
@@ -128,6 +108,15 @@ export function ContributePage() {
         <Link to="/problems" className={buttonClasses('primary')}>
           Find a problem
         </Link>
+        <a
+          href={REPO_URL}
+          target="_blank"
+          rel="noreferrer"
+          className={`inline-flex items-center gap-2 ${buttonClasses('secondary')}`}
+        >
+          <GithubMark size={14} />
+          GitHub repository
+        </a>
         <Link to="/faq" className={buttonClasses('secondary')}>
           Read the FAQ
         </Link>

@@ -40,11 +40,9 @@ interface ProseSectionProps {
 export function ProseSection({ id, title, children }: ProseSectionProps) {
   return (
     <section id={id} className="scroll-mt-24 border-t border-line pt-8">
-      <StaggerText
-        as="h2"
-        text={title}
-        className="font-display text-[1.375rem] leading-snug text-ink"
-      />
+      <h2 className="font-display text-[1.375rem] leading-snug text-ink">
+        {title}
+      </h2>
       <div className="mt-3 flex flex-col gap-3 text-body leading-relaxed text-ink-soft">
         {children}
       </div>

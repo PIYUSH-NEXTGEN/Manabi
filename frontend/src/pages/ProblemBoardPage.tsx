@@ -144,8 +144,8 @@ export function ProblemBoardPage() {
             className="font-display text-display leading-[1.02] tracking-[-0.03em] text-ink"
           />
           <p className="mt-4 text-lead leading-relaxed text-ink-soft">
-            Every brief is written and reviewed by the MANABI team. Filter it
-            down, pick the one you can finish, and build the thing.
+            Every project is reviewed by the MANABI team. Filter it down, pick
+            the one you can finish, and build the thing.
           </p>
         </header>
 
