@@ -568,12 +568,12 @@ describe('ProblemDetailPage', () => {
       screen.getByRole('heading', { name: 'MVP vs standout' }),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole('heading', { name: 'Roles it helps with' }),
-    ).toBeInTheDocument();
-    expect(
       screen.getByRole('heading', { name: 'Resume bullet template' }),
     ).toBeInTheDocument();
     // ...nothing renders for the removed or non-resume sections...
+    expect(
+      screen.queryByRole('heading', { name: 'Roles it helps with' }),
+    ).not.toBeInTheDocument();
     expect(
       screen.queryByRole('heading', { name: 'Interview talking points' }),
     ).not.toBeInTheDocument();
@@ -589,7 +589,9 @@ describe('ProblemDetailPage', () => {
     expect(
       screen.queryByRole('heading', { name: 'Recommended technical scope' }),
     ).not.toBeInTheDocument();
-    expect(screen.getByText('Monitoring is the day job.')).toBeInTheDocument();
+    expect(
+      screen.queryByText('Monitoring is the day job.'),
+    ).not.toBeInTheDocument();
     expect(screen.getByText('Built a monitor covering 5 feeds.')).toBeInTheDocument();
 
     // ...and Build guide is the last numbered section.

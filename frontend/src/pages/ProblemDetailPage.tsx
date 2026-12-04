@@ -606,24 +606,6 @@ function DetailView({ problemId }: { problemId: number }) {
                   )}
                 </Section>
 
-                <Section number={nextSectionNumber()} title="Roles it helps with">
-                  <dl className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                    {(resumeKit.target_roles ?? []).map((targetRole) => (
-                      <div
-                        key={targetRole.role}
-                        className="rounded-panel border border-line bg-sheet p-4"
-                      >
-                        <dt className="font-display text-[1.0625rem] leading-snug text-ink">
-                          {targetRole.role}
-                        </dt>
-                        <dd className="mt-2 text-body leading-relaxed text-ink-soft">
-                          <GlossaryText text={targetRole.how_it_helps} />
-                        </dd>
-                      </div>
-                    ))}
-                  </dl>
-                </Section>
-
                 <Section
                   number={nextSectionNumber()}
                   title="Resume bullet template"
