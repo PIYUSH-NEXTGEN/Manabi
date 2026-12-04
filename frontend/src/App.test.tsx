@@ -87,7 +87,7 @@ describe('Route table (no dead links)', () => {
 
     render(<App />);
 
-    expect(await screen.findByRole('heading', { name: 'Projects', level: 1 }, { timeout: 15000 }))
+    expect(await screen.findByRole('heading', { name: 'Projects Ideas', level: 1 }, { timeout: 15000 }))
       .toBeInTheDocument();
     expect(
       await screen.findByRole('heading', {

@@ -33,6 +33,9 @@ describe('ProblemBoardPage', () => {
   it('renders the problem cards and the index count', async () => {
     renderWithProviders(<ProblemBoardPage />, { route: '/problems' });
 
+    expect(
+      screen.getByRole('heading', { level: 1, name: /Projects Ideas/i }),
+    ).toBeInTheDocument();
     const cards = await screen.findAllByRole('heading', { level: 3 });
     expect(cards).toHaveLength(5);
     expect(
@@ -120,6 +123,33 @@ describe('ProblemBoardPage', () => {
       screen.queryByText('Crop disease triage for small farms'),
     ).not.toBeInTheDocument();
     expect(await screen.findByText(/1 projects? in the index/i)).toBeInTheDocument();
+  });
+
+  it('searches tech stacks and ignores generic project wording', async () => {
+    const user = userEvent.setup();
+    renderWithProviders(<ProblemBoardPage />, { route: '/problems' });
+
+    await screen.findAllByRole('heading', { level: 3 });
+    await user.type(screen.getByLabelText('Search'), 'pytorch projects');
+
+    expect(
+      await screen.findByText('Crop disease triage for small farms'),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByText('Fraud pattern walkthrough for UPI micro-transactions'),
+    ).not.toBeInTheDocument();
+    expect(await screen.findByText(/1 projects? in the index/i)).toBeInTheDocument();
+  });
+
+  it('clears the search with the clear button', async () => {
+    const user = userEvent.setup();
+    renderWithProviders(<ProblemBoardPage />, { route: '/problems' });
+
+    await screen.findAllByRole('heading', { level: 3 });
+    await user.type(screen.getByLabelText('Search'), 'fraud');
+    await user.click(screen.getByRole('button', { name: 'Clear search' }));
+
+    expect(await screen.findByText(/5 projects in the index/i)).toBeInTheDocument();
   });
 
   it('shows the difficulty filter only on the learning track', async () => {

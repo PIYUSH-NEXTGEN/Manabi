@@ -171,6 +171,19 @@ def test_q_search_matches_tech_tags(client, seed):
     assert {it["id"] for it in res.json()["items"]} == {seed["pop"].id}
 
 
+def test_q_search_ignores_generic_project_words(client, seed):
+    res = client.get("/api/problems", params={"q": "vision projects"})
+    assert {it["id"] for it in res.json()["items"]} == {seed["new"].id}
+
+
+def test_q_search_requires_every_meaningful_term(client, seed):
+    res = client.get("/api/problems", params={"q": "python vision ideas"})
+    assert {it["id"] for it in res.json()["items"]} == {seed["new"].id}
+
+    res = client.get("/api/problems", params={"q": "python ambulance projects"})
+    assert {it["id"] for it in res.json()["items"]} == {seed["pop"].id}
+
+
 def test_single_value_filters(client, seed):
     res = client.get("/api/problems", params={"field": "aiml"})
     assert res.json()["total"] == 2

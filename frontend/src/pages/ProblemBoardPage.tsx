@@ -3,9 +3,10 @@ import { useLocation, useSearchParams } from 'react-router-dom';
 import { motion } from 'motion/react';
 import { cx } from '@/lib/cx';
 import { EASE_SNAP } from '@/design/motion';
-import { buttonClasses, Input, Skeleton } from '@/design/primitives';
+import { buttonClasses, Skeleton } from '@/design/primitives';
 import { ProblemCard } from '@/components/problems/ProblemCard';
 import { FilterSelect } from '@/components/problems/FilterSelect';
+import { ProjectSearch } from '@/components/problems/ProjectSearch';
 import {
   EmptyState,
   HighlightGrid,
@@ -139,7 +140,7 @@ export function ProblemBoardPage() {
         <header className="max-w-2xl">
           <StaggerText
             as="h1"
-            text="Projects"
+            text="Projects Ideas"
             className="font-display text-display leading-[1.02] tracking-[-0.03em] text-ink"
           />
           <p className="mt-4 text-lead leading-relaxed text-ink-soft">
@@ -160,12 +161,9 @@ export function ProblemBoardPage() {
                 : 'lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]',
             )}
           >
-            <Input
-              label="Search"
-              type="search"
-              placeholder="Leaf blight, stock-outs, SLAs…"
+            <ProjectSearch
               value={q}
-              onChange={(event) => setParam('q', event.target.value)}
+              onChange={(value) => setParam('q', value)}
             />
             <FilterSelect
               label="Field"

@@ -241,6 +241,57 @@ const facets = {
   ],
 };
 
+const searchStopwords = new Set([
+  'a',
+  'an',
+  'and',
+  'build',
+  'create',
+  'for',
+  'from',
+  'idea',
+  'ideas',
+  'in',
+  'of',
+  'on',
+  'or',
+  'project',
+  'projects',
+  'the',
+  'to',
+  'using',
+  'with',
+]);
+
+function searchTerms(query: string): string[] {
+  const terms: string[] = [];
+  for (const match of query.toLowerCase().matchAll(/[a-z0-9][a-z0-9.+#_-]*/g)) {
+    const token = match[0].replace(/^-+|-+$/g, '');
+    if (token.length < 2 || searchStopwords.has(token) || terms.includes(token)) {
+      continue;
+    }
+    terms.push(token);
+    if (terms.length === 8) break;
+  }
+  return terms;
+}
+
+function matchesSearch(problem: (typeof problems)[number], query: string): boolean {
+  const terms = searchTerms(query);
+  if (terms.length === 0) return true;
+  const haystack = [
+    problem.title,
+    problem.summary,
+    problem.who_affected,
+    problem.why_matters,
+    ...problem.tech_tags,
+    problem.source_id ?? '',
+  ]
+    .join(' ')
+    .toLowerCase();
+  return terms.every((term) => haystack.includes(term));
+}
+
 const sampleProject = {
   id: 1,
   problem_id: 1,
@@ -369,14 +420,7 @@ export const handlers = [
     const goal = url.searchParams.get('goal');
 
     let scoped = problems;
-    if (q) {
-      const needle = q.toLowerCase();
-      scoped = scoped.filter(
-        (p) =>
-          p.title.toLowerCase().includes(needle) ||
-          p.summary.toLowerCase().includes(needle),
-      );
-    }
+    if (q) scoped = scoped.filter((p) => matchesSearch(p, q));
     if (field) scoped = scoped.filter((p) => p.field === field);
     if (source) scoped = scoped.filter((p) => p.source_name === source);
 
@@ -408,14 +452,7 @@ export const handlers = [
     const seed = Number(url.searchParams.get('seed') ?? '0');
 
     let filtered = problems;
-    if (q) {
-      const needle = q.toLowerCase();
-      filtered = filtered.filter(
-        (p) =>
-          p.title.toLowerCase().includes(needle) ||
-          p.summary.toLowerCase().includes(needle),
-      );
-    }
+    if (q) filtered = filtered.filter((p) => matchesSearch(p, q));
     if (field) filtered = filtered.filter((p) => p.field === field);
     if (domain) filtered = filtered.filter((p) => p.domain === domain);
     if (difficulty) {

@@ -1,7 +1,8 @@
+import re
 from typing import Literal
 
 from fastapi import APIRouter, HTTPException, Query, Response
-from sqlalchemy import BigInteger, Text, case, cast, func, select
+from sqlalchemy import BigInteger, Text, case, cast, func, or_, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import aliased, joinedload, selectinload
 
@@ -47,17 +48,73 @@ def _completed_count():
     ).label("completed")
 
 
+_SEARCH_TOKEN_RE = re.compile(r"[a-z0-9][a-z0-9.+#_-]*")
+_SEARCH_STOPWORDS = frozenset(
+    {
+        "a",
+        "an",
+        "and",
+        "build",
+        "create",
+        "for",
+        "from",
+        "idea",
+        "ideas",
+        "in",
+        "of",
+        "on",
+        "or",
+        "project",
+        "projects",
+        "the",
+        "to",
+        "using",
+        "with",
+    }
+)
+
+
+def _search_terms(q: str) -> list[str]:
+    """Meaningful search terms, so "python projects" means "python"."""
+    terms: list[str] = []
+    for token in _SEARCH_TOKEN_RE.findall(q.lower()):
+        token = token.strip("-")
+        if len(token) < 2 or token in _SEARCH_STOPWORDS or token in terms:
+            continue
+        terms.append(token)
+        if len(terms) == 8:
+            break
+    return terms
+
+
+def _like_contains(term: str) -> str:
+    escaped = (
+        term.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+    )
+    return f"%{escaped}%"
+
+
 def apply_problem_filters(query, q, field, domain, difficulty, tech, source, goal=None):
     """Shared WHERE filters for the board list and any aggregate over it."""
     if q:
-        needle = f"%{q.lower()}%"
-        tech_text = func.lower(func.cast(Problem.tech_tags, Text))
-        query = query.where(
-            func.lower(Problem.title).like(needle)
-            | func.lower(Problem.summary).like(needle)
-            | func.lower(Problem.source_id).like(needle)
-            | tech_text.like(needle)
+        search_columns = (
+            func.lower(Problem.title),
+            func.lower(Problem.summary),
+            func.lower(Problem.who_affected),
+            func.lower(Problem.why_matters),
+            func.lower(func.cast(Problem.tech_tags, Text)),
+            func.lower(Problem.source_id),
         )
+        for term in _search_terms(q):
+            needle = _like_contains(term)
+            query = query.where(
+                or_(
+                    *(
+                        column.like(needle, escape="\\")
+                        for column in search_columns
+                    )
+                )
+            )
     if field:
         query = query.where(Problem.field == field)
     if domain:
