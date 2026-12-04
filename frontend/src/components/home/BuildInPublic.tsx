@@ -12,12 +12,8 @@ const POINTS = [
     copy: 'Your README explains what you built. At least five commits show the work was done over time.',
   },
   {
-    title: 'The project you claimed',
-    copy: 'Build what the brief asks for. Do not rename an old project to match the description.',
-  },
-  {
-    title: 'A demo anyone can open',
-    copy: 'Share a working demo link and a public repo. Private or empty repos cannot pass.',
+    title: 'A repo anyone can open',
+    copy: 'Share a working public repo. Private or empty repos cannot pass.',
   },
   {
     title: 'A clear review',
@@ -62,7 +58,7 @@ export function BuildInPublic() {
               />
             </h2>
             <p className="mt-4 max-w-md text-body leading-relaxed text-ink-soft sm:mt-5">
-              Every project goes through the same five checks before it appears
+              Every project goes through the same four checks before it appears
               on the board. Read them once, then submit with confidence.
             </p>
 
