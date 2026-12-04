@@ -13,152 +13,162 @@ export function AboutPage() {
     <ProsePage
       kicker="About"
       title="About MANABI"
-      intro="MANABI comes from the Japanese word for learning. It is a free catalog of project ideas for students and developers. Every idea is documented, sorted by field and goal, and ready to build for learning, a hackathon or your resume."
+      intro="MANABI is a free catalog of project ideas for students and developers. Each idea comes with a clear problem, scope, and suggested approach, whether you're building for learning, a hackathon, or your resume."
     >
       <ProseSection id="why" title="Why MANABI exists">
         <p>
-          Finding a good project idea takes longer than it should. You search
-          Google, ask an AI, and still end up with the same to-do app or a list
-          of buzzwords with no scope, no data and no way to prove you built
-          anything. The search is repeated for every hackathon, every semester
-          and every resume update.
+          Finding a good project idea shouldn&apos;t take hours. Searching
+          Google or asking AI often leads to the same basic projects, vague
+          ideas, and no clear direction.
         </p>
         <p>
-          MANABI is built to make that search short. Instead of generating
-          another idea on demand, it keeps a curated set of ideas that are
-          already worth building and already written up: what the problem is,
-          who it affects, how big it is, and what stack gets you there.
+          MANABI brings useful project ideas into one place. Each brief explains
+          the problem, who it affects, why it matters, and what it takes to
+          build.
         </p>
       </ProseSection>
 
-      <ProseSection id="curation" title="Where the ideas come from">
+      <ProseSection id="curation" title="Where ideas come from">
+        <p>The MANABI team curates every brief.</p>
         <p>
-          The MANABI team puts the catalog together by hand. Some briefs come
-          from quality problem statements published across the internet:
-          hackathons, competitions, public programs and open challenges. Others
-          are written by us from scratch. Every brief is documented by a person
-          before it goes on the board, and its source stays attached so you can
-          check where it came from.
-        </p>
-        <p>
-          There is no scraping and no endless feed. If a brief is on MANABI, a
-          person read it, sized it and decided it was worth a student&apos;s or
-          developer&apos;s time.
+          There is no automated scraping or endless feed. Every idea is reviewed
+          before it reaches the catalog.
         </p>
       </ProseSection>
 
       <ProseSection id="catalog" title="What the catalog covers">
-        <p>
-          The catalog currently spans two fields: web development and AI/ML.
-          App development, cyber security, DevOps and cloud, and blockchain
-          are marked coming soon.
-        </p>
-        <p>
-          Every brief is sorted into one of three goals: <em>resume</em>,{' '}
-          <em>hackathon</em> or <em>learning</em>. Resume briefs are chosen to
-          give you something concrete to talk about in an interview. Hackathon
-          briefs fit a short build window and can include a pitch guide with
-          likely judge questions.
-          Learning briefs are marked beginner, intermediate or advanced, so you
-          can pick the next step above what you already know.
-        </p>
-      </ProseSection>
-
-      <ProseSection id="brief" title="What a brief contains">
-        <p>
-          A brief gives you enough context to start without another research
-          pass. Each one includes:
-        </p>
+        <p>The catalog currently covers:</p>
         <ul className="list-disc space-y-1.5 pl-5">
-          <li>A summary, who is affected and why the problem matters</li>
-          <li>A difficulty label</li>
-          <li>A suggested stack, approaches and useful datasets</li>
-          <li>The original problem statement and its source</li>
+          <li>Web Development</li>
+          <li>AI/ML</li>
         </ul>
         <p>
-          Track briefs go further. Learning briefs can include the concepts you
-          will pick up. Hackathon briefs can include a pitch guide with likely
-          judge questions. Resume briefs can include scope levels, target roles,
-          CV bullet templates and interview questions with answers. Every brief
-          can include a phase-by-phase build guide.
+          App Development, Cybersecurity, Cloud &amp; DevOps, and Blockchain are
+          coming soon.
+        </p>
+        <p>Each brief is tagged for one of three goals:</p>
+        <ul className="list-disc space-y-2 pl-5">
+          <li>
+            <span className="font-semibold text-ink">Resume:</span> Projects that
+            give you something concrete to discuss in interviews.
+          </li>
+          <li>
+            <span className="font-semibold text-ink">Hackathon:</span> Ideas
+            suited to short build timelines, sometimes with a pitch guide.
+          </li>
+          <li>
+            <span className="font-semibold text-ink">Learning:</span> Projects
+            sorted by beginner, intermediate, and advanced difficulty.
+          </li>
+        </ul>
+      </ProseSection>
+
+      <ProseSection id="brief" title="What's inside a brief">
+        <p>
+          Every brief gives you a starting point without hours of extra
+          research.
+        </p>
+        <p>It can include:</p>
+        <ul className="list-disc space-y-1.5 pl-5">
+          <li>Problem summary and who it affects</li>
+          <li>Difficulty and suggested tech stack</li>
+          <li>Possible approaches and useful datasets</li>
+          <li>Original problem statement and source</li>
+          <li>A step-by-step build guide</li>
+        </ul>
+        <p>
+          Some briefs also include learning outcomes, hackathon pitch guides,
+          resume bullet templates, target roles, and interview questions.
         </p>
       </ProseSection>
 
       <ProseSection id="how" title="How it works">
         <ol className="list-decimal space-y-2 pl-5">
           <li>
-            <span className="text-ink">Browse and claim.</span> Filter the
-            catalog by field, difficulty, tech stack or goal. Open a brief and
-            sign in with GitHub when you are ready to build it.
+            <span className="text-ink">Find a project.</span> Filter by field,
+            difficulty, tech stack, or goal.
+          </li>
+          <li>
+            <span className="text-ink">Claim a brief.</span> Sign in with GitHub
+            when you&apos;re ready to build.
           </li>
           <li>
             <span className="text-ink">Build in public.</span> Work in a public
-            repository you own. MANABI reads the README, commits and open issues,
-            so progress comes from the repository itself.
+            repository you own. MANABI tracks your README, commits, and issues.
           </li>
           <li>
-            <span className="text-ink">Submit your repo.</span> Add the
-            repository URL and a short description of what you built. MANABI
-            checks ownership, the README, the commit count and whether the work
-            matches the brief.
+            <span className="text-ink">Submit your repo.</span> Share the
+            repository URL and describe what you&apos;ve built.
           </li>
           <li>
             <span className="text-ink">Show your work.</span> Verified projects
-            are published on the brief&apos;s page for everyone to see.
+            appear on the original brief page.
           </li>
         </ol>
       </ProseSection>
 
       <ProseSection id="verification" title="How verification works">
         <p>
-          Verification is a best-effort check, not an endorsement. It accepts a
-          repository only when one of these is true: you own it, you have push
-          or admin access to the organisation that owns it, or you have at least
-          three commits in it under your own account.
+          MANABI checks whether you have permission to work on the repository
+          and whether the project meets the submission requirements.
+        </p>
+        <p>The repository must be:</p>
+        <ul className="list-disc space-y-1.5 pl-5">
+          <li>Public and not a fork or archived repository</li>
+          <li>
+            Owned by you, accessible through organisation permissions, or have
+            at least three commits under your account
+          </li>
+          <li>Equipped with a README and at least five commits</li>
+        </ul>
+        <p>
+          An automated check compares your submission with the brief and
+          repository details.
         </p>
         <p>
-          The repository must be public, not a fork, not archived, and have a
-          README and at least five commits. An automatic check then compares the
-          brief with the README, the repository metadata and your description.
+          Unclear submissions go to manual review. Reports from three users can
+          also send a published project back for review.
         </p>
         <p>
-          If the check is unsure or unavailable, the submission goes to human
-          review instead of receiving a verified badge. Three reports from other
-          users also send a published project back to review.
+          Verification is a basic check, not an endorsement of the project&apos;s
+          quality.
         </p>
       </ProseSection>
 
       <ProseSection id="chat" title="Ask MANABI">
         <p>
-          Not sure where to start? Ask MANABI is a chat assistant that answers
-          from this catalog only. Tell it what you already know and how much time
-          you have, and it suggests briefs that exist, with links. If nothing
-          fits, it says so instead of inventing a project.
+          Not sure what to build? Ask MANABI helps you find a suitable brief.
         </p>
         <p>
-          Chat needs a GitHub login and is limited to 20 messages per account per
-          rolling 24 hours. Messages are not saved.
+          Tell it what you know and how much time you have. It suggests projects
+          from the existing catalog rather than making up new ones.
         </p>
-      </ProseSection>
-
-      <ProseSection id="scope" title="What MANABI does not do">
         <p>
-          MANABI does not host your code, run your project or promise a job. It
-          links to GitHub and keeps the brief and the proof of work in one
-          place. A verified badge means the submission passed the checks above;
-          it does not mean the project is good, complete or useful.
+          You need a GitHub login to use it. The limit is 20 messages per account
+          every 24 hours, and chat messages are not saved.
         </p>
       </ProseSection>
 
-      <ProseSection id="free" title="Free, and open source">
+      <ProseSection id="scope" title="What MANABI doesn't do">
         <p>
-          MANABI is completely free. There are no paid plans, no premium briefs
-          and no locked features. It is meant to stay that way for everyone who
-          builds here.
+          MANABI doesn&apos;t host your code, run your projects, or guarantee
+          jobs.
         </p>
         <p>
-          The code is MIT-licensed and developed in the open. You can read it,
-          report a bug, suggest an idea or open an issue in the{' '}
+          It helps you find a problem, build a project, and show your work in one
+          place. A verified badge only means the submission passed MANABI&apos;s
+          checks.
+        </p>
+      </ProseSection>
+
+      <ProseSection id="free" title="Free and open source">
+        <p>
+          MANABI is free to use. There are no paid plans, premium briefs, or
+          locked features.
+        </p>
+        <p>
+          The platform is open source under the MIT license. You can explore the
+          code, report bugs, suggest improvements, or contribute through the{' '}
           <LineHoverLink
             href={REPO_URL}
             target="_blank"
@@ -168,24 +178,33 @@ export function AboutPage() {
             <GithubMark size={13} />
             GitHub repository
           </LineHoverLink>
-          . The{' '}
+          .
+        </p>
+        <p>
+          See the{' '}
           <LineHoverLink to="/contribute" className={linkClass}>
             Contribute page
           </LineHoverLink>{' '}
-          covers the ways to get involved.
+          to get involved.
         </p>
       </ProseSection>
 
       <ProseSection id="account" title="Account and data">
         <p>
-          Browsing is open. Claiming a brief, submitting a repository, using the
-          dashboard or Ask MANABI, and starring projects need a GitHub account.
-          Your GitHub token stays on the server and is never sent to the
-          browser. Chat messages are not saved. The{' '}
+          You can browse the catalog without an account. A GitHub login is
+          required to claim briefs, submit projects, use the dashboard, ask
+          MANABI, and star projects.
+        </p>
+        <p>
+          Your GitHub token stays on the server and is never sent to your
+          browser. Chat messages are not stored.
+        </p>
+        <p>
+          For details, see the{' '}
           <LineHoverLink to="/privacy" className={linkClass}>
             Privacy page
-          </LineHoverLink>{' '}
-          lists everything that is stored.
+          </LineHoverLink>
+          .
         </p>
       </ProseSection>
 
@@ -193,6 +212,15 @@ export function AboutPage() {
         <Link to="/problems" className={buttonClasses('primary')}>
           Browse problems
         </Link>
+        <a
+          href={REPO_URL}
+          target="_blank"
+          rel="noreferrer"
+          className={`inline-flex items-center gap-2 ${buttonClasses('secondary')}`}
+        >
+          <GithubMark size={14} />
+          GitHub repository
+        </a>
         <Link to="/faq" className={buttonClasses('secondary')}>
           Read the FAQ
         </Link>
