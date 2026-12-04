@@ -371,8 +371,8 @@ describe('ProblemDetailPage', () => {
     renderDetail('/problems/42');
     await screen.findByRole('heading', { level: 1 });
 
-    expect(screen.getByText('Track')).toBeInTheDocument();
-    expect(screen.getByText('Hackathon')).toBeInTheDocument();
+    expect(screen.queryByText('File no.')).not.toBeInTheDocument();
+    expect(screen.queryByText('Track')).not.toBeInTheDocument();
     expect(await screen.findByText('The problem')).toBeInTheDocument();
     expect(screen.getByText('Who has this problem')).toBeInTheDocument();
     expect(
@@ -573,11 +573,10 @@ describe('ProblemDetailPage', () => {
     expect(
       screen.getByRole('heading', { name: 'Resume bullet template' }),
     ).toBeInTheDocument();
-    expect(
-      screen.getByRole('heading', { name: 'Interview talking points' }),
-    ).toBeInTheDocument();
-
     // ...nothing renders for the removed or non-resume sections...
+    expect(
+      screen.queryByRole('heading', { name: 'Interview talking points' }),
+    ).not.toBeInTheDocument();
     expect(
       screen.queryByRole('heading', { name: 'How to stand out' }),
     ).not.toBeInTheDocument();
@@ -734,10 +733,8 @@ describe('ProblemDetailPage', () => {
     renderDetail('/problems/3');
     await screen.findByRole('heading', { level: 1 });
 
-    expect(screen.getByText('Track')).toBeInTheDocument();
-    expect(screen.getByText('Learning')).toBeInTheDocument();
-    expect(screen.getByText('Difficulty')).toBeInTheDocument();
-    expect(screen.getByText('intermediate')).toBeInTheDocument();
+    expect(screen.queryByText('File no.')).not.toBeInTheDocument();
+    expect(screen.queryByText('Track')).not.toBeInTheDocument();
     expect(screen.getByText('The project')).toBeInTheDocument();
     expect(
       screen.getByText('Weekly stock cards hide looming stock-outs.'),

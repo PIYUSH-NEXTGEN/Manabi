@@ -21,8 +21,6 @@ import { GlossaryHint } from "@/components/glossary/GlossaryHint";
 import { GlossaryText } from "@/components/glossary/GlossaryText";
 import { useProblem } from "@/hooks/useProblem";
 import { useStarToggle } from "@/hooks/useStarToggle";
-import { fieldLabel } from "@/lib/fields";
-import { goalLabel } from "@/lib/goals";
 import { loginUrl, projectOwnerUsername } from "@/api/client";
 import type { ProblemDetail, ProblemOut } from "@/api/client";
 
@@ -292,17 +290,6 @@ function Section({
   );
 }
 
-function SpecRow({ label, children }: { label: string; children: ReactNode }) {
-  return (
-    <div className="flex items-baseline justify-between gap-4 border-t border-line py-2.5 first:border-t-0">
-      <dt className={microLabel}>{label}</dt>
-      <dd className="text-right font-mono text-label font-bold uppercase tracking-widest">
-        {children}
-      </dd>
-    </div>
-  );
-}
-
 export function ProblemDetailPage() {
   const { id } = useParams();
   const problemId = Number(id);
@@ -376,7 +363,6 @@ function DetailView({ problemId }: { problemId: number }) {
     : guideFromApproaches(data.approaches);
   const pitchGuide = isHackathon ? data.pitch_guide : undefined;
   const resumeKit = isResume ? data.resume_kit : undefined;
-  const track = goalLabel(data.goal);
 
   // Section numbers are assigned in render order, so the optional "what
   // you'll learn" section never leaves a gap in the numbering.
@@ -509,19 +495,6 @@ function DetailView({ problemId }: { problemId: number }) {
           </div>
 
           <div className="flex flex-col gap-4 self-start">
-            <dl className="rounded-card border border-line bg-sheet px-5 py-4 shadow-soft">
-              <div className="flex items-center justify-between border-b border-line pb-2.5">
-                <dt className={microLabel}>File no.</dt>
-                <dd className="font-mono text-body font-bold tracking-[0.08em]">
-                  M-{String(data.id).padStart(3, "0")}
-                </dd>
-              </div>
-              <SpecRow label="Field">{fieldLabel(data.field)}</SpecRow>
-              {isLearning ? (
-                <SpecRow label="Difficulty">{data.difficulty}</SpecRow>
-              ) : null}
-              {track ? <SpecRow label="Track">{track}</SpecRow> : null}
-            </dl>
             <GlossaryHint />
           </div>
         </motion.header>
@@ -679,27 +652,6 @@ function DetailView({ problemId }: { problemId: number }) {
                             <GlossaryText text={resumeBullet.example} />
                           </p>
                         ) : null}
-                      </li>
-                    ))}
-                  </ul>
-                </Section>
-
-                <Section
-                  number={nextSectionNumber()}
-                  title="Interview talking points"
-                >
-                  <ul className="max-w-3xl space-y-4">
-                    {(resumeKit.interview_points ?? []).map((interviewPoint) => (
-                      <li
-                        key={interviewPoint.question}
-                        className="border-t border-line pt-4 first:border-t-0 first:pt-0"
-                      >
-                        <p className="text-body font-bold leading-snug text-ink">
-                          <GlossaryText text={interviewPoint.question} />
-                        </p>
-                        <p className="mt-1.5 text-body leading-relaxed text-ink-soft">
-                          <GlossaryText text={interviewPoint.answer} />
-                        </p>
                       </li>
                     ))}
                   </ul>
