@@ -1,8 +1,6 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { http, HttpResponse } from 'msw';
 import { describe, expect, it } from 'vitest';
-import { server } from '@/api/mocks/server';
 import { renderWithProviders } from '@/test/renderWithProviders';
 import { SponsorsPage } from './SponsorsPage';
 import {
@@ -30,10 +28,6 @@ describe('SponsorsPage', () => {
     const cta = screen.getByRole('link', { name: 'Become a sponsor' });
     expect(cta).toHaveAttribute('href', '#offer');
     expect(document.getElementById('offer')).not.toBeNull();
-
-    expect(
-      screen.getAllByText(/founding sponsor price: ₹799\/month/i).length,
-    ).toBeGreaterThan(0);
   });
 
   it('shows the three audience cards and drops the old four-card copy', () => {
@@ -53,41 +47,7 @@ describe('SponsorsPage', () => {
     ).not.toBeInTheDocument();
   });
 
-  it('renders only live stats in the numbers strip', async () => {
-    renderPage();
-
-    expect(await screen.findByText('5 project ideas')).toBeInTheDocument();
-    expect(screen.getByText('2 fields')).toBeInTheDocument();
-    expect(screen.getByText('Today on MANABI')).toBeInTheDocument();
-  });
-
-  it('hides the numbers strip when stats fail', async () => {
-    server.use(
-      http.get('*/api/stats', () => new HttpResponse(null, { status: 500 })),
-    );
-
-    renderPage();
-
-    await waitFor(() =>
-      expect(screen.queryByText('Today on MANABI')).not.toBeInTheDocument(),
-    );
-  });
-
-  it('hides the numbers strip when stats are empty', async () => {
-    server.use(
-      http.get('*/api/stats', () =>
-        HttpResponse.json({ problems: 0, sources: 0, fields: 0, projects: 0 }),
-      ),
-    );
-
-    renderPage();
-
-    await waitFor(() =>
-      expect(screen.queryByText('Today on MANABI')).not.toBeInTheDocument(),
-    );
-  });
-
-  it('renders the offer, preview slots and promise', () => {
+  it('renders the offer, preview slots and price', () => {
     renderPage();
 
     expect(
@@ -105,9 +65,34 @@ describe('SponsorsPage', () => {
     expect(screen.getByText(OFFER.previewCaption)).toBeInTheDocument();
     expect(screen.getByText('Your logo here')).toBeInTheDocument();
     expect(screen.getAllByText('Available')).toHaveLength(4);
+  });
+
+  it('does not render the removed filler copy', () => {
+    renderPage();
 
     expect(
-      screen.getByRole('heading', { name: 'Our promise to students' }),
+      screen.queryByRole('link', { name: 'Email the team' }),
+    ).not.toBeInTheDocument();
+    expect(screen.queryByText('Today on MANABI')).not.toBeInTheDocument();
+    expect(
+      screen.queryByText('Our promise to students'),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByText(/founding sponsor price/i),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByText(/helps students, developers and beginners pick/i),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByText(/pricing and period are agreed before we invoice/i),
+    ).not.toBeInTheDocument();
+  });
+
+  it('offers a copy-email control in the sponsor card', () => {
+    renderPage();
+
+    expect(
+      screen.getByRole('button', { name: 'Copy sponsor email' }),
     ).toBeInTheDocument();
   });
 

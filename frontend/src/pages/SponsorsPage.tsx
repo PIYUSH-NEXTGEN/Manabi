@@ -1,21 +1,10 @@
-import {
-  useEffect,
-  useRef,
-  useState,
-  type MouseEvent,
-  type ReactNode,
-} from 'react';
-import { ArrowDown, ArrowUpRight, Check } from 'lucide-react';
-import { useStats } from '@/hooks/useStats';
+import { ArrowRight, ArrowUpRight, Check } from 'lucide-react';
 import { cx } from '@/lib/cx';
-import { usePrefersReducedMotion } from '@/lib/usePrefersReducedMotion';
 import {
+  CopyButton,
   FaqAccordion,
-  GlowBorderCard,
-  GlowLink,
   LineHoverLink,
   StaggerText,
-  StatsCounter,
 } from '@/components/vengeance';
 import {
   AUDIENCE,
@@ -25,226 +14,244 @@ import {
   HOW_IT_WORKS,
   MAILTO_URL,
   OFFER,
-  PROMISE,
   SPONSOR_EMAIL,
   SPONSOR_PRICE,
   SPONSOR_PRICE_NOTE,
   SPONSOR_SLOTS,
 } from './sponsors/sponsorContent';
 
+const SECTION =
+  'mx-auto w-full max-w-[1120px] px-5 py-12 sm:px-6 md:py-16';
+
+const CTA =
+  'press inline-flex items-center justify-center gap-2 rounded-full px-5 py-3.5 text-[0.875rem] font-semibold leading-none tracking-[-0.01em] transition-colors';
+
+const CTA_SOLID = `${CTA} bg-ink text-paper hover:bg-ink/90`;
+const CTA_OUTLINE = `${CTA} border border-line bg-paper text-ink hover:bg-ink/[0.04] dark:bg-transparent`;
+
 export function SponsorsPage() {
-  const reduced = usePrefersReducedMotion();
-
-  const jumpToOffer = (event: MouseEvent<HTMLAnchorElement>) => {
-    const target = document.getElementById('offer');
-    if (!target) return;
-    event.preventDefault();
-    target.scrollIntoView({
-      behavior: reduced ? 'auto' : 'smooth',
-      block: 'start',
-    });
-  };
-
   return (
     <main className="border-b border-line bg-paper">
-      <section className="relative overflow-hidden border-b border-line bg-tint/40">
-        <div
-          aria-hidden
-          className="pointer-events-none absolute -right-32 top-0 size-[26rem] rounded-full bg-sky/25 blur-3xl dark:hidden"
-        />
-        <div
-          aria-hidden
-          className="pointer-events-none absolute -bottom-32 -left-24 size-[22rem] rounded-full bg-lime/20 blur-3xl dark:hidden"
-        />
+      <section className="border-b border-line">
+        <div className="mx-auto grid w-full max-w-[1120px] gap-10 px-5 py-14 sm:px-6 md:py-20 lg:grid-cols-[1.1fr_0.9fr] lg:items-center lg:gap-16">
+          <div>
+            <StaggerText
+              as="h1"
+              text={HERO.title}
+              className="max-w-3xl text-balance font-display text-display leading-[1.02] tracking-[-0.03em] text-ink"
+            />
+            <p className="mt-5 max-w-xl text-lead leading-relaxed text-ink-soft">
+              {HERO.subline}
+            </p>
 
-        <div className="relative mx-auto w-full max-w-[1160px] px-5 py-14 sm:px-6 md:py-20">
-          <StaggerText
-            as="h1"
-            text={HERO.title}
-            className="max-w-3xl text-balance font-display text-display leading-[1.03] tracking-[-0.03em] text-ink"
-          />
-          <p className="mt-5 max-w-2xl text-lead leading-relaxed text-ink-soft">
-            {HERO.subline}
-          </p>
-
-          <div className="mt-8">
-            <GlowLink
-              href="#offer"
-              onClick={jumpToOffer}
-              icon={<ArrowDown aria-hidden size={13} strokeWidth={2.6} />}
-            >
-              {HERO.cta}
-            </GlowLink>
+            <div className="mt-8 flex flex-wrap items-center gap-3">
+              <a href="#offer" className={CTA_SOLID}>
+                {HERO.cta}
+                <ArrowRight aria-hidden size={14} strokeWidth={2.4} />
+              </a>
+            </div>
           </div>
 
-          <p className="mt-4 max-w-md text-label leading-relaxed text-muted">
-            {HERO.note}
-          </p>
+          <RateCard />
         </div>
       </section>
 
-      <div className="mx-auto w-full max-w-[1160px] px-5 sm:px-6">
-        <Section
-          id="audience"
+      <section id="audience" className={SECTION}>
+        <SectionHeader
           index={AUDIENCE.index}
           label={AUDIENCE.label}
           title={AUDIENCE.title}
-          intro={AUDIENCE.intro}
-        >
-          <ul className="grid gap-px overflow-hidden rounded-card border border-line bg-line md:grid-cols-3">
-            {AUDIENCE.cards.map((card) => (
-              <li key={card.title} className="bg-paper p-5">
-                <h3 className="font-display text-[1.0625rem] leading-snug text-ink">
-                  {card.title}
-                </h3>
-                <p className="mt-2 text-body leading-relaxed text-ink-soft">
-                  {card.body}
-                </p>
-              </li>
-            ))}
-          </ul>
+        />
 
-          <TodayOnManabi />
-        </Section>
+        <ul className="mt-7 grid gap-3 md:grid-cols-3">
+          {AUDIENCE.cards.map((card, index) => (
+            <li
+              key={card.title}
+              className="rounded-[18px] border border-line bg-paper p-5"
+            >
+              <span className="font-mono text-label font-bold tabular-nums tracking-[0.14em] text-muted">
+                {String(index + 1).padStart(2, '0')}
+              </span>
+              <h3 className="mt-3 font-display text-[1.0625rem] leading-snug text-ink">
+                {card.title}
+              </h3>
+              <p className="mt-2 text-body leading-relaxed text-ink-soft">
+                {card.body}
+              </p>
+            </li>
+          ))}
+        </ul>
+      </section>
 
-        <Section
-          id="offer"
+      <section id="offer" className={cx(SECTION, 'scroll-mt-24 border-t border-line')}>
+        <SectionHeader
           index={OFFER.index}
           label={OFFER.label}
           title={OFFER.title}
-          intro={OFFER.intro}
-        >
-          <GlowBorderCard className="rounded-card">
-            <div className="rounded-card border border-line-strong bg-ink p-6 text-paper shadow-lift md:p-8 dark:border-line dark:bg-sheet dark:text-ink dark:shadow-soft">
-              <div className="flex flex-wrap items-start justify-between gap-5">
-              <div className="max-w-sm">
-                <h3 className="font-display text-[1.25rem] leading-snug text-paper dark:text-ink">
-                  {OFFER.cardTitle}
-                </h3>
-                <p className="mt-1.5 text-body leading-relaxed text-paper/70 dark:text-ink-soft">
-                  {OFFER.description}
-                </p>
-              </div>
+        />
 
-              <div className="text-left sm:text-right">
-                <p className="flex items-baseline gap-1.5 sm:justify-end">
-                  <span className="font-display text-[1.5rem] leading-none text-paper dark:text-ink">
-                    {SPONSOR_PRICE}
-                  </span>
-                  <span className="font-mono text-label font-bold uppercase tracking-[0.12em] text-paper/60 dark:text-muted">
-                    / month
-                  </span>
-                </p>
-                <p className="mt-2 flex sm:justify-end">
-                  <span className="rounded-full border border-paper/25 px-2.5 py-1 font-mono text-[0.625rem] font-bold uppercase tracking-[0.12em] text-paper/75 dark:border-line dark:text-ink-soft">
-                    {SPONSOR_PRICE_NOTE}
-                  </span>
-                </p>
-              </div>
-            </div>
-
-            <ul className="mt-6 flex flex-col gap-2.5">
+        <div className="mt-7 grid gap-4 lg:grid-cols-[1.08fr_0.92fr] lg:gap-6">
+          <div className="flex flex-col gap-4">
+            <ul className="grid gap-3 sm:grid-cols-2">
               {OFFER.bullets.map((item) => (
-                <li key={item} className="flex gap-2.5 text-body leading-snug">
+                <li
+                  key={item}
+                  className="flex gap-2.5 rounded-[14px] border border-line bg-paper p-4 text-body leading-snug"
+                >
                   <Check
                     aria-hidden
                     size={13}
-                    strokeWidth={2.6}
-                    className="mt-0.5 shrink-0 text-paper dark:text-ink"
+                    strokeWidth={2.5}
+                    className="mt-1 shrink-0 text-ink"
                   />
-                  <span className="text-paper/80 dark:text-ink-soft">{item}</span>
+                  <span className="text-ink-soft">{item}</span>
                 </li>
               ))}
             </ul>
 
-            <a
-              href={MAILTO_URL}
-              className="press mt-7 inline-flex items-center justify-center gap-2 rounded-full border border-transparent bg-paper px-5 py-3 text-[0.875rem] font-semibold leading-none text-ink transition-colors hover:bg-tint dark:bg-ink dark:text-paper dark:hover:bg-ink/90"
-            >
-              {OFFER.cta}
-              <ArrowUpRight aria-hidden size={13} strokeWidth={2.6} />
-            </a>
-            <SponsorEmailFallback />
+            <div className="rounded-[18px] border border-line bg-[#f6f6f6] p-5 dark:bg-white/[0.035]">
+              <p className="font-mono text-label font-bold uppercase tracking-[0.14em] text-muted">
+                {OFFER.previewCaption}
+              </p>
+              <ul className="mt-3 grid grid-cols-5 gap-2 sm:gap-3">
+                {Array.from({ length: SPONSOR_SLOTS }, (_, index) => (
+                  <li key={index} className="flex min-w-0 flex-col">
+                    <span
+                      className={cx(
+                        'flex aspect-square items-center justify-center rounded-[14px] border border-dashed px-1 text-center font-mono text-[0.5625rem] font-bold uppercase leading-tight tracking-[0.05em]',
+                        index === 0
+                          ? 'border-ink/30 bg-paper text-ink-soft'
+                          : 'border-line bg-paper/70 text-muted',
+                      )}
+                    >
+                      {index === 0
+                        ? OFFER.previewFirstSlot
+                        : OFFER.previewOtherSlot}
+                    </span>
+                    <span
+                      className={cx(
+                        'mt-2 truncate text-center font-display text-[0.75rem] leading-snug',
+                        index === 0 ? 'font-medium text-ink' : 'text-muted',
+                      )}
+                    >
+                      {index === 0
+                        ? OFFER.previewFirstName
+                        : OFFER.previewOtherName}
+                    </span>
+                  </li>
+                ))}
+              </ul>
             </div>
-          </GlowBorderCard>
-
-          <div className="mt-8">
-            <p className="font-mono text-label font-bold uppercase tracking-[0.14em] text-muted">
-              {OFFER.previewCaption}
-            </p>
-            <ul className="mt-3 grid max-w-md grid-cols-5 gap-2 sm:gap-3">
-              {Array.from({ length: SPONSOR_SLOTS }, (_, index) => (
-                <li key={index} className="flex flex-col">
-                  <span
-                    className={cx(
-                      'flex aspect-square items-center justify-center rounded-[1.2rem] border border-dashed border-line px-1 text-center font-mono text-[0.5625rem] font-bold uppercase leading-tight tracking-[0.05em] dark:bg-sheet',
-                      index === 0
-                        ? 'bg-tint/40 text-ink-soft'
-                        : 'bg-paper text-muted',
-                    )}
-                  >
-                    {index === 0
-                      ? OFFER.previewFirstSlot
-                      : OFFER.previewOtherSlot}
-                  </span>
-                  <span
-                    className={cx(
-                      'mt-2 text-balance text-center font-display text-[0.75rem] leading-snug',
-                      index === 0 ? 'font-medium text-ink' : 'text-muted',
-                    )}
-                  >
-                    {index === 0
-                      ? OFFER.previewFirstName
-                      : OFFER.previewOtherName}
-                  </span>
-                </li>
-              ))}
-            </ul>
           </div>
 
-          <div className="mt-8 rounded-card border border-line bg-tint/50 p-6">
-            <h3 className="font-display text-[1.0625rem] leading-snug text-ink">
-              {PROMISE.title}
-            </h3>
-            <p className="mt-2 text-body leading-relaxed text-ink-soft">
-              {PROMISE.text}
-            </p>
-          </div>
-        </Section>
+          <div className="rounded-[24px] border border-ink bg-ink p-1.5 text-paper">
+            <div className="rounded-[18px] border border-paper/15 p-6 md:p-7">
+              <div className="flex items-start justify-between gap-4">
+                <div>
+                  <h3 className="font-display text-[1.25rem] leading-snug text-paper">
+                    {OFFER.cardTitle}
+                  </h3>
+                  <p className="mt-2 text-body leading-relaxed text-paper/65">
+                    {OFFER.description}
+                  </p>
+                </div>
+                <span className="shrink-0 rounded-full border border-paper/20 px-2.5 py-1 font-mono text-label font-bold uppercase leading-none tracking-[0.1em] text-paper/65">
+                  {SPONSOR_PRICE_NOTE}
+                </span>
+              </div>
 
-        <Section
-          id="how-it-works"
+              <p className="mt-7 flex items-baseline gap-2">
+                <span className="font-display text-[2.25rem] leading-none text-paper">
+                  {SPONSOR_PRICE}
+                </span>
+                <span className="font-mono text-label font-bold uppercase tracking-[0.12em] text-paper/55">
+                  / month
+                </span>
+              </p>
+
+              <a href={MAILTO_URL} className={cx(CTA, 'mt-6 w-full bg-paper text-ink hover:bg-paper/90')}>
+                {OFFER.cta}
+                <ArrowUpRight aria-hidden size={13} strokeWidth={2.4} />
+              </a>
+
+              <div className="mt-3 flex items-center justify-between gap-3 rounded-[14px] border border-paper/15 bg-paper/[0.06] px-3 py-2.5">
+                <div className="min-w-0">
+                  <p className="font-mono text-[0.625rem] font-bold uppercase tracking-[0.12em] text-paper/45">
+                    Direct email
+                  </p>
+                  <p className="truncate text-[0.75rem] leading-relaxed text-paper/75">
+                    {SPONSOR_EMAIL}
+                  </p>
+                </div>
+                <div className="flex shrink-0 items-center gap-1.5">
+                  <span className="hidden font-mono text-[0.625rem] font-bold uppercase tracking-[0.1em] text-paper/50 sm:inline">
+                    Copy email
+                  </span>
+                  <CopyButton value={SPONSOR_EMAIL} label="sponsor email" />
+                </div>
+              </div>
+
+              <p className="mt-3 text-[0.75rem] leading-relaxed text-paper/55">
+                Mail app not opening? Write to{' '}
+                <LineHoverLink
+                  href={MAILTO_URL}
+                  className="text-paper underline decoration-paper/30 underline-offset-2 hover:decoration-paper"
+                >
+                  {SPONSOR_EMAIL}
+                </LineHoverLink>{' '}
+                or{' '}
+                <a
+                  href={GMAIL_COMPOSE_URL}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="underline decoration-paper/30 underline-offset-2 hover:decoration-paper"
+                >
+                  compose in Gmail
+                </a>
+                .
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section
+        id="how-it-works"
+        className={cx(SECTION, 'border-t border-line')}
+      >
+        <SectionHeader
           index={HOW_IT_WORKS.index}
           label={HOW_IT_WORKS.label}
           title={HOW_IT_WORKS.title}
-        >
-          <ol className="grid gap-px overflow-hidden rounded-card border border-line bg-line sm:grid-cols-2">
-            {HOW_IT_WORKS.steps.map((step, position) => (
-              <li key={step.title} className="bg-paper p-5">
-                <span
-                  aria-hidden
-                  className="font-mono text-label font-bold tabular-nums tracking-[0.16em] text-accent"
-                >
-                  {String(position + 1).padStart(2, '0')}
-                </span>
-                <h3 className="mt-2 font-display text-[1.0625rem] leading-snug text-ink">
-                  {step.title}
-                </h3>
-                <p className="mt-1.5 text-body leading-relaxed text-ink-soft">
-                  {step.body}
-                </p>
-              </li>
-            ))}
-          </ol>
-        </Section>
+        />
 
-        <Section
-          id="faq"
-          index={FAQ.index}
-          label={FAQ.label}
-          title={FAQ.title}
-          intro={
-            <>
+        <ol className="mt-7 grid gap-px overflow-hidden rounded-[18px] border border-line bg-line sm:grid-cols-2 lg:grid-cols-4">
+          {HOW_IT_WORKS.steps.map((step, position) => (
+            <li key={step.title} className="bg-paper p-5">
+              <span className="font-mono text-label font-bold tabular-nums tracking-[0.16em] text-muted">
+                {String(position + 1).padStart(2, '0')}
+              </span>
+              <h3 className="mt-2 font-display text-[1.0625rem] leading-snug text-ink">
+                {step.title}
+              </h3>
+              <p className="mt-1.5 text-body leading-relaxed text-ink-soft">
+                {step.body}
+              </p>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <section id="faq" className={cx(SECTION, 'border-t border-line')}>
+        <div className="grid gap-8 lg:grid-cols-[0.34fr_0.66fr] lg:gap-14">
+          <div>
+            <p className="font-mono text-label font-bold uppercase tracking-[0.18em] text-muted">
+              <span className="text-ink">{FAQ.index}</span> / {FAQ.label}
+            </p>
+            <h2 className="mt-2 font-display text-[1.75rem] leading-[1.15] tracking-[-0.02em] text-ink">
+              {FAQ.title}
+            </h2>
+            <p className="mt-3 max-w-sm text-body leading-relaxed text-ink-soft">
               {FAQ.introPrefix}{' '}
               <LineHoverLink
                 href={MAILTO_URL}
@@ -253,132 +260,80 @@ export function SponsorsPage() {
                 {SPONSOR_EMAIL}
               </LineHoverLink>
               .
-            </>
-          }
-        >
+            </p>
+          </div>
+
           <FaqAccordion
             items={FAQ.items.map((entry) => ({
               question: entry.question,
               answer: entry.answer,
             }))}
           />
-        </Section>
-      </div>
+        </div>
+      </section>
     </main>
   );
 }
 
-/**
- * Laptops without a registered mail app ignore the mailto CTA with no error,
- * so keep a visible address (click to copy) and a pre-filled Gmail compose
- * link next to it. Mobile users simply never need this line.
- */
-function SponsorEmailFallback() {
-  const [copied, setCopied] = useState(false);
-  const timer = useRef<number | undefined>(undefined);
-
-  useEffect(() => () => window.clearTimeout(timer.current), []);
-
-  const copyEmail = async () => {
-    try {
-      await navigator.clipboard.writeText(SPONSOR_EMAIL);
-      setCopied(true);
-      window.clearTimeout(timer.current);
-      timer.current = window.setTimeout(() => setCopied(false), 2500);
-    } catch {
-      // Clipboard access blocked: the address is printed right here anyway.
-    }
-  };
-
-  const linkClass =
-    'font-semibold underline decoration-paper/45 underline-offset-4 transition-colors hover:text-paper dark:decoration-line dark:hover:text-ink';
-
-  return (
-    <p className="mt-4 max-w-md rounded-xl border border-paper/15 bg-paper/10 px-4 py-3 text-[0.875rem] leading-relaxed text-paper/80 dark:border-line dark:bg-tint/70 dark:text-ink-soft">
-      Button not opening your mail app? Email{' '}
-      <button
-        type="button"
-        onClick={copyEmail}
-        title="Copy email address"
-        className={linkClass}
-      >
-        <span aria-live="polite">
-          {copied ? 'address copied' : SPONSOR_EMAIL}
-        </span>
-      </button>{' '}
-      or{' '}
-      <a
-        href={GMAIL_COMPOSE_URL}
-        target="_blank"
-        rel="noreferrer"
-        className={linkClass}
-      >
-        compose in Gmail
-      </a>
-      .
-    </p>
-  );
-}
-
-/**
- * Live counts only. Nothing renders while the stats are loading, withholding
- * numbers, or missing, so the page never shows a figure we cannot back up.
- */
-function TodayOnManabi() {
-  const stats = useStats();
-  const problems = stats.data?.problems;
-  const fields = stats.data?.fields;
-
-  if (!problems || !fields) return null;
-
-  return (
-    <p className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-label font-bold uppercase tracking-[0.14em] text-muted">
-      <span>{AUDIENCE.statsLabel}</span>
-      <span aria-hidden>·</span>
-      <span className="text-ink-soft">
-        <StatsCounter value={problems} duration={0.4} suffix=" project ideas" />
-      </span>
-      <span aria-hidden>·</span>
-      <span className="text-ink-soft">
-        <StatsCounter value={fields} duration={0.4} suffix=" fields" />
-      </span>
-    </p>
-  );
-}
-
-function Section({
-  id,
+function SectionHeader({
   index,
   label,
   title,
-  intro,
-  children,
 }: {
-  id: string;
   index: string;
   label: string;
   title: string;
-  intro?: ReactNode;
-  children: ReactNode;
 }) {
   return (
-    <section id={id} className="scroll-mt-24 border-t border-line py-12 md:py-16">
-      <div className="grid gap-8 lg:grid-cols-[minmax(0,260px)_minmax(0,1fr)] lg:gap-14">
-        <div>
-          <p className="font-mono text-label font-bold uppercase tracking-[0.18em] text-muted">
-            <span className="text-accent">{index}</span> / {label}
+    <header className="border-b border-line pb-5">
+      <p className="font-mono text-label font-bold uppercase tracking-[0.18em] text-muted">
+        <span className="text-ink">{index}</span> / {label}
+      </p>
+      <h2 className="mt-2 text-balance font-display text-[1.75rem] leading-[1.15] tracking-[-0.02em] text-ink">
+        {title}
+      </h2>
+    </header>
+  );
+}
+
+function RateCard() {
+  return (
+    <div className="rounded-[24px] border border-line bg-[#f6f6f6] p-2 dark:bg-white/[0.035]">
+      <div className="rounded-[18px] border border-line bg-paper p-6">
+        <div className="flex items-center justify-between gap-3">
+          <p className="font-mono text-label font-bold uppercase tracking-[0.14em] text-muted">
+            Founding rate
           </p>
-          <StaggerText
-            as="h2"
-            text={title}
-            className="mt-3 text-balance font-display text-[1.75rem] leading-[1.15] tracking-[-0.02em] text-ink"
-          />
-          {intro ? (
-            <p className="mt-3 text-body leading-relaxed text-ink-soft">{intro}</p>
-          ) : null}
+          <span aria-hidden className="size-2 rounded-full bg-ink" />
         </div>
-        <div className="min-w-0">{children}</div>
+
+        <p className="mt-6 font-display text-[2rem] leading-none tracking-[-0.04em] text-ink sm:text-[2.5rem]">
+          {SPONSOR_PRICE} per month
+        </p>
+        <p className="mt-3 max-w-sm text-body leading-relaxed text-ink-soft">
+          One labelled placement on the home page. Five slots in total.
+        </p>
+
+        <dl className="mt-6 divide-y divide-line border-y border-line text-[0.8125rem]">
+          <div className="flex items-center justify-between gap-4 py-3">
+            <dt className="text-muted">Go live</dt>
+            <dd className="font-semibold text-ink">Within 2 days</dd>
+          </div>
+          <div className="flex items-center justify-between gap-4 py-3">
+            <dt className="text-muted">Minimum term</dt>
+            <dd className="font-semibold text-ink">1 month</dd>
+          </div>
+          <div className="flex items-center justify-between gap-4 py-3">
+            <dt className="text-muted">Placement</dt>
+            <dd className="font-semibold text-ink">Labelled sponsor</dd>
+          </div>
+        </dl>
+
+        <a href="#offer" className={cx(CTA_OUTLINE, 'mt-5 w-full')}>
+          See the offer
+          <ArrowRight aria-hidden size={14} strokeWidth={2.4} />
+        </a>
       </div>
-    </section>
+    </div>
   );
 }

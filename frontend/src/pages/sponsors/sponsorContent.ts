@@ -38,15 +38,12 @@ export const HERO = {
   subline:
     'Put your product in front of students and developers who are actively choosing what to build.',
   cta: 'Become a sponsor',
-  note: 'MANABI is early-stage. Founding sponsor price: ₹799/month.',
 };
 
 export const AUDIENCE = {
   index: '01',
   label: 'Audience',
   title: 'Who uses MANABI',
-  intro:
-    'MANABI helps students, developers and beginners pick real projects to build: for a resume, a hackathon or their first steps in code. Visitors browse project ideas by field and difficulty, build them, and prove their work with a verified GitHub repo.',
   cards: [
     {
       title: 'Students and resume builders',
@@ -61,15 +58,12 @@ export const AUDIENCE = {
       body: 'Starting out, with ideas sorted by difficulty so the next step is clear, and shipped work to show.',
     },
   ],
-  statsLabel: 'Today on MANABI',
 };
 
 export const OFFER = {
   index: '02',
   label: 'The offer',
   title: 'One placement. Five slots.',
-  intro:
-    'A single placement: your logo, name and one-line tagline on the MANABI landing page, linked to your website. Pricing and period are agreed before we invoice.',
   cardTitle: 'Home-page sponsor',
   description:
     'Your logo, name and one-line tagline on the MANABI landing page, linked to your website.',
@@ -85,11 +79,6 @@ export const OFFER = {
   previewOtherSlot: 'Available',
   previewFirstName: 'Your product name',
   previewOtherName: 'Sponsor name',
-};
-
-export const PROMISE = {
-  title: 'Our promise to students',
-  text: 'Sponsorship never affects which projects are verified, how problems are ranked, or what we recommend. Sponsors are always labelled.',
 };
 
 export const HOW_IT_WORKS = {
