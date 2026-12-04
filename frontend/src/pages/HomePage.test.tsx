@@ -16,9 +16,12 @@ describe('HomePage', () => {
     expect(
       await screen.findByText(/project ideas/i),
     ).toBeInTheDocument();
-    expect(
-      await screen.findByText(/quality projects ideas/i),
-    ).toBeInTheDocument();
+    const heroCopy = await screen.findByText(
+      (_, node) =>
+        node?.tagName === 'P' &&
+        /quality projects ideas/i.test(node.textContent ?? ''),
+    );
+    expect(heroCopy).toBeInTheDocument();
     expect(await screen.findByText(/1 online now/i)).toBeInTheDocument();
     expect(
       await screen.findByText(/12 all-time visitors/i),

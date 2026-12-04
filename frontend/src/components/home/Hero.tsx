@@ -19,7 +19,10 @@ function HeroHeadline() {
   const reduced = usePrefersReducedMotion();
 
   return (
-    <h1 className="hero-headline text-balance font-hero text-hero leading-[0.98] tracking-[-0.035em] text-ink">
+    <h1
+      aria-label={HEADLINE_LINES.join(' ')}
+      className="hero-headline text-balance font-hero text-hero leading-[0.98] tracking-[-0.035em] text-ink"
+    >
       {HEADLINE_LINES.map((line, index) => (
         <motion.span
           key={line}
@@ -71,9 +74,12 @@ export function Hero() {
             className="hero-sub mx-auto mt-7 max-w-2xl text-balance text-lead leading-relaxed font-medium text-ink/85"
           >
             <p>
-              Tired of searching for project idea to build? MANABI gives you
-              quality projects ideas. Whether you're learning, building resume,
-              preparing for hackathons.
+              Tired of searching for project idea to build? MANABI gives you{' '}
+              <span className="box-decoration-clone bg-ink/[0.1] px-1 font-medium text-ink">
+                quality projects
+              </span>{' '}
+              ideas. Whether you're learning, building resume, preparing for
+              hackathons.
             </p>
           </motion.div>
 

@@ -1,10 +1,11 @@
 import { ArrowRight, ArrowUpRight, Check } from 'lucide-react';
+import { motion, useReducedMotion } from 'motion/react';
 import { cx } from '@/lib/cx';
+import { EASE_SNAP } from '@/design/motion';
 import {
   CopyButton,
   FaqAccordion,
   LineHoverLink,
-  StaggerText,
 } from '@/components/vengeance';
 import {
   AUDIENCE,
@@ -35,14 +36,8 @@ export function SponsorsPage() {
       <section className="border-b border-line">
         <div className="mx-auto grid w-full max-w-[1120px] gap-10 px-5 py-14 sm:px-6 md:py-20 lg:grid-cols-[1.1fr_0.9fr] lg:items-center lg:gap-16">
           <div>
-            <StaggerText
-              as="h1"
-              text={HERO.title}
-              className="max-w-3xl text-balance font-display text-display leading-[1.02] tracking-[-0.03em] text-ink"
-            />
-            <p className="mt-5 max-w-xl text-lead leading-relaxed text-ink-soft">
-              {HERO.subline}
-            </p>
+            <HeroTitle />
+            <HeroSubline />
 
             <div className="mt-8 flex flex-wrap items-center gap-3">
               <a href="#offer" className={CTA_SOLID}>
@@ -272,6 +267,45 @@ export function SponsorsPage() {
         </div>
       </section>
     </main>
+  );
+}
+
+function HeroTitle() {
+  const reduced = useReducedMotion();
+
+  return (
+    <motion.h1
+      aria-label={HERO.title}
+      initial={reduced ? false : { y: 18 }}
+      animate={{ y: 0 }}
+      transition={reduced ? { duration: 0 } : { duration: 0.6, ease: EASE_SNAP }}
+      className="max-w-3xl text-balance font-display text-display leading-[1.04] tracking-[-0.03em] text-ink"
+    >
+      {HERO.title}
+    </motion.h1>
+  );
+}
+
+function HeroSubline() {
+  const parts = HERO.subline.split(/(students and developers)/g);
+
+  return (
+    <p className="mt-5 max-w-xl text-pretty text-lead leading-relaxed text-ink-soft">
+      {parts.map((part, index) => {
+        if (part === 'students and developers') {
+          return (
+            <span
+              key={`${part}-${index}`}
+              className="box-decoration-clone bg-ink/[0.1] px-0.5 font-medium text-ink"
+            >
+              {part}
+            </span>
+          );
+        }
+
+        return part;
+      })}
+    </p>
   );
 }
 
