@@ -39,7 +39,6 @@ describe('ProblemDetailPage', () => {
     'Why it matters',
     "What concepts you'll learn",
     'Tech stack',
-    'Pitch guide',
   ]);
 
   it('renders the problem title, fuller description and why it matters in one card', async () => {
@@ -408,7 +407,7 @@ describe('ProblemDetailPage', () => {
     ).toBeInTheDocument();
   });
 
-  it('renders the pitch guide for a hackathon brief and hides the team plan', async () => {
+  it('hides the pitch guide and team plan for a hackathon brief', async () => {
     server.use(
       http.get('*/api/problems/:id', () =>
         HttpResponse.json({
@@ -475,18 +474,22 @@ describe('ProblemDetailPage', () => {
     ).not.toBeInTheDocument();
 
     expect(
-      await screen.findByRole('heading', { name: 'Pitch guide' }),
-    ).toBeInTheDocument();
-    expect(screen.getByText('Stale ETAs become honest arrival bands.')).toBeInTheDocument();
+      screen.queryByRole('heading', { name: 'Pitch guide' }),
+    ).not.toBeInTheDocument();
     expect(
-      screen.getByText('What if the ETA board admitted when it was unsure?'),
-    ).toBeInTheDocument();
+      screen.queryByText('Stale ETAs become honest arrival bands.'),
+    ).not.toBeInTheDocument();
     expect(
-      screen.getByText('Questions the judges may ask'),
-    ).toBeInTheDocument();
+      screen.queryByText(
+        'What if the ETA board admitted when it was unsure?',
+      ),
+    ).not.toBeInTheDocument();
     expect(
-      screen.getByText('Why would a control room adopt this?'),
-    ).toBeInTheDocument();
+      screen.queryByText('Questions the judges may ask'),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByText('Why would a control room adopt this?'),
+    ).not.toBeInTheDocument();
 
     // Build guide renders last among the numbered article sections.
     const headings = screen.getAllByRole('heading', { level: 2 });

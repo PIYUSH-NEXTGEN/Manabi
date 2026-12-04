@@ -361,7 +361,6 @@ function DetailView({ problemId }: { problemId: number }) {
   const guide = data.build_guide?.length
     ? data.build_guide
     : guideFromApproaches(data.approaches);
-  const pitchGuide = isHackathon ? data.pitch_guide : undefined;
   const resumeKit = isResume ? data.resume_kit : undefined;
 
   // Section numbers are assigned in render order, so the optional "what
@@ -639,60 +638,6 @@ function DetailView({ problemId }: { problemId: number }) {
                   </ul>
                 </Section>
               </>
-            ) : null}
-
-            {pitchGuide ? (
-              <Section number={nextSectionNumber()} title="Pitch guide">
-                {pitchGuide.one_liner ? (
-                  <p className="max-w-3xl border-l-2 border-accent/60 pl-5 text-body font-bold leading-relaxed ">
-                    <GlossaryText text={pitchGuide.one_liner} />
-                  </p>
-                ) : null}
-                {(pitchGuide.beats ?? []).length > 0 ? (
-                  <ol className="mt-5 flex list-none flex-col gap-4">
-                    {(pitchGuide.beats ?? []).map((beat, index) => (
-                      <li
-                        key={`${beat.heading}-${index}`}
-                        className="rounded-panel border border-line bg-sheet p-5"
-                      >
-                        <p className="flex items-baseline gap-3">
-                          <span className="font-mono text-label font-bold tracking-[0.16em] text-accent">
-                            {String(index + 1).padStart(2, "0")}
-                          </span>
-                          <span className="font-display text-[1.0625rem] tracking-[-0.01em] text-ink">
-                            <GlossaryText text={beat.heading} />
-                          </span>
-                        </p>
-                        <p className="mt-2.5 max-w-2xl text-body leading-relaxed text-ink-soft">
-                          <GlossaryText text={beat.text} />
-                        </p>
-                      </li>
-                    ))}
-                  </ol>
-                ) : null}
-                {(pitchGuide.judge_questions ?? []).length > 0 ? (
-                  <div className="mt-6">
-                    <p className={panelHeading}>Questions the judges may ask</p>
-                    <ul className="mt-4 max-w-3xl space-y-4">
-                      {(pitchGuide.judge_questions ?? []).map(
-                        (judgeQuestion) => (
-                          <li
-                            key={judgeQuestion.question}
-                            className="border-t border-line pt-4 first:border-t-0 first:pt-0"
-                          >
-                            <p className="text-body font-bold leading-snug text-ink">
-                              <GlossaryText text={judgeQuestion.question} />
-                            </p>
-                            <p className="mt-1.5 text-body leading-relaxed text-ink-soft">
-                              <GlossaryText text={judgeQuestion.answer} />
-                            </p>
-                          </li>
-                        ),
-                      )}
-                    </ul>
-                  </div>
-                ) : null}
-              </Section>
             ) : null}
 
             <Section number={nextSectionNumber()} title="Build guide">
