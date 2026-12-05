@@ -259,23 +259,26 @@ def list_problems(
     )
     popularity = func.coalesce(counts_sub.c.n, 0).label("n")
     query = query.add_columns(popularity, counts_sub.c["completed"]).outerjoin(counts_sub, Problem.id == counts_sub.c.problem_id)
-    if sort == "popular":
-        ordering = [popularity.desc(), Problem.created_at.desc(), Problem.id.desc()]
-    elif sort == "discover":
-        # Verified submissions get first-screen placement; everything else is
-        # shuffled with a client seed so pages stay stable while the board is
-        # open, but a refresh gets a new mix.
-        has_projects = case((popularity > 0, 0), else_=1)
-        mixed_id_seed = func.mod(cast(Problem.id, BigInteger) * seed, 1_000_003)
-        shuffle_key = func.mod(
-            cast(Problem.id, BigInteger) * 1_103_515_245
-            + cast(seed, BigInteger) * 97_531
-            + mixed_id_seed * 2_654_435_761,
-            2_147_483_647,
-        )
-        ordering = [has_projects, shuffle_key, Problem.id]
-    else:
-        ordering = [Problem.created_at.desc(), Problem.id.desc()]
+    def ordering_for(problem, projects):
+        """Ordering over a Problem source and its verified-project count."""
+        if sort == "popular":
+            return [projects.desc(), problem.created_at.desc(), problem.id.desc()]
+        if sort == "discover":
+            # Verified submissions get first-screen placement; everything else
+            # is shuffled with a client seed so pages stay stable while the
+            # board is open, but a refresh gets a new mix.
+            has_projects = case((projects > 0, 0), else_=1)
+            mixed_id_seed = func.mod(cast(problem.id, BigInteger) * seed, 1_000_003)
+            shuffle_key = func.mod(
+                cast(problem.id, BigInteger) * 1_103_515_245
+                + cast(seed, BigInteger) * 97_531
+                + mixed_id_seed * 2_654_435_761,
+                2_147_483_647,
+            )
+            return [has_projects, shuffle_key, problem.id]
+        return [problem.created_at.desc(), problem.id.desc()]
+
+    ordering = ordering_for(Problem, popularity)
     query = query.order_by(*ordering)
 
     if distinct:
@@ -312,13 +315,35 @@ def list_problems(
             schemas.ProblemsListOut(items=_problem_items(db, user, rows), total=total),
         )
 
+    # The catalogue stores the same brief once per track (resume, hackathon,
+    # learning), so an unfiltered board would show that brief two or three
+    # times. Keep only the best-ranked copy per title: the ordering decides
+    # which track survives, so it stays stable for a given seed and a refresh
+    # can surface the same brief under a different track.
+    title_key = func.trim(func.lower(Problem.title))
+    ranked = query.add_columns(
+        func.row_number()
+        .over(partition_by=title_key, order_by=ordering)
+        .label("rank")
+    ).subquery()
+    problem = aliased(Problem, ranked)
+    # Unique-title count comes from the plain filtered set: it needs none of
+    # the window/join machinery of the ranked subquery.
+    title_base = select(title_key).where(Problem.status == STATUS_PUBLISHED)
+    title_base = apply_problem_filters(
+        title_base, q, field, domain, difficulty, tech, source, goal
+    )
     total = (
-        db.scalar(
-            select(func.count()).select_from(query.order_by(None).subquery())
-        )
+        db.scalar(select(func.count()).select_from(title_base.distinct().subquery()))
         or 0
-    )  # popularity/completed columns are carried but ignored by count(*)
-    rows = db.execute(query.limit(limit).offset(offset)).all()
+    )
+    rows = db.execute(
+        select(problem, ranked.c["n"], ranked.c["completed"])
+        .where(ranked.c["rank"] == 1)
+        .order_by(*ordering_for(problem, ranked.c["n"]))
+        .limit(limit)
+        .offset(offset)
+    ).all()
     return _cached_list_response(
         response,
         user,

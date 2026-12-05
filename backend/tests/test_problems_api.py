@@ -107,6 +107,47 @@ def test_list_returns_all_with_project_count(client, seed):
     assert all(o["project_count"] == 0 for o in others)
 
 
+def test_list_shows_each_brief_once_across_tracks(client, db_session: Session):
+    # The catalogue keeps one row per track, so an unfiltered board must not
+    # repeat the same brief under resume, hackathon and learning.
+    rows = [
+        ("Traffic signal control", "resume"),
+        ("traffic signal control", "hackathon"),
+        ("  Traffic Signal Control  ", "learning"),
+    ]
+    for index, (title, goal) in enumerate(rows):
+        db_session.add(
+            Problem(
+                title=title,
+                summary="Control signals from simulation",
+                who_affected="Commuters",
+                why_matters="Less waiting at lights",
+                field="aiml",
+                domain="transport",
+                difficulty="advanced",
+                est_hours=40,
+                tech_tags=["python"],
+                datasets=[],
+                approaches=[],
+                source_name="MANABI Curated",
+                source_id=f"DEDUPE{index}",
+                original_text="Traffic signal control.",
+                created_by=None,
+                goal=goal,
+            )
+        )
+    db_session.commit()
+
+    data = client.get("/api/problems", params={"sort": "newest"}).json()
+    assert data["total"] == 1
+    assert len(data["items"]) == 1
+    # The best-ranked copy wins, so exactly one track is represented.
+    assert data["items"][0]["goal"] == "learning"
+
+    page = client.get("/api/problems", params={"limit": 1, "offset": 0}).json()
+    assert page["total"] == 1 and len(page["items"]) == 1
+
+
 def test_list_never_exposes_secret_fields(client, seed):
     res = client.get("/api/problems")
     keys = set(res.json()["items"][0].keys())
