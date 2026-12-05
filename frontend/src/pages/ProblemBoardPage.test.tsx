@@ -39,7 +39,7 @@ describe('ProblemBoardPage', () => {
     const cards = await screen.findAllByRole('heading', { level: 3 });
     expect(cards).toHaveLength(5);
     expect(
-      await screen.findByText(/5 projects in the index/i),
+      await screen.findByText(/5 ideas in the index/i),
     ).toBeInTheDocument();
     expect(
       screen.getByText('Fraud pattern walkthrough for UPI micro-transactions'),
@@ -122,7 +122,7 @@ describe('ProblemBoardPage', () => {
     expect(
       screen.queryByText('Crop disease triage for small farms'),
     ).not.toBeInTheDocument();
-    expect(await screen.findByText(/1 projects? in the index/i)).toBeInTheDocument();
+    expect(await screen.findByText(/1 idea in the index/i)).toBeInTheDocument();
   });
 
   it('searches tech stacks and ignores generic project wording', async () => {
@@ -138,7 +138,7 @@ describe('ProblemBoardPage', () => {
     expect(
       screen.queryByText('Fraud pattern walkthrough for UPI micro-transactions'),
     ).not.toBeInTheDocument();
-    expect(await screen.findByText(/1 projects? in the index/i)).toBeInTheDocument();
+    expect(await screen.findByText(/1 idea in the index/i)).toBeInTheDocument();
   });
 
   it('clears the search with the clear button', async () => {
@@ -149,7 +149,7 @@ describe('ProblemBoardPage', () => {
     await user.type(screen.getByLabelText('Search'), 'fraud');
     await user.click(screen.getByRole('button', { name: 'Clear search' }));
 
-    expect(await screen.findByText(/5 projects in the index/i)).toBeInTheDocument();
+    expect(await screen.findByText(/5 ideas in the index/i)).toBeInTheDocument();
   });
 
   it('shows the difficulty filter only on the learning track', async () => {
@@ -194,7 +194,46 @@ describe('ProblemBoardPage', () => {
     expect(
       await screen.findByText('Fraud pattern walkthrough for UPI micro-transactions'),
     ).toBeInTheDocument();
-    expect(await screen.findByText(/1 projects? in the index/i)).toBeInTheDocument();
+    expect(
+      await screen.findByText(/1 idea in the learning track/i),
+    ).toBeInTheDocument();
+  });
+
+  it('explains that one idea can sit in more than one track', async () => {
+    renderWithProviders(<ProblemBoardPage />, { route: '/problems' });
+
+    await screen.findAllByRole('heading', { level: 3 });
+    expect(
+      screen.getByText(
+        /Each idea can be in more than one track, so the track counts add up to more than this total\./i,
+      ),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByText(/can also be in another track/i),
+    ).not.toBeInTheDocument();
+
+    renderWithProviders(<ProblemBoardPage />, {
+      route: '/problems?goal=learning',
+    });
+    expect(
+      await screen.findByText(/Some of these ideas can also be in another track\./i),
+    ).toBeInTheDocument();
+  });
+
+  it('counts unique ideas on the unfiltered board, like the home page', async () => {
+    server.use(
+      http.get('*/api/stats', () =>
+        HttpResponse.json({ problems: 3, sources: 1, fields: 1, projects: 0 }),
+      ),
+    );
+
+    renderWithProviders(<ProblemBoardPage />, { route: '/problems' });
+
+    await screen.findAllByRole('heading', { level: 3 });
+    expect(
+      await screen.findByText(/3 ideas in the index/i),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/5 ideas in the index/i)).not.toBeInTheDocument();
   });
 
   it('shows removed fields as disabled upcoming filter options', async () => {
@@ -245,7 +284,7 @@ describe('ProblemBoardPage', () => {
     });
     await user.click(clearButton);
 
-    expect(await screen.findByText(/5 projects in the index/i)).toBeInTheDocument();
+    expect(await screen.findByText(/5 ideas in the index/i)).toBeInTheDocument();
     expect(
       screen.queryByRole('button', { name: 'Clear filters' }),
     ).not.toBeInTheDocument();
@@ -258,13 +297,13 @@ describe('ProblemBoardPage', () => {
 
     expect(
       screen.getByRole('button', { name: /Resume/i }),
-    ).toHaveTextContent('1 project');
+    ).toHaveTextContent('1 idea');
     expect(
       screen.getByRole('button', { name: /Hackathon/i }),
-    ).toHaveTextContent('0 projects');
+    ).toHaveTextContent('0 ideas');
     expect(
       screen.getByRole('button', { name: /Learning/i }),
-    ).toHaveTextContent('1 project');
+    ).toHaveTextContent('1 idea');
   });
 
   it('clicking a track chip filters the board to that goal', async () => {
@@ -277,7 +316,7 @@ describe('ProblemBoardPage', () => {
     const chip = screen.getByRole('button', { name: /Learning/i });
     expect(chip).toHaveAttribute('aria-pressed', 'true');
     expect(
-      await screen.findByText(/1 projects in the index/i),
+      await screen.findByText(/1 idea in the learning track/i),
     ).toBeInTheDocument();
     expect(
       screen.getByText('Fraud pattern walkthrough for UPI micro-transactions'),
@@ -288,7 +327,7 @@ describe('ProblemBoardPage', () => {
 
     await user.click(chip);
     expect(
-      await screen.findByText(/5 projects in the index/i),
+      await screen.findByText(/5 ideas in the index/i),
     ).toBeInTheDocument();
     expect(
       screen.queryByText('Crop disease triage for small farms'),
@@ -297,6 +336,14 @@ describe('ProblemBoardPage', () => {
 
   it('load more fetches the next page and then disappears', async () => {
     server.use(
+      http.get('*/api/stats', () =>
+        HttpResponse.json({
+          problems: extendedProblems.length,
+          sources: 1,
+          fields: 1,
+          projects: 0,
+        }),
+      ),
       http.get('*/api/problems', ({ request }) => {
         const url = new URL(request.url);
         const limit = Number(url.searchParams.get('limit') ?? '12');
@@ -313,7 +360,7 @@ describe('ProblemBoardPage', () => {
     const cards = await screen.findAllByRole('heading', { level: 3 });
     expect(cards).toHaveLength(12);
     expect(
-      await screen.findByText(/15 projects in the index/i),
+      await screen.findByText(/15 ideas in the index/i),
     ).toBeInTheDocument();
 
     await userEvent.click(screen.getByRole('button', { name: 'Load more' }));

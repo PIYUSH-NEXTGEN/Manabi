@@ -522,6 +522,12 @@ function DetailView({ problemId }: { problemId: number }) {
               className="text-balance font-display text-display leading-[1.05] tracking-[-0.03em]"
             />
 
+            {/* On mobile the side column stacks below the whole brief, so the
+                reading tip sits here instead. Desktop keeps it in the column. */}
+            <div className="mt-5 md:hidden">
+              <GlossaryHint />
+            </div>
+
             {isHackathon ? (
               <div className="mt-6 max-w-3xl space-y-6 border-l-2 border-accent/50 pl-5 text-body leading-relaxed text-ink-soft ">
                 <div>
@@ -625,7 +631,7 @@ function DetailView({ problemId }: { problemId: number }) {
             </div>
           </div>
 
-          <div className="flex flex-col gap-4 self-start">
+          <div className="hidden flex-col gap-4 self-start md:flex">
             <GlossaryHint />
           </div>
         </motion.header>

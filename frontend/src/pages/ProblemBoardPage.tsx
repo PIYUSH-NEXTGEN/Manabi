@@ -14,6 +14,7 @@ import {
   StaggerText,
 } from '@/components/vengeance';
 import { useFacets } from '@/hooks/useFacets';
+import { useStats } from '@/hooks/useStats';
 import { discoverSeedFor } from '@/lib/discoverSeed';
 import {
   fieldLabel,
@@ -87,11 +88,23 @@ export function ProblemBoardPage() {
   };
 
   const board = useInfiniteProblems(filters);
+  const stats = useStats();
   const problems = board.data?.pages.flatMap((page) => page.items) ?? [];
-  const total = board.data?.pages[0]?.total ?? 0;
+  // The unfiltered board and the home page describe the same catalogue, so
+  // both read its unique-idea count from /api/stats. Filtered views still use
+  // the list total, which is scoped to the current filters.
+  const showingWholeIndex = !q && !field && !source && !difficulty && !goal;
+  const listTotal = board.data?.pages[0]?.total ?? 0;
+  const total = showingWholeIndex
+    ? stats.data?.problems ?? listTotal
+    : listTotal;
+  const countReady = showingWholeIndex
+    ? Boolean(stats.data) || stats.isError
+    : Boolean(board.data);
   const goalCounts = new Map(
     (facets.data?.goals ?? []).map((facet) => [facet.value, facet.count]),
   );
+  const goalLabel = GOAL_OPTIONS.find((option) => option.value === goal)?.label;
   const hasFilters = Boolean(q || field || source || difficulty);
   const fieldOptions = useMemo(
     () => [
@@ -196,7 +209,7 @@ export function ProblemBoardPage() {
                   label: option.label,
                   active,
                   meta: board.data
-                    ? `${count} ${count === 1 ? 'project' : 'projects'}`
+                    ? `${count} ${count === 1 ? 'idea' : 'ideas'}`
                     : 'Counting…',
                   onSelect: () => selectGoal(active ? '' : option.value),
                 };
@@ -205,10 +218,23 @@ export function ProblemBoardPage() {
           </div>
         </section>
 
-        <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
-          <p className="text-sm text-muted" role="status">
-            {board.data ? `${total} projects in the index` : 'Counting…'}
-          </p>
+        <div className="mt-6 flex flex-wrap items-start justify-between gap-3">
+          <div className="max-w-2xl">
+            <p className="text-sm text-ink" role="status">
+              {countReady
+                ? `${total} ${total === 1 ? 'idea' : 'ideas'} in the ${
+                    goalLabel ? `${goalLabel.toLowerCase()} track` : 'index'
+                  }`
+                : 'Counting…'}
+            </p>
+            {countReady ? (
+              <p className="mt-1 text-sm leading-relaxed text-muted">
+                {goalLabel
+                  ? 'Some of these ideas can also be in another track.'
+                  : 'Each idea can be in more than one track, so the track counts add up to more than this total.'}
+              </p>
+            ) : null}
+          </div>
           {hasFilters ? (
             <button
               type="button"
