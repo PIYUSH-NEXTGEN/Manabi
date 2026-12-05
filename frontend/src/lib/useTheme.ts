@@ -10,10 +10,10 @@ function readTheme(): Theme {
     const stored = window.localStorage.getItem(STORAGE_KEY);
     if (stored === 'light' || stored === 'dark') return stored;
   } catch {
-    // Storage can be blocked (private mode); fall back to the system preference.
+    // Storage can be blocked (private mode); the first visit stays light.
   }
-  if (typeof window.matchMedia !== 'function') return 'light';
-  return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  // A first-time visitor always gets the light theme, whatever the OS prefers.
+  return 'light';
 }
 
 function applyTheme(theme: Theme) {
