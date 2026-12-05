@@ -35,24 +35,15 @@ export function InteractiveLink({
   );
 
   const body = (
-    <>
-      <span
+    <span className="relative z-10 flex items-center gap-2">
+      {children}
+      <ArrowRight
         aria-hidden
-        className={cx(
-          'absolute left-6 top-1/2 size-2 -translate-y-1/2 rounded-full transition-transform duration-300 ease-out group-hover:scale-[28]',
-          tone === 'ink' ? 'bg-paper/25' : 'bg-ink/10',
-        )}
+        size={16}
+        strokeWidth={2.4}
+        className="transition-transform duration-300 group-hover:translate-x-0.5"
       />
-      <span className="relative z-10 flex items-center gap-2">
-        {children}
-        <ArrowRight
-          aria-hidden
-          size={16}
-          strokeWidth={2.4}
-          className="transition-transform duration-300 group-hover:translate-x-0.5"
-        />
-      </span>
-    </>
+    </span>
   );
 
   if (to) {
