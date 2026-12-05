@@ -5,7 +5,7 @@ import { Nav } from './Nav';
 import { Footer } from './Footer';
 import { ConsentBanner } from '@/components/analytics/ConsentBanner';
 import { V2Announcement } from '@/components/announcement/V2Announcement';
-import { Mascot } from '@/components/mascot';
+import { MascotArcade } from '@/components/mascot';
 import { clearDiscoverSeeds } from '@/lib/discoverSeed';
 import { usePresence } from '@/hooks/usePresence';
 
@@ -41,14 +41,8 @@ export function AppLayout() {
         <div className="relative">
           <Footer />
           {pathname === '/' ? (
-            <div
-              aria-hidden
-              className="pointer-events-none absolute inset-x-0 top-0 z-10 flex justify-end pr-[4%]"
-            >
-              <Mascot
-                state="working"
-                className="pointer-events-auto w-24 -translate-y-full -scale-x-100 sm:w-32 md:w-36"
-              />
+            <div className="pointer-events-none absolute inset-x-0 top-0 z-10 flex justify-end pr-[4%]">
+              <MascotArcade className="pointer-events-auto w-24 -translate-y-full sm:w-32 md:w-36" />
             </div>
           ) : null}
         </div>
