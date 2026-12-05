@@ -1,4 +1,4 @@
-"""Team plans and pitch kits for the 22 Web Dev hackathon briefs.
+"""Team plans and pitch kits for the 20 Web Dev hackathon briefs.
 
 Each entry is keyed by the project number in ``webdev_projects.md``. The seed
 composer combines these kits with either the existing resume brief or the new

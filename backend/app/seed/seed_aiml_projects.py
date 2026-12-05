@@ -1,4 +1,4 @@
-"""Seed 24 AI/ML resume projects.
+"""Seed 20 AI/ML resume projects.
 
 Every brief follows the resume-track template: an honest MVP, a standout
 scope, target roles, CV bullet templates, interview talking points and a
@@ -40,7 +40,7 @@ def _kit(
     }
 
 
-PROBLEMS = [
+_PROBLEMS = [
     dict(
         source_id="manabi-aiml-resume-001",
         title="Review & Rating Manipulation Detector",
@@ -2341,7 +2341,7 @@ PROBLEMS = [
 ]
 
 
-for _problem in PROBLEMS:
+for _problem in _PROBLEMS:
     _detail = RESUME_DETAILS.get(_problem["source_id"])
     if _detail is None:
         continue
@@ -2356,6 +2356,23 @@ for _problem in PROBLEMS:
     else:
         _problem["summary"] = f"{_summary}\n\n{_detail['description'].rstrip()}"
     _problem["build_guide"] = _detail["build_guide"]
+
+
+# Briefs that the resume track no longer shows but which the hackathon and
+# learning packs still reuse. They stay defined so those packs do not drift.
+SHARED_BASE_SOURCE_IDS = {
+    "manabi-aiml-resume-010",
+    "manabi-aiml-resume-013",
+    "manabi-aiml-resume-019",
+    "manabi-aiml-resume-020",
+}
+
+ALL_PROBLEMS = _PROBLEMS
+PROBLEMS = [
+    problem
+    for problem in ALL_PROBLEMS
+    if problem["source_id"] not in SHARED_BASE_SOURCE_IDS
+]
 
 
 if __name__ == "__main__":

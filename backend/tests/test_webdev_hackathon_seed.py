@@ -12,9 +12,9 @@ from app.seed.seed_webdev_hackathon_projects import PROBLEMS
 
 
 def test_webdev_hackathon_pack_matches_schema():
-    assert len(PROBLEMS) == 22
-    assert len({p["source_id"] for p in PROBLEMS}) == 22
-    assert len({p["summary"] for p in PROBLEMS}) == 22
+    assert len(PROBLEMS) == 20
+    assert len({p["source_id"] for p in PROBLEMS}) == 20
+    assert len({p["summary"] for p in PROBLEMS}) == 20
 
     for problem in PROBLEMS:
         assert problem["field"] == "web-dev"
@@ -55,7 +55,7 @@ def test_seed_inserts_then_updates_without_duplicates(monkeypatch):
     session = factory()
     try:
         count = session.scalar(select(func.count(Problem.id)))
-        assert count == 22
+        assert count == 20
         rows = session.scalars(select(Problem)).all()
         assert all(row.team_plan is not None for row in rows)
         assert all(row.pitch_guide is not None for row in rows)

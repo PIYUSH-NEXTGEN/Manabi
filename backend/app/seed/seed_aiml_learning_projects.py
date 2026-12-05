@@ -1,4 +1,4 @@
-"""Seed the 46 AI/ML learning briefs from aiml_project.md.
+"""Seed the 44 AI/ML learning briefs from aiml_project.md.
 
 Thirty learning projects already exist as resume or hackathon briefs. This pack
 reuses their summaries, approaches and build guides, removes the track-specific
@@ -15,8 +15,8 @@ from app.seed.aiml_learning_details import (
     TITLES,
 )
 from app.seed.runner import seed_problems
-from app.seed.seed_aiml_hackathon_projects import PROBLEMS as HACKATHON_PROBLEMS
-from app.seed.seed_aiml_projects import PROBLEMS as RESUME_PROBLEMS
+from app.seed.seed_aiml_hackathon_projects import ALL_PROBLEMS as HACKATHON_PROBLEMS
+from app.seed.seed_aiml_projects import ALL_PROBLEMS as RESUME_PROBLEMS
 
 
 PROJECT_NUMBERS = [
@@ -96,7 +96,14 @@ def _compose(number: int) -> dict:
     return problem
 
 
-PROBLEMS = [_compose(number) for number in PROJECT_NUMBERS]
+REMOVED_PROJECT_NUMBERS = {8, 32}
+
+ALL_PROBLEMS = [_compose(number) for number in PROJECT_NUMBERS]
+PROBLEMS = [
+    problem
+    for number, problem in zip(PROJECT_NUMBERS, ALL_PROBLEMS)
+    if number not in REMOVED_PROJECT_NUMBERS
+]
 
 
 if __name__ == "__main__":

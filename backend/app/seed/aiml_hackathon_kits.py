@@ -1,4 +1,4 @@
-"""Team plans and pitch kits for the 28 AI/ML hackathon briefs."""
+"""Team plans and pitch kits for the 26 AI/ML hackathon briefs."""
 
 
 def _kit(*, note, roles, milestones, one_liner, beats, questions):

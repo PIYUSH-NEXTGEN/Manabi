@@ -1,6 +1,6 @@
-"""Seed the 28 AI/ML hackathon briefs from aiml_project.md.
+"""Seed the 26 AI/ML hackathon briefs from aiml_project.md.
 
-Seventeen hackathon projects already exist as resume briefs. Their curated
+Fifteen hackathon projects already exist as resume briefs. Their curated
 facts and build guides are reused here so the two tracks do not drift. Each row
 gets a short problem statement, a team plan and a pitch kit. The remaining
 eleven projects only exist on the hackathon track and are defined in
@@ -12,7 +12,7 @@ from copy import deepcopy
 from app.seed.aiml_hackathon_details import NEW_PROJECTS, STATEMENTS
 from app.seed.aiml_hackathon_kits import KITS
 from app.seed.runner import seed_problems
-from app.seed.seed_aiml_projects import PROBLEMS as RESUME_PROBLEMS
+from app.seed.seed_aiml_projects import ALL_PROBLEMS as RESUME_PROBLEMS
 
 
 PROJECT_NUMBERS = [
@@ -92,7 +92,16 @@ def _compose(number: int) -> dict:
     return problem
 
 
-PROBLEMS = [_compose(number) for number in PROJECT_NUMBERS]
+# Briefs that the hackathon track no longer shows but which the learning pack
+# still reuses. They stay defined so the learning pack does not drift.
+REMOVED_PROJECT_NUMBERS = {40, 44}
+
+ALL_PROBLEMS = [_compose(number) for number in PROJECT_NUMBERS]
+PROBLEMS = [
+    problem
+    for number, problem in zip(PROJECT_NUMBERS, ALL_PROBLEMS)
+    if number not in REMOVED_PROJECT_NUMBERS
+]
 
 
 if __name__ == "__main__":

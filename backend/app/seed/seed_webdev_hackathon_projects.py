@@ -1,6 +1,6 @@
-"""Seed the 22 Web Dev hackathon briefs from webdev_projects.md.
+"""Seed the 20 Web Dev hackathon briefs from webdev_projects.md.
 
-Thirteen hackathon projects already exist as resume briefs. Their curated
+Eleven hackathon projects already exist as resume briefs. Their curated
 summaries, approaches, and build guides are reused here so the two tracks do
 not drift. Each row gets a hackathon-specific team plan and pitch kit.
 """
@@ -40,6 +40,10 @@ PROJECT_NUMBERS = [
     32,
     33,
 ]
+
+# Projects dropped from the hackathon track. They stay in PROJECT_NUMBERS so
+# the existing source_id positions (and therefore seeded rows) never shift.
+REMOVED_PROJECT_NUMBERS = {4, 27}
 
 RESUME_TITLES = {
     1: "Offline-First Field Data Collection PWA with Conflict-Free Sync",
@@ -258,7 +262,11 @@ def _compose(number: int) -> dict:
 
 
 PROBLEMS = apply_plain_language(
-    [_compose(number) for number in PROJECT_NUMBERS]
+    [
+        _compose(number)
+        for number in PROJECT_NUMBERS
+        if number not in REMOVED_PROJECT_NUMBERS
+    ]
 )
 
 

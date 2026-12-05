@@ -1,9 +1,9 @@
 """Hackathon-only AI/ML briefs and short problem statements.
 
-The 28-project list comes from ``aiml_project.md``. Seventeen projects already
-exist as resume briefs, so the seed composer reuses those facts and adds a
-hackathon team plan and pitch kit. The eleven projects in ``NEW_PROJECTS`` only
-exist on the hackathon track and are documented here.
+The project list comes from ``aiml_project.md`` and 26 briefs are published.
+Fifteen projects already exist as resume briefs, so the seed composer reuses
+those facts and adds a hackathon team plan and pitch kit. The eleven projects in
+``NEW_PROJECTS`` only exist on the hackathon track and are documented here.
 """
 
 

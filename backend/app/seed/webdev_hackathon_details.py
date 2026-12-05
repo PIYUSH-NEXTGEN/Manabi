@@ -1,6 +1,6 @@
 """Curated team plans, pitch kits, and new briefs for Web Dev hackathons.
 
-The 22-project list comes from ``webdev_projects.md``. Thirteen of those
+The 20-project list comes from ``webdev_projects.md``. Eleven of those
 projects already exist as resume briefs, so the seed composer reuses their
 curated summaries, approaches, and build guides. The nine projects in
 ``NEW_PROJECTS`` only exist on the hackathon track and are documented here.
