@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import type { ReactNode } from 'react';
-import { Star } from 'lucide-react';
+import { Heart } from 'lucide-react';
 import { cx } from '@/lib/cx';
 import { safeExternalUrl } from '@/lib/url';
 import { buttonClasses, Button, Stamp, Tag, useToast } from '@/design/primitives';
@@ -54,7 +54,7 @@ function StarButton({
         aria-label="Log in to star this project"
         className={cx(buttonClasses('secondary', 'px-3 py-2'), 'press')}
       >
-        <Star aria-hidden className="size-3.5" />
+        <Heart aria-hidden className="size-3.5" />
         {starCount > 0 ? starCount : 'Star'}
       </a>
     );
@@ -70,7 +70,7 @@ function StarButton({
       aria-label={starredByMe ? 'Un-star this project' : 'Star this project'}
       title={starredByMe ? 'Click to remove your star' : 'Click to star this project'}
     >
-      <Star
+      <Heart
         aria-hidden
         className={cx('size-3.5', starredByMe && 'fill-accent text-accent')}
       />
