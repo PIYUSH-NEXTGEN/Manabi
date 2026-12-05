@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef, type ReactNode } from "react";
 import { useParams } from "react-router-dom";
 import { motion } from "motion/react";
-import { ArrowUpRight, Star } from "lucide-react";
+import { ArrowUpRight, Heart } from "lucide-react";
 import { cx } from "@/lib/cx";
 import { EASE_SNAP, slideUpReveal } from "@/design/motion";
 import { Button, buttonClasses, Tag } from "@/design/primitives";
@@ -47,7 +47,7 @@ function MiniStarButton({
 
   const label = (
     <>
-      <Star
+      <Heart
         aria-hidden
         size={11}
         strokeWidth={2.6}
@@ -102,7 +102,7 @@ function ProblemStarButton({
 
   const label = (
     <>
-      <Star
+      <Heart
         aria-hidden
         size={13}
         strokeWidth={2.6}

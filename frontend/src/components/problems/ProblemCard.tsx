@@ -1,6 +1,6 @@
 import { memo } from 'react';
 import { Link } from 'react-router-dom';
-import { GitBranch, Star } from 'lucide-react';
+import { GitBranch, Heart } from 'lucide-react';
 import { cx } from '@/lib/cx';
 import { fieldLabel } from '@/lib/fields';
 import { goalLabel } from '@/lib/goals';
@@ -77,7 +77,7 @@ function ProblemCardComponent({ problem, className }: ProblemCardProps) {
               title={`${starCount} star${starCount === 1 ? '' : 's'}`}
               className="flex items-center gap-1 text-accent"
             >
-              <Star
+              <Heart
                 aria-hidden
                 size={11}
                 strokeWidth={2.4}
