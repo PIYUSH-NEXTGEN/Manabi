@@ -60,6 +60,18 @@ describe('ProblemCard', () => {
     expect(within(card).queryByText('intermediate')).not.toBeInTheDocument();
   });
 
+  it('wears a decorative sticker that keeps the accessible name to the title', () => {
+    renderCard();
+
+    const card = screen.getByRole('link', {
+      name: /civic issue tracker for a ward office/i,
+    });
+    const sticker = card.querySelector('[data-sticker]');
+    expect(sticker).not.toBeNull();
+    expect(sticker).toHaveAttribute('aria-hidden', 'true');
+    expect(sticker?.querySelector('svg')).not.toBeNull();
+  });
+
   it('shows the learning track with its difficulty badge', () => {
     renderCard({ goal: 'learning' });
 

@@ -5,6 +5,7 @@ import { cx } from '@/lib/cx';
 import { fieldLabel } from '@/lib/fields';
 import { goalLabel } from '@/lib/goals';
 import type { ProblemSummary } from '@/api/client';
+import { ProblemSticker } from './ProblemSticker';
 
 interface ProblemCardProps {
   problem: ProblemSummary;
@@ -33,6 +34,15 @@ function ProblemCardComponent({ problem, className }: ProblemCardProps) {
         className,
       )}
     >
+      {/* The sticker sits in the corner the footer leaves empty, so the card
+          keeps its original layout and only gains a bit of personality. */}
+      <ProblemSticker
+        title={problem.title}
+        seed={problem.id}
+        size={40}
+        className="pointer-events-none absolute -bottom-1 -right-1 z-10"
+      />
+
       <header
         className={cx(
           'flex items-center gap-3 px-5 pt-5',
@@ -67,7 +77,7 @@ function ProblemCardComponent({ problem, className }: ProblemCardProps) {
           {problem.summary}
         </p>
 
-        <div className="mt-auto flex items-center gap-2.5 border-t border-line pt-3.5 font-mono text-label font-bold uppercase tracking-[0.12em]">
+        <div className="mt-auto flex items-center gap-2.5 border-t border-line pt-3.5 pr-10 font-mono text-label font-bold uppercase tracking-[0.12em]">
           <span className="flex items-center gap-1 text-muted">
             <GitBranch aria-hidden size={11} strokeWidth={2.4} />
             {projectLabel}
