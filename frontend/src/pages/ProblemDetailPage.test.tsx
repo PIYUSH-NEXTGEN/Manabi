@@ -78,12 +78,18 @@ describe('ProblemDetailPage', () => {
   });
 
   it('derives build-guide phases from approaches when there is no curated guide', async () => {
+    const user = userEvent.setup();
     renderDetail('/problems/1');
 
     await screen.findByRole('heading', { level: 1 });
     expect(
       await screen.findByRole('heading', { name: 'Build guide' }),
     ).toBeInTheDocument();
+    await user.click(
+      screen.getByRole('button', {
+        name: 'See the build guide for this project',
+      }),
+    );
     expect(
       await screen.findByText(
         textContent('Fine-tune a small CNN on public leaf datasets'),
@@ -136,11 +142,21 @@ describe('ProblemDetailPage', () => {
       ),
     );
 
+    const user = userEvent.setup();
     renderDetail('/problems/1');
     await screen.findByRole('heading', { level: 1 });
     expect(
       await screen.findByRole('heading', { name: 'Build guide' }),
     ).toBeInTheDocument();
+
+    // The guide waits behind a button instead of showing on load.
+    expect(screen.queryByText('Model the data')).not.toBeInTheDocument();
+    await user.click(
+      screen.getByRole('button', {
+        name: 'See the build guide for this project',
+      }),
+    );
+
     expect(
       screen.getByText(textContent('Model the data')),
     ).toBeInTheDocument();
@@ -184,9 +200,15 @@ describe('ProblemDetailPage', () => {
       ),
     );
 
+    const user = userEvent.setup();
     renderDetail('/problems/1');
     await screen.findByRole('heading', { level: 1 });
 
+    await user.click(
+      screen.getByRole('button', {
+        name: 'See the build guide for this project',
+      }),
+    );
     expect(
       await screen.findByText(/This brief does not have a step-by-step guide yet/i),
     ).toBeInTheDocument();
@@ -500,6 +522,7 @@ describe('ProblemDetailPage', () => {
   });
 
   it('renders the resume kit sections for a resume brief in order', async () => {
+    const user = userEvent.setup();
     server.use(
       http.get('*/api/problems/:id', () =>
         HttpResponse.json({
@@ -573,6 +596,17 @@ describe('ProblemDetailPage', () => {
     expect(
       screen.getByRole('heading', { name: 'Resume bullet template' }),
     ).toBeInTheDocument();
+
+    // Bullets wait behind a button, like the build guide.
+    expect(
+      screen.queryByText('Built a monitor covering 5 feeds.'),
+    ).not.toBeInTheDocument();
+    await user.click(
+      screen.getByRole('button', {
+        name: 'See resume bullet points for this project',
+      }),
+    );
+
     // ...nothing renders for the removed or non-resume sections...
     expect(
       screen.queryByRole('heading', { name: 'Roles it helps with' }),
@@ -735,6 +769,7 @@ describe('ProblemDetailPage', () => {
       ),
     );
 
+    const user = userEvent.setup();
     renderDetail('/problems/3');
     await screen.findByRole('heading', { level: 1 });
 
@@ -772,6 +807,11 @@ describe('ProblemDetailPage', () => {
     expect(
       screen.queryByRole('heading', { name: 'Pitch guide' }),
     ).not.toBeInTheDocument();
+    await user.click(
+      screen.getByRole('button', {
+        name: 'See the build guide for this project',
+      }),
+    );
     expect(
       screen.getByText(textContent('Model the data')),
     ).toBeInTheDocument();

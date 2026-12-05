@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, type ReactNode } from "react";
+import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { useParams } from "react-router-dom";
 import { motion } from "motion/react";
 import { ArrowUpRight, Heart } from "lucide-react";
@@ -290,6 +290,142 @@ function Section({
   );
 }
 
+// The build guide is long, so it stays behind a button until the reader asks
+// for it. Showing it up front buried the work that comes after it.
+function BuildGuideSection({
+  number,
+  guide,
+}: {
+  number: string;
+  guide: BuildGuidePhase[];
+}) {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <Section number={number} title="Build guide">
+      <Button
+        variant="secondary"
+        size="default"
+        onClick={() => setOpen((current) => !current)}
+        aria-expanded={open}
+        aria-controls="build-guide-panel"
+      >
+        {open ? "Hide build guide" : "See the build guide for this project"}
+      </Button>
+      {open ? (
+        <div id="build-guide-panel" className="mt-5">
+          <p className="max-w-3xl text-body leading-relaxed text-ink-soft">
+            <GlossaryText
+              text="Work through the phases in order. Each one should leave you with something that works. Use any language, framework or database, and swap tools whenever you want."
+            />
+          </p>
+          {guide.length > 0 ? (
+            <ol className="mt-5 flex list-none flex-col gap-6">
+              {guide.map((phase, index) => (
+                <li
+                  key={`${phase.title}-${index}`}
+                  className="rounded-panel border border-line bg-sheet p-5"
+                >
+                  <p className="flex items-baseline gap-3">
+                    <span className="font-mono text-label font-bold tracking-[0.16em] text-accent">
+                      {String(index + 1).padStart(2, "0")}
+                    </span>
+                    <span className="font-display text-[1.0625rem] tracking-[-0.01em] text-ink">
+                      <GlossaryText text={phase.title} />
+                    </span>
+                  </p>
+                  {phase.summary ? (
+                    <p className="mt-2.5 max-w-2xl text-body leading-relaxed text-ink-soft">
+                      <GlossaryText text={phase.summary} />
+                    </p>
+                  ) : null}
+                  {(phase.steps ?? []).length > 0 ? (
+                    <ol className="mt-4 flex list-none flex-col gap-2.5">
+                      {(phase.steps ?? []).map((step, stepIndex) => (
+                        <li
+                          key={step}
+                          className="flex gap-3 text-body leading-relaxed text-ink-soft"
+                        >
+                          <span className="shrink-0 font-mono text-label font-bold leading-relaxed text-accent">
+                            {index + 1}.{stepIndex + 1}
+                          </span>
+                          <GlossaryText text={step} />
+                        </li>
+                      ))}
+                    </ol>
+                  ) : null}
+                </li>
+              ))}
+            </ol>
+          ) : (
+            <p className="mt-4 max-w-3xl text-body leading-relaxed text-ink-soft">
+              This brief does not have a step-by-step guide yet. Start with the
+              smallest version where one core flow works from start to finish.
+              Then improve the part that bothers you most.
+            </p>
+          )}
+        </div>
+      ) : null}
+    </Section>
+  );
+}
+
+// Bullet templates are reference material, not the main read, so they wait
+// behind a button the same way the build guide does.
+function ResumeBulletsSection({
+  number,
+  bullets,
+}: {
+  number: string;
+  bullets: NonNullable<NonNullable<ProblemDetail["resume_kit"]>["resume_bullets"]>;
+}) {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <Section number={number} title="Resume bullet template">
+      <Button
+        variant="secondary"
+        size="default"
+        onClick={() => setOpen((current) => !current)}
+        aria-expanded={open}
+        aria-controls="resume-bullets-panel"
+      >
+        {open
+          ? "Hide resume bullet points"
+          : "See resume bullet points for this project"}
+      </Button>
+      {open ? (
+        <div id="resume-bullets-panel" className="mt-5">
+          <p className="max-w-3xl text-body leading-relaxed text-ink-soft">
+            Replace the braces with numbers from your own build. Do not make
+            them up. The example shows what a finished bullet looks like.
+          </p>
+          <ul className="mt-4 max-w-3xl space-y-4">
+            {bullets.map((resumeBullet) => (
+              <li
+                key={resumeBullet.bullet}
+                className="rounded-panel border border-line bg-sheet p-4"
+              >
+                <p className="font-mono text-body leading-relaxed text-ink">
+                  <GlossaryText text={resumeBullet.bullet} />
+                </p>
+                {resumeBullet.example ? (
+                  <p className="mt-2.5 text-body leading-relaxed text-ink-soft">
+                    <span className={cx(microLabel, "mr-2 text-muted")}>
+                      Example
+                    </span>
+                    <GlossaryText text={resumeBullet.example} />
+                  </p>
+                ) : null}
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
+    </Section>
+  );
+}
+
 export function ProblemDetailPage() {
   const { id } = useParams();
   const problemId = Number(id);
@@ -380,14 +516,10 @@ function DetailView({ problemId }: { problemId: number }) {
           className="grid gap-8 border-b border-line py-9 md:grid-cols-[minmax(0,1fr)_290px] md:gap-12"
         >
           <div>
-            <p className="flex flex-wrap items-center gap-2 font-mono text-label font-bold uppercase tracking-[0.2em] text-accent">
-              <span aria-hidden className="block size-1.5 rounded-full bg-accent" />
-              Problem brief / {data.source_id ?? `NO. ${data.id}`}
-            </p>
             <StaggerText
               as="h1"
               text={data.title}
-              className="mt-4 text-balance font-display text-display leading-[1.05] tracking-[-0.03em]"
+              className="text-balance font-display text-display leading-[1.05] tracking-[-0.03em]"
             />
 
             {isHackathon ? (
@@ -605,92 +737,14 @@ function DetailView({ problemId }: { problemId: number }) {
                   )}
                 </Section>
 
-                <Section
+                <ResumeBulletsSection
                   number={nextSectionNumber()}
-                  title="Resume bullet template"
-                >
-                  <p className="max-w-3xl text-body leading-relaxed text-ink-soft">
-                    Replace the braces with numbers from your own build. Do not
-                    make them up. The example shows what a finished bullet looks
-                    like.
-                  </p>
-                  <ul className="mt-4 max-w-3xl space-y-4">
-                    {(resumeKit.resume_bullets ?? []).map((resumeBullet) => (
-                      <li
-                        key={resumeBullet.bullet}
-                        className="rounded-panel border border-line bg-sheet p-4"
-                      >
-                        <p className="font-mono text-body leading-relaxed text-ink">
-                          <GlossaryText text={resumeBullet.bullet} />
-                        </p>
-                        {resumeBullet.example ? (
-                          <p className="mt-2.5 text-body leading-relaxed text-ink-soft">
-                            <span
-                              className={cx(microLabel, "mr-2 text-muted")}
-                            >
-                              Example
-                            </span>
-                            <GlossaryText text={resumeBullet.example} />
-                          </p>
-                        ) : null}
-                      </li>
-                    ))}
-                  </ul>
-                </Section>
+                  bullets={resumeKit.resume_bullets ?? []}
+                />
               </>
             ) : null}
 
-            <Section number={nextSectionNumber()} title="Build guide">
-              <p className="max-w-3xl text-body leading-relaxed text-ink-soft">
-                <GlossaryText
-                  text="Work through the phases in order. Each one should leave you with something that works. Use any language, framework or database, and swap tools whenever you want."
-                />
-              </p>
-              {guide.length > 0 ? (
-                <ol className="mt-5 flex list-none flex-col gap-6">
-                  {guide.map((phase, index) => (
-                    <li
-                      key={`${phase.title}-${index}`}                              className="rounded-panel border border-line bg-sheet p-5"
-                    >
-                      <p className="flex items-baseline gap-3">
-                        <span className="font-mono text-label font-bold tracking-[0.16em] text-accent">
-                          {String(index + 1).padStart(2, "0")}
-                        </span>
-                        <span className="font-display text-[1.0625rem] tracking-[-0.01em] text-ink">
-                          <GlossaryText text={phase.title} />
-                        </span>
-                      </p>
-                      {phase.summary ? (
-                        <p className="mt-2.5 max-w-2xl text-body leading-relaxed text-ink-soft">
-                          <GlossaryText text={phase.summary} />
-                        </p>
-                      ) : null}
-                      {(phase.steps ?? []).length > 0 ? (
-                        <ol className="mt-4 flex list-none flex-col gap-2.5">
-                          {(phase.steps ?? []).map((step, stepIndex) => (
-                            <li
-                              key={step}
-                              className="flex gap-3 text-body leading-relaxed text-ink-soft"
-                            >
-                              <span className="shrink-0 font-mono text-label font-bold leading-relaxed text-accent">
-                                {index + 1}.{stepIndex + 1}
-                              </span>
-                              <GlossaryText text={step} />
-                            </li>
-                          ))}
-                        </ol>
-                      ) : null}
-                    </li>
-                  ))}
-                </ol>
-              ) : (
-                <p className="mt-4 max-w-3xl text-body leading-relaxed text-ink-soft">
-                  This brief does not have a step-by-step guide yet. Start with
-                  the smallest version where one core flow works from start to
-                  finish. Then improve the part that bothers you most.
-                </p>
-              )}
-            </Section>
+            <BuildGuideSection number={nextSectionNumber()} guide={guide} />
           </article>
 
           <aside className="flex flex-col gap-9 md:sticky md:top-24 md:self-start">
