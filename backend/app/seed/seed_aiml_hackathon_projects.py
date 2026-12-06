@@ -11,6 +11,11 @@ from copy import deepcopy
 
 from app.seed.aiml_hackathon_details import NEW_PROJECTS, STATEMENTS
 from app.seed.aiml_hackathon_kits import KITS
+from app.seed.curated_agent_projects import (
+    AIML_HACKATHON_KITS,
+    AIML_HACKATHON_SOURCES,
+    AIML_HACKATHON_STATEMENTS,
+)
 from app.seed.runner import seed_problems
 from app.seed.seed_aiml_projects import ALL_PROBLEMS as RESUME_PROBLEMS
 
@@ -65,6 +70,11 @@ RESUME_SOURCE_IDS = {
     40: "manabi-aiml-resume-021",
     41: "manabi-aiml-resume-022",
 }
+
+PROJECT_NUMBERS.extend(AIML_HACKATHON_SOURCES)
+RESUME_SOURCE_IDS.update(AIML_HACKATHON_SOURCES)
+KITS.update(AIML_HACKATHON_KITS)
+STATEMENTS.update(AIML_HACKATHON_STATEMENTS)
 
 _RESUME_BY_SOURCE_ID = {
     problem["source_id"]: problem for problem in RESUME_PROBLEMS

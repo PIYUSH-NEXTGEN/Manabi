@@ -7,6 +7,11 @@ not drift. Each row gets a hackathon-specific team plan and pitch kit.
 
 from copy import deepcopy
 
+from app.seed.curated_agent_projects import (
+    WEB_HACKATHON_KITS,
+    WEB_HACKATHON_STATEMENTS_BY_POSITION,
+    WEB_HACKATHON_TITLES,
+)
 from app.seed.runner import seed_problems
 from app.seed.seed_webdev_projects import PROBLEMS as RESUME_PROBLEMS, SHARED_BASES
 from app.seed.webdev_hackathon_details import NEW_PROJECTS
@@ -44,6 +49,8 @@ PROJECT_NUMBERS = [
 # Projects dropped from the hackathon track. They stay in PROJECT_NUMBERS so
 # the existing source_id positions (and therefore seeded rows) never shift.
 REMOVED_PROJECT_NUMBERS = {4, 27}
+
+PROJECT_NUMBERS.extend(WEB_HACKATHON_TITLES)
 
 RESUME_TITLES = {
     1: "Offline-First Field Data Collection PWA with Conflict-Free Sync",
@@ -233,6 +240,10 @@ PROBLEM_STATEMENTS_BY_POSITION = {
         "show the data timestamp beside every result."
     ),
 }
+
+RESUME_TITLES.update(WEB_HACKATHON_TITLES)
+KITS.update(WEB_HACKATHON_KITS)
+PROBLEM_STATEMENTS_BY_POSITION.update(WEB_HACKATHON_STATEMENTS_BY_POSITION)
 
 PROBLEM_STATEMENTS = {
     project_number: PROBLEM_STATEMENTS_BY_POSITION[position]

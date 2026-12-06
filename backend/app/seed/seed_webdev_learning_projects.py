@@ -8,6 +8,11 @@ The other twelve projects are defined in ``webdev_learning_details``.
 
 from copy import deepcopy
 
+from app.seed.curated_agent_projects import (
+    WEB_LEARNING_CONCEPTS,
+    WEB_LEARNING_DIFFICULTIES,
+    WEB_LEARNING_TITLES,
+)
 from app.seed.runner import seed_problems
 from app.seed.seed_webdev_hackathon_projects import PROBLEMS as HACKATHON_PROBLEMS
 from app.seed.seed_webdev_projects import (
@@ -60,6 +65,11 @@ PROJECT_NUMBERS = [
     40,
     41,
 ]
+
+PROJECT_NUMBERS.extend(WEB_LEARNING_TITLES)
+DIFFICULTIES.update(WEB_LEARNING_DIFFICULTIES)
+LEARNING_CONCEPTS.update(WEB_LEARNING_CONCEPTS)
+TITLES.update(WEB_LEARNING_TITLES)
 
 _RESUME_BY_TITLE = {problem["title"]: problem for problem in RESUME_PROBLEMS}
 _HACKATHON_BY_TITLE = {problem["title"]: problem for problem in HACKATHON_PROBLEMS}

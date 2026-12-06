@@ -1,5 +1,6 @@
 """Seed the web development resume projects."""
 
+from app.seed.curated_agent_projects import WEB_RESUME_PROJECTS
 from app.seed.runner import seed_problems
 from app.seed.webdev_plain import apply_plain_language
 from app.seed.webdev_resume_details import DETAILS as RESUME_DETAILS
@@ -2635,6 +2636,8 @@ ALL_PROBLEMS = [
             ],
         },
     ),]
+
+ALL_PROBLEMS.extend(WEB_RESUME_PROJECTS)
 
 
 for _problem in ALL_PROBLEMS:

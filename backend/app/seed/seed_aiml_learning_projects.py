@@ -14,6 +14,11 @@ from app.seed.aiml_learning_details import (
     LEARNING_ONLY,
     TITLES,
 )
+from app.seed.curated_agent_projects import (
+    AIML_LEARNING_CONCEPTS,
+    AIML_LEARNING_DIFFICULTIES,
+    AIML_LEARNING_TITLES,
+)
 from app.seed.runner import seed_problems
 from app.seed.seed_aiml_hackathon_projects import ALL_PROBLEMS as HACKATHON_PROBLEMS
 from app.seed.seed_aiml_projects import ALL_PROBLEMS as RESUME_PROBLEMS
@@ -67,6 +72,11 @@ PROJECT_NUMBERS = [
     50,
     51,
 ]
+
+PROJECT_NUMBERS.extend(AIML_LEARNING_TITLES)
+DIFFICULTIES.update(AIML_LEARNING_DIFFICULTIES)
+LEARNING_CONCEPTS.update(AIML_LEARNING_CONCEPTS)
+TITLES.update(AIML_LEARNING_TITLES)
 
 _RESUME_BY_TITLE = {problem["title"]: problem for problem in RESUME_PROBLEMS}
 _HACKATHON_BY_TITLE = {problem["title"]: problem for problem in HACKATHON_PROBLEMS}

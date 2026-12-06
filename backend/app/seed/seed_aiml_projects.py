@@ -6,6 +6,10 @@ curated five-phase build guide. Public data links are listed; the app never
 hosts or mirrors a dataset.
 """
 
+from app.seed.curated_agent_projects import (
+    AIML_RESUME_DETAILS,
+    AIML_RESUME_PROJECTS,
+)
 from app.seed.runner import seed_problems
 from app.seed.aiml_resume_details import DETAILS as RESUME_DETAILS
 
@@ -2339,6 +2343,9 @@ _PROBLEMS = [
         ),
     ),
 ]
+
+_PROBLEMS.extend(AIML_RESUME_PROJECTS)
+RESUME_DETAILS.update(AIML_RESUME_DETAILS)
 
 
 for _problem in _PROBLEMS:
