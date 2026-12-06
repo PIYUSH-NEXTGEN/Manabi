@@ -840,7 +840,6 @@ function step(game: Game, dt: number, now: number): void {
     game.waveStart = now;
     game.enemies = buildWave(game.wave, now);
     game.enemyBullets = [];
-    game.powerups = [];
     game.waveRestart = 0;
     game.waveBannerUntil = now + WAVE_BANNER_MS;
     addScore(game, 50 + game.wave * 10);
