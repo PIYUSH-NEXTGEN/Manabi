@@ -10,14 +10,22 @@ from app.models import Problem
 from app.seed import runner
 from app.seed.aiml_hackathon_details import NEW_PROJECTS, STATEMENTS
 from app.seed.aiml_hackathon_kits import KITS
-from app.seed.seed_aiml_hackathon_projects import PROJECT_NUMBERS, PROBLEMS
+from app.seed.seed_aiml_hackathon_projects import (
+    DROPPED_PROJECT_NUMBERS,
+    PROJECT_NUMBERS,
+    PROBLEMS,
+)
 
 
 def test_aiml_hackathon_pack_matches_schema():
-    assert len(PROBLEMS) == 29
-    assert len({p["source_id"] for p in PROBLEMS}) == 29
-    assert len({p["summary"] for p in PROBLEMS}) == 29
-    assert set(PROJECT_NUMBERS) == set(STATEMENTS) == set(KITS)
+    assert len(PROBLEMS) == 27
+    assert len({p["source_id"] for p in PROBLEMS}) == 27
+    assert len({p["summary"] for p in PROBLEMS}) == 27
+    assert (
+        set(PROJECT_NUMBERS) - DROPPED_PROJECT_NUMBERS
+        == set(STATEMENTS)
+        == set(KITS)
+    )
     assert set(PROJECT_NUMBERS) - set(NEW_PROJECTS)
 
     for problem in PROBLEMS:
@@ -59,7 +67,7 @@ def test_seed_inserts_then_updates_without_duplicates(monkeypatch):
     session = factory()
     try:
         count = session.scalar(select(func.count(Problem.id)))
-        assert count == 29
+        assert count == 27
         rows = session.scalars(select(Problem)).all()
         assert all(row.team_plan is not None for row in rows)
         assert all(row.pitch_guide is not None for row in rows)

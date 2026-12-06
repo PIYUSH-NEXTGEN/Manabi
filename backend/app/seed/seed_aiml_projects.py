@@ -1391,101 +1391,6 @@ _PROBLEMS = [
         ),
     ),
     dict(
-        source_id="manabi-aiml-resume-015",
-        title="Engineering Knowledge Copilot",
-        summary=(
-            "Engineering teams lose time searching specifications, standards "
-            "and design documents. Build an assistant that answers with exact "
-            "citations, drafts technical documentation from structured product "
-            "data, and checks that each cited passage actually supports the "
-            "answer.\n\n"
-            "Report retrieval recall@k on a labelled question set, verified "
-            "citation rate, answer accuracy and latency.\n\n"
-            "Responsible use: a learning aid, not a replacement for source "
-            "documents. Check answers against the cited sources."
-        ),
-        who_affected="Mechanical, electrical and systems engineers, technical writers, and new team members.",
-        why_matters="A wrong specification answer can cause rework, safety issues or a failed design review.",
-        field="aiml",
-        domain="industry",
-        difficulty="intermediate",
-        est_hours=115,
-        tech_tags=["python", "rag", "embeddings", "citation-checking", "fastapi", "react", "evaluation"],
-        datasets=[
-            {"name": "NASA Technical Reports Server", "url": "https://ntrs.nasa.gov/"},
-            {"name": "Your own design documents and specifications", "url": None},
-        ],
-        approaches=[
-            "Parse engineering documents into sections with stable source ids.",
-            "Build hybrid retrieval and answer with exact passage citations.",
-            "Check whether each citation supports the generated claim.",
-            "Measure recall@k, citation support, accuracy and latency.",
-        ],
-        source_name="MANABI Curated",
-        source_note="Curated AI/ML resume project. Use documents you have permission to process.",
-        original_text="Build an engineering knowledge copilot that answers over specifications with exact citations and verifies that citations support the answer.",
-        ai_fields=["field", "domain", "difficulty", "est_hours", "who_affected", "why_matters", "tech_tags"],
-        goal="resume",
-        resume_kit=_kit(
-            mvp=(
-                "An engineer asks a specification question and gets an answer with exact source passages.",
-                [
-                    "Documents are chunked with page and section ids.",
-                    "Every answer includes at least one exact citation.",
-                    "A labelled question set measures retrieval recall@k.",
-                    "The UI links each citation back to the source passage.",
-                ],
-            ),
-            impressive=(
-                "The copilot verifies citation support and drafts documentation from structured data.",
-                [
-                    "A citation checker measures whether each passage supports the claim.",
-                    "Recall@5 and answer accuracy are reported on a labelled set.",
-                    "A documentation draft is generated from structured product data with source links.",
-                    "Latency is measured and shown for retrieval and generation separately.",
-                ],
-            ),
-            roles=[
-                ("AI application engineer", "Shows retrieval-augmented generation, citation verification and evaluation."),
-                ("Backend engineer", "You built document ingestion, retrieval, source ids and a measurable API."),
-                ("Technical product engineer", "The project connects engineering documents to a workflow engineers already have."),
-            ],
-            bullets=[
-                (
-                    "Built an engineering knowledge copilot with {X}% recall@5 and {Y}% verified-citation rate across {N} documents.",
-                    "Built an engineering knowledge copilot with 92% recall@5 and 88% verified-citation rate across 640 documents.",
-                ),
-                (
-                    "Added a citation checker that caught unsupported passages before the answer reached an engineer.",
-                    "Added a citation checker that caught 14% of unsupported passages before the answer reached an engineer.",
-                ),
-                (
-                    "Cut document lookup time from {A} minutes to {B} seconds on a labelled question set.",
-                    "Cut document lookup time from 11 minutes to 18 seconds on a 75-question set drawn from real design reviews.",
-                ),
-            ],
-            interview=[
-                (
-                    "How is this different from a document chatbot?",
-                    "It is evaluated. I measure retrieval recall, citation support and answer accuracy on labelled questions, and the UI exposes the exact passages. A chatbot that sounds plausible is not enough for engineering work.",
-                ),
-                (
-                    "Why check citations separately?",
-                    "Retrieval can return a relevant document that does not support the specific claim. A separate checker catches that mismatch, which is the main failure mode in technical answers.",
-                ),
-                (
-                    "What would you improve next?",
-                    "Table and diagram retrieval. Engineering documents often put the answer in a table, and text-only chunking loses the row and column context.",
-                ),
-            ],
-            differentiators=[
-                "Citation-support checking beyond retrieval similarity.",
-                "A labelled evaluation set with recall@5 and accuracy.",
-                "A documentation draft path built from structured data.",
-            ],
-        ),
-    ),
-    dict(
         source_id="manabi-aiml-resume-016",
         title="Which AI Wrote This? (Model Attribution)",
         summary=(
@@ -1673,104 +1578,6 @@ _PROBLEMS = [
                 "A realistic candidate ranking task, not just fingerprint regression.",
                 "Top-k metrics that match a chemist's shortlist workflow.",
                 "Runtime and database-size reporting for a practical pipeline.",
-            ],
-        ),
-    ),
-    dict(
-        source_id="manabi-aiml-resume-018",
-        title="Autonomous Engineering Problem Solver",
-        summary=(
-            "Build an agent that solves engineering problems in structural, "
-            "electrical and mechanical settings. It reasons through "
-            "constraints, calls calculation tools such as unit-aware "
-            "calculators and simple solvers, then verifies its own answers.\n\n"
-            "Evaluate on problems with known solutions and report the fraction "
-            "solved correctly, unit and consistency errors caught by the "
-            "verifier, and the failure categories.\n\n"
-            "Responsible use: estimates can be wrong and are not a substitute "
-            "for official engineering or safety decisions."
-        ),
-        who_affected="Engineering students, design teams, and engineers checking routine calculations.",
-        why_matters="A fluent answer with a wrong unit or missed constraint can look correct and still cause a failed design.",
-        field="aiml",
-        domain="industry",
-        difficulty="advanced",
-        est_hours=140,
-        tech_tags=["python", "llm", "tool-use", "sympy", "pint", "pynite", "evaluation"],
-        datasets=[
-            {"name": "OpenStax engineering problems with known answers", "url": "https://openstax.org/"},
-            {"name": "SymPy", "url": "https://www.sympy.org/"},
-            {"name": "pint unit library", "url": "https://pint.readthedocs.io/"},
-            {"name": "PyNite structural analysis", "url": "https://pynite.readthedocs.io/"},
-            {"name": "ngspice circuit simulator", "url": "https://ngspice.sourceforge.io/"},
-        ],
-        approaches=[
-            "Define tool schemas for units, symbolic maths, structures and circuits.",
-            "Make the agent show its constraints and call tools instead of doing arithmetic in text.",
-            "Add an automatic verifier for units, dimensional consistency and known checks.",
-            "Evaluate on a set with known solutions and classify every failure.",
-        ],
-        source_name="MANABI Curated",
-        source_note="Curated AI/ML resume project. Verify against authoritative solutions before trusting an answer.",
-        original_text="Build an engineering problem-solving agent that uses calculation tools, checks units and self-verifies against known-solution problems.",
-        ai_fields=["field", "domain", "difficulty", "est_hours", "who_affected", "why_matters", "tech_tags"],
-        goal="resume",
-        resume_kit=_kit(
-            mvp=(
-                "A set of known problems is solved with tool calls and a visible verification step.",
-                [
-                    "The agent calls at least one calculation tool instead of doing arithmetic in prose.",
-                    "Units are checked for each numeric answer.",
-                    "Known-solution problems are scored automatically.",
-                    "Failures are grouped into unit, constraint and reasoning errors.",
-                ],
-            ),
-            impressive=(
-                "The verifier catches its own errors and the failure analysis shows where the agent is unreliable.",
-                [
-                    "A verifier catches dimensional and consistency errors before the answer is shown.",
-                    "The evaluation reports solve rate, verification pass rate and failure categories.",
-                    "A tool-use trace lets a reviewer inspect every calculation.",
-                    "At least two engineering domains are covered with domain-specific checks.",
-                ],
-            ),
-            roles=[
-                ("AI engineer", "Shows tool use, self-verification and evaluation on problems with objective answers."),
-                ("Engineering software engineer", "You connected symbolic maths, units and domain solvers in one agent."),
-                ("Backend engineer", "The project requires clear tool contracts, trace logging and safe failure handling."),
-            ],
-            bullets=[
-                (
-                    "Built an engineering problem-solving agent that solved {X}% of {N} known problems and caught {Y}% of its own errors through automated verification.",
-                    "Built an engineering problem-solving agent that solved 78% of 140 known problems and caught 84% of its own unit and consistency errors.",
-                ),
-                (
-                    "Added unit-aware verification that removed dimension errors from the final answers.",
-                    "Added unit-aware verification that removed 31 dimension errors from the final answers across the test set.",
-                ),
-                (
-                    "Classified failures into unit, constraint and reasoning categories so the next fix was obvious.",
-                    "Classified failures into unit, constraint and reasoning categories so the next fix was obvious from the evaluation report.",
-                ),
-            ],
-            interview=[
-                (
-                    "Why not let the model do the arithmetic?",
-                    "Language models are fluent but unreliable calculators. A tool call gives a reproducible result, and a verifier can check units and constraints. The model's job is to choose the tool and interpret the result.",
-                ),
-                (
-                    "What does the verifier check?",
-                    "Dimensional consistency, expected units, plausible magnitudes and domain checks such as equilibrium or power balance. It catches a class of errors that a second model opinion would miss.",
-                ),
-                (
-                    "How did you build the evaluation set?",
-                    "I used textbook problems with published answers and wrote additional cases with known solutions. Each answer is compared automatically, and every failure is classified by hand.",
-                ),
-            ],
-            differentiators=[
-                "Automatic verification of the agent's own output.",
-                "A failure taxonomy, not just a single solve rate.",
-                "A visible tool-use trace for every answer.",
             ],
         ),
     ),
@@ -2372,6 +2179,7 @@ SHARED_BASE_SOURCE_IDS = {
     "manabi-aiml-resume-013",
     "manabi-aiml-resume-019",
     "manabi-aiml-resume-020",
+    "manabi-aiml-resume-021",
 }
 
 ALL_PROBLEMS = _PROBLEMS

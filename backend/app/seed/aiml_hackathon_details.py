@@ -1336,20 +1336,6 @@ STATEMENTS = {
         "Decision support, not advice. Present satellite and weather inputs as "
         "estimates and keep local experts in the loop."
     ),
-    24: (
-        "Build an engineering copilot that answers specification questions with "
-        "exact citations, checks whether each passage supports the claim and "
-        "drafts documentation from structured data.\n\n"
-        "A learning aid, not a replacement for source documents. Report recall, "
-        "verified-citation rate and latency."
-    ),
-    29: (
-        "Build an engineering problem-solving agent that calls unit-aware "
-        "calculation and domain tools, shows its constraints and verifies its "
-        "own answer before replying.\n\n"
-        "Estimates can be wrong and are not a substitute for official "
-        "engineering or safety decisions. Report solve rate and failure types."
-    ),
     31: (
         "Build a scam-message detector for fake KYC, OTP, lottery, job and UPI "
         "collect messages. Highlight the words and patterns behind each verdict "

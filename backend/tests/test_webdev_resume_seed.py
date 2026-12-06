@@ -12,8 +12,8 @@ from app.seed.seed_webdev_projects import PROBLEMS
 
 
 def test_webdev_resume_pack_matches_schema():
-    assert len(PROBLEMS) == 16
-    assert len({p["source_id"] for p in PROBLEMS}) == 16
+    assert len(PROBLEMS) == 13
+    assert len({p["source_id"] for p in PROBLEMS}) == 13
 
     for problem in PROBLEMS:
         assert problem["field"] == "web-dev"
@@ -44,7 +44,7 @@ def test_seed_inserts_then_updates_without_duplicates(monkeypatch):
     session = factory()
     try:
         count = session.scalar(select(func.count(Problem.id)))
-        assert count == 16
+        assert count == 13
         rows = session.scalars(select(Problem)).all()
         assert all(3 <= len(row.resume_kit["target_roles"]) <= 6 for row in rows)
         assert all(5 <= len(row.build_guide) <= 7 for row in rows)

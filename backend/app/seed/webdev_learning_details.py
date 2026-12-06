@@ -209,105 +209,6 @@ LEARNING_ONLY = {
             },
         ],
     ),
-    18: dict(
-        title="Developer News Aggregator",
-        summary=(
-            "Build a daily digest that reads posts from open sources such as RSS feeds, "
-            "the Hacker News API and Dev.to. Normalize each item, remove duplicates, group "
-            "stories by topic and let the reader save items for later.\n\n"
-            "The useful learning is in the pipeline. Fetch on a schedule, cache responses, "
-            "handle rate limits and bad feeds, and keep the digest readable when one source "
-            "is down. Do not scrape a source that forbids it."
-        ),
-        who_affected=(
-            "Developers who want one short, filtered reading list instead of checking "
-            "several sites every morning."
-        ),
-        why_matters=(
-            "Important posts are mixed with noise and repeated links. A small personal "
-            "digest saves time and makes the sources behind each item clear."
-        ),
-        field="web-dev",
-        domain="developer-tools",
-        difficulty="beginner",
-        est_hours=30,
-        tech_tags=["typescript", "react", "rss", "hacker-news-api", "sqlite", "caching"],
-        datasets=[{"name": "Sample RSS and API responses", "url": None}],
-        approaches=[
-            "Write one adapter per source and normalize every item into the same shape.",
-            "Deduplicate by canonical URL, title and a normalized text fingerprint.",
-            "Group items by topic with simple tag rules before trying any model.",
-            "Cache source responses and show the last refresh time for each feed.",
-        ],
-        source_name="MANABI Curated",
-        source_note="Curated web development learning project.",
-        original_text=(
-            "Fetch posts from open sources such as RSS feeds, the Hacker News API and "
-            "Dev.to, remove duplicates, group them by topic and show a daily digest with "
-            "filters and a saved-items list."
-        ),
-        ai_fields=[
-            "field",
-            "domain",
-            "difficulty",
-            "est_hours",
-            "who_affected",
-            "why_matters",
-            "tech_tags",
-        ],
-        build_guide=[
-            {
-                "title": "Pick sources and define one item shape",
-                "summary": "Every source has its own quirks. Hide them behind one record.",
-                "steps": [
-                    "Choose three open sources and read their usage rules.",
-                    "Define an item with title, url, source, published time, summary and tags.",
-                    "Write a small adapter for each source and keep network code out of the UI.",
-                    "Record a fixture for each adapter so tests do not need the live service.",
-                ],
-            },
-            {
-                "title": "Build the fetch and cache path",
-                "summary": "A digest should still render when one source fails.",
-                "steps": [
-                    "Fetch each source on a schedule and store the raw response with a timestamp.",
-                    "Add timeouts, retries with backoff and a per-source error state.",
-                    "Cache normalized items in SQLite or another local store.",
-                    "Show the last successful refresh and the failing source on the page.",
-                ],
-            },
-            {
-                "title": "Deduplicate and group",
-                "summary": "The same story often arrives from three feeds.",
-                "steps": [
-                    "Normalize URLs by removing tracking parameters and trailing slashes.",
-                    "Compare titles with a simple text fingerprint before grouping.",
-                    "Assign topics with a small rule list and let the user correct them.",
-                    "Keep one canonical item with links to every source that carried it.",
-                ],
-            },
-            {
-                "title": "Build the digest and saved list",
-                "summary": "The reading experience matters more than the number of sources.",
-                "steps": [
-                    "Build a daily view sorted by publish time with a source label on every item.",
-                    "Add topic and source filters plus a short search field.",
-                    "Let the user save an item and keep saved items after a reload.",
-                    "Add an empty state for slow news days and a clear source error state.",
-                ],
-            },
-            {
-                "title": "Test the pipeline end to end",
-                "summary": "The hard cases are duplicates, bad dates and dead feeds.",
-                "steps": [
-                    "Test a duplicate story from two sources and confirm one card appears.",
-                    "Test a malformed feed, a timeout and a rate-limit response.",
-                    "Check that saved items do not disappear when a fetch fails.",
-                    "Write a short README that lists every source and its licence or terms.",
-                ],
-            },
-        ],
-    ),
     20: dict(
         title="Concert Buddy Finder (Chrome Extension)",
         summary=(
@@ -1323,13 +1224,6 @@ LEARNING_CONCEPTS = {
         "Modeling portfolio content in Markdown or JSON.",
         "Deploying a static site and keeping updates simple.",
     ],
-    18: [
-        "Normalizing items from RSS feeds and JSON APIs.",
-        "Deduplicating stories by URL and title fingerprints.",
-        "Scheduling fetches and caching responses.",
-        "Grouping topics with transparent rules.",
-        "Building a digest that survives a failing source.",
-    ],
     19: [
         "Keeping shared state consistent over WebSockets.",
         "Handling message order, reconnect and missed updates.",
@@ -1357,13 +1251,6 @@ LEARNING_CONCEPTS = {
         "Rendering visuals on canvas or WebGL without dropping frames.",
         "Keeping camera processing local and avoiding face analysis.",
         "Explaining what the app measured and why it reacted.",
-    ],
-    23: [
-        "Designing a multi-tenant data model with tenant isolation.",
-        "Letting each shop manage products and branding.",
-        "Generating shareable storefront links and QR codes.",
-        "Building an order enquiry flow without real payments.",
-        "Testing subscription states in a sandbox.",
     ],
     24: [
         "Designing a small, typed public API.",
@@ -1406,13 +1293,6 @@ LEARNING_CONCEPTS = {
         "Computing Lipinski properties locally.",
         "Explaining each drug-likeness rule in plain language.",
         "Loading a large chemistry bundle lazily.",
-    ],
-    30: [
-        "Implementing Needleman-Wunsch and Smith-Waterman.",
-        "Tracing back an alignment from a scoring matrix.",
-        "Changing gap and substitution scores to see the effect.",
-        "Finding open reading frames and translating codons.",
-        "Fetching sequences from public biology APIs.",
     ],
     31: [
         "Modeling a population as a contact network.",
@@ -1507,19 +1387,16 @@ DIFFICULTIES = {
     15: "intermediate",
     16: "beginner",
     17: "beginner",
-    18: "beginner",
     19: "intermediate",
     20: "intermediate",
     21: "beginner",
     22: "advanced",
-    23: "advanced",
     24: "intermediate",
     25: "intermediate",
     26: "advanced",
     27: "intermediate",
     28: "advanced",
     29: "intermediate",
-    30: "intermediate",
     31: "intermediate",
     32: "advanced",
     33: "intermediate",
@@ -1547,19 +1424,16 @@ TITLES = {
     15: "Journey Safety Share",
     16: "Expense Splitter with Debt Simplification",
     17: "Personal Portfolio Website",
-    18: "Developer News Aggregator",
     19: "Real-Time Collaborative Pixel Canvas",
     20: "Concert Buddy Finder (Chrome Extension)",
     21: "Playlist Remix Finder",
     22: "Crowd-Reactive Music Visualizer",
-    23: "Storefront Builder for Local Shops",
     24: "Typed NPM Utility Library",
     25: "HTTP Server From Scratch",
     26: "Distributed Background Job Queue",
     27: "Satellite Pass Predictor & Sky Tracker",
     28: "Mission Trajectory Playground",
     29: "Molecule Explorer & Drug-Likeness Checker",
-    30: "Sequence Alignment & Gene Finder Lab",
     31: "EpidemicLab – Interactive Disease Spread Simulator",
     32: "Quantum Tunneling Lab",
     33: "Seismic Activity Explorer & b-Value Analyzer",

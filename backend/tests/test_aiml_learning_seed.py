@@ -15,15 +15,15 @@ from app.seed.seed_aiml_learning_projects import PROBLEMS
 
 
 def test_aiml_learning_pack_matches_schema():
-    assert len(PROBLEMS) == 47
-    assert len({p["source_id"] for p in PROBLEMS}) == 47
-    assert len({p["title"] for p in PROBLEMS}) == 47
-    assert len({p["summary"] for p in PROBLEMS}) == 47
+    assert len(PROBLEMS) == 45
+    assert len({p["source_id"] for p in PROBLEMS}) == 45
+    assert len({p["title"] for p in PROBLEMS}) == 45
+    assert len({p["summary"] for p in PROBLEMS}) == 45
     assert set(DIFFICULTIES) == set(LEARNING_CONCEPTS) == set(TITLES)
     assert Counter(p["difficulty"] for p in PROBLEMS) == {
         "beginner": 13,
-        "intermediate": 18,
-        "advanced": 16,
+        "intermediate": 17,
+        "advanced": 15,
     }
 
     for problem in PROBLEMS:
@@ -58,7 +58,7 @@ def test_seed_inserts_then_updates_without_duplicates(monkeypatch):
     session = factory()
     try:
         count = session.scalar(select(func.count(Problem.id)))
-        assert count == 47
+        assert count == 45
         rows = session.scalars(select(Problem)).all()
         assert all(row.goal == "learning" for row in rows)
         assert all(row.field == "aiml" for row in rows)

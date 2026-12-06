@@ -580,62 +580,6 @@ KITS = {
             ("What is the safety boundary?", "Decision support, not advice. The user is told to check with a local officer before acting."),
         ],
     ),
-    24: _kit(
-        note="Three people, one weekend. A labelled question set and a citation checker turn a document chatbot into an engineering tool.",
-        roles=[
-            ("Ingestion and retrieval", "Page/section ids, hybrid index, source viewer and exact citations."),
-            ("Answering and checking", "Answer generation, citation-support checker, refusal and documentation draft."),
-            ("Evaluation", "Question set, recall@k, verified-citation rate, latency and the demo."),
-        ],
-        milestones=[
-            "Hour 8: documents chunk with page and section ids and return a cited passage.",
-            "Hour 16: answers show exact sources and refuse weak retrieval.",
-            "Hour 24: the citation checker catches unsupported claims.",
-            "Hour 30: recall@k and the documentation draft demo are ready.",
-        ],
-        one_liner="Ask an engineering specification question, get an exact citation and see whether the passage actually supports the answer.",
-        beats=[
-            ("Hook", "Show a fluent answer that cites the wrong section of a specification."),
-            ("Problem", "Engineering answers need exact sources. A relevant document is not the same as a passage that supports the claim."),
-            ("Solution", "We chunk with page and section ids, retrieve hybrid results, answer with citations and run a separate support checker."),
-            ("Demo", "Ask a specification question, open the cited page, then show a generated answer that the checker blocks as unsupported."),
-            ("Next", "Add table and diagram retrieval, document versioning and a review workflow for generated drafts."),
-        ],
-        questions=[
-            ("How is this different from a document chatbot?", "It is evaluated on recall, citation support and accuracy, and the UI exposes the exact passage. Plausible text is not enough for engineering work."),
-            ("Why check citations separately?", "Retrieval can return a relevant document that does not support the specific claim. The checker catches that mismatch."),
-            ("How do you handle tables?", "We preserve table rows where possible and flag diagrams the text pipeline cannot read. Table retrieval is the next improvement."),
-            ("What is the refusal rule?", "No relevant passage or an unsupported citation means no answer. An honest gap is better than a confident specification error."),
-        ],
-    ),
-    29: _kit(
-        note="Three people, one weekend. Pick two engineering domains, make the verifier independent and show the tool trace.",
-        roles=[
-            ("Tools", "Unit-aware calculator, symbolic solver, structural/circuit tools and schemas."),
-            ("Agent and verifier", "Agent loop, constraint extraction, independent checks and blocked answers."),
-            ("Evaluation and UI", "Known-solution set, failure taxonomy, trace view and the demo."),
-        ],
-        milestones=[
-            "Hour 8: the agent calls one tool and records the trace.",
-            "Hour 16: units are checked on every numeric answer.",
-            "Hour 24: the verifier catches a deliberately wrong unit or constraint.",
-            "Hour 30: solve rate and the trace demo are ready.",
-        ],
-        one_liner="An engineering solver that calls real tools, checks units and blocks its own answer when verification fails.",
-        beats=[
-            ("Hook", "Show a fluent answer with a force in the wrong unit and ask whether a judge would notice."),
-            ("Problem", "Language models are unreliable calculators. A wrong unit or missed constraint can look correct and fail a design."),
-            ("Solution", "The agent selects from unit-aware tools, records every call, and an independent verifier checks dimensions, magnitude and domain constraints."),
-            ("Demo", "Solve one problem with a visible trace, then show a second answer blocked because the unit check fails."),
-            ("Next", "Add more domains, uncertainty on inputs and a citation link to the design code."),
-        ],
-        questions=[
-            ("Why not let the model calculate?", "A tool gives a reproducible result and a verifier can check it. The model's job is to choose the tool and interpret the output."),
-            ("What does the verifier check?", "Dimensional consistency, expected units, plausible magnitude and domain checks such as equilibrium or power balance."),
-            ("How did you evaluate?", "We use textbook problems with known answers, score automatically with a tolerance and unit check, and classify every failure."),
-            ("What is the biggest failure?", "Constraint errors and wrong assumptions still slip through. The trace makes them visible but does not eliminate them."),
-        ],
-    ),
     31: _kit(
         note="Three people, one weekend. Use synthetic scam templates and show the false-positive cost, not only the catch rate.",
         roles=[

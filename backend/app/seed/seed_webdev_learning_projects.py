@@ -104,7 +104,16 @@ def _compose(number: int) -> dict:
     return problem
 
 
-PROBLEMS = [_compose(number) for number in PROJECT_NUMBERS]
+# Briefs retired from every track. They stay in PROJECT_NUMBERS so the existing
+# source_id positions (and therefore seeded rows) never shift, but they are
+# never composed or seeded again.
+DROPPED_PROJECT_NUMBERS = {18, 23, 30}
+
+PROBLEMS = [
+    _compose(number)
+    for number in PROJECT_NUMBERS
+    if number not in DROPPED_PROJECT_NUMBERS
+]
 
 
 if __name__ == "__main__":

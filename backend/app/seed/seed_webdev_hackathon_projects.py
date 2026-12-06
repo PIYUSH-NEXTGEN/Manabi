@@ -50,6 +50,11 @@ PROJECT_NUMBERS = [
 # the existing source_id positions (and therefore seeded rows) never shift.
 REMOVED_PROJECT_NUMBERS = {4, 27}
 
+# Briefs retired from every track. They stay in PROJECT_NUMBERS so the existing
+# source_id positions (and therefore seeded rows) never shift, but they are
+# never composed or seeded again.
+DROPPED_PROJECT_NUMBERS = {6}
+
 PROJECT_NUMBERS.extend(WEB_HACKATHON_TITLES)
 
 RESUME_TITLES = {
@@ -57,7 +62,6 @@ RESUME_TITLES = {
     2: "Civic Issue Tracker with Duplicate Detection",
     4: "Open-Source Contribution Finder",
     5: "Disaster Response Coordination Hub",
-    6: "Export Readiness Assistant for Small Businesses",
     10: "Universal Payment QR Platform",
     11: "Click-and-Collect Shopping Platform with Live In-Store Inventory",
     14: "Paperless Scholarship Disbursement System",
@@ -113,13 +117,6 @@ PROBLEM_STATEMENTS_BY_POSITION = {
         "and keep a clear record of what was delivered.\n\n"
         "It should still work when the network drops, and contact details "
         "should only be visible to the people who need them."
-    ),
-    6: (
-        "Build a guided tool that helps a small business prepare its first "
-        "export. The user chooses a product and a country, and the app shows "
-        "a checklist of documents, rules and duties.\n\n"
-        "Every item should link to an official source and show the date it "
-        "was last checked, so the user can trust what they see."
     ),
     7: (
         "Build one simple workspace for a small nonprofit to manage "
@@ -248,6 +245,7 @@ PROBLEM_STATEMENTS_BY_POSITION.update(WEB_HACKATHON_STATEMENTS_BY_POSITION)
 PROBLEM_STATEMENTS = {
     project_number: PROBLEM_STATEMENTS_BY_POSITION[position]
     for position, project_number in enumerate(PROJECT_NUMBERS, start=1)
+    if project_number not in DROPPED_PROJECT_NUMBERS
 }
 
 
@@ -277,6 +275,7 @@ PROBLEMS = apply_plain_language(
         _compose(number)
         for number in PROJECT_NUMBERS
         if number not in REMOVED_PROJECT_NUMBERS
+        and number not in DROPPED_PROJECT_NUMBERS
     ]
 )
 

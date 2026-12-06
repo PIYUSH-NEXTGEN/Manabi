@@ -106,11 +106,23 @@ def _compose(number: int) -> dict:
 # still reuses. They stay defined so the learning pack does not drift.
 REMOVED_PROJECT_NUMBERS = {40, 44}
 
-ALL_PROBLEMS = [_compose(number) for number in PROJECT_NUMBERS]
+# Briefs retired from every track. They stay in PROJECT_NUMBERS so the existing
+# source_id positions (and therefore seeded rows) never shift, but they are
+# never composed or seeded again.
+DROPPED_PROJECT_NUMBERS = {24, 29}
+
+_COMPOSED = {
+    number: _compose(number)
+    for number in PROJECT_NUMBERS
+    if number not in DROPPED_PROJECT_NUMBERS
+}
+ALL_PROBLEMS = [
+    _COMPOSED[number] for number in PROJECT_NUMBERS if number in _COMPOSED
+]
 PROBLEMS = [
-    problem
-    for number, problem in zip(PROJECT_NUMBERS, ALL_PROBLEMS)
-    if number not in REMOVED_PROJECT_NUMBERS
+    _COMPOSED[number]
+    for number in PROJECT_NUMBERS
+    if number in _COMPOSED and number not in REMOVED_PROJECT_NUMBERS
 ]
 
 
