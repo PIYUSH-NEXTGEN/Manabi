@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { useParams } from "react-router-dom";
 import { motion } from "motion/react";
-import { ArrowUpRight, Heart } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import { cx } from "@/lib/cx";
 import { EASE_SNAP, slideUpReveal } from "@/design/motion";
 import { Button, buttonClasses, Tag } from "@/design/primitives";
@@ -17,6 +17,7 @@ import {
   StaggerText,
 } from "@/components/vengeance";
 import { GithubMark } from "@/components/icons/GithubMark";
+import { LikeHeart } from "@/components/common/LikeHeart";
 import { GlossaryHint } from "@/components/glossary/GlossaryHint";
 import { GlossaryText } from "@/components/glossary/GlossaryText";
 import { useProblem } from "@/hooks/useProblem";
@@ -44,16 +45,12 @@ function MiniStarButton({
     project.id,
     starredByMe,
   );
+  const [pop, setPop] = useState(0);
 
   const label = (
     <>
-      <Heart
-        aria-hidden
-        size={11}
-        strokeWidth={2.6}
-        className={cx(starredByMe && "fill-accent text-accent")}
-      />
-      {count > 0 ? count : "star"}
+      <LikeHeart filled={starredByMe} size={11} pop={pop} />
+      {count > 0 ? count : "like"}
     </>
   );
 
@@ -61,8 +58,8 @@ function MiniStarButton({
     return (
       <a
         href={loginUrl()}
-        title="Log in to star this project"
-        aria-label="Log in to star this project"
+        title="Log in to like this project"
+        aria-label="Log in to like this project"
         className={miniStarButton}
       >
         {label}
@@ -73,11 +70,14 @@ function MiniStarButton({
   return (
     <button
       type="button"
-      onClick={toggle}
+      onClick={() => {
+        setPop((value) => value + 1);
+        toggle();
+      }}
       disabled={pending}
       aria-pressed={starredByMe}
-      aria-label={starredByMe ? "Un-star this project" : "Star this project"}
-      title={starredByMe ? "Click to remove your star" : "Click to star this project"}
+      aria-label={starredByMe ? "Unlike this project" : "Like this project"}
+      title={starredByMe ? "Click to remove your like" : "Click to like this project"}
       className={miniStarButton}
     >
       {label}
@@ -99,16 +99,14 @@ function ProblemStarButton({
     problemId,
     starredByMe,
   );
+  const [pop, setPop] = useState(0);
 
   const label = (
     <>
-      <Heart
-        aria-hidden
-        size={13}
-        strokeWidth={2.6}
-        className={cx(starredByMe && "fill-accent text-accent")}
-      />
-      {starCount > 0 ? starCount : "star"}
+      <LikeHeart filled={starredByMe} size={13} pop={pop} />
+      {starCount > 0
+        ? `${starCount} ${starCount === 1 ? "like" : "likes"}`
+        : "Like the idea"}
     </>
   );
 
@@ -116,8 +114,8 @@ function ProblemStarButton({
     return (
       <a
         href={loginUrl()}
-        title="Log in to star this problem"
-        aria-label="Log in to star this problem"
+        title="Log in to like this problem"
+        aria-label="Log in to like this problem"
         className={cx(buttonClasses("secondary", "px-3 py-2"), "press")}
       >
         {label}
@@ -129,11 +127,14 @@ function ProblemStarButton({
     <Button
       variant="secondary"
       size="small"
-      onClick={toggle}
+      onClick={() => {
+        setPop((value) => value + 1);
+        toggle();
+      }}
       disabled={pending}
       aria-pressed={starredByMe}
-      aria-label={starredByMe ? "Un-star this problem" : "Star this problem"}
-      title={starredByMe ? "Click to remove your star" : "Click to star this problem"}
+      aria-label={starredByMe ? "Unlike this problem" : "Like this problem"}
+      title={starredByMe ? "Click to remove your like" : "Click to like this problem"}
     >
       {label}
     </Button>

@@ -711,14 +711,14 @@ describe('ProblemDetailPage', () => {
     await screen.findByRole('heading', { level: 1 });
 
     const [button] = await screen.findAllByRole('button', {
-      name: 'Star this project',
+      name: 'Like this project',
     });
     expect(screen.getAllByText('1').length).toBeGreaterThan(0);
     await user.click(button);
 
     expect(
       await screen.findByRole('status'),
-    ).toHaveTextContent('Starred. Thanks for the signal.');
+    ).toHaveTextContent('Liked. Thanks for the signal.');
     expect(starCalls).toBe(1);
   });
 
@@ -946,7 +946,7 @@ describe('ProblemDetailPage', () => {
       await screen.findByRole('heading', { level: 1 }),
     ).toBeInTheDocument();
     const loginLink = screen.getByRole('link', {
-      name: 'Log in to star this problem',
+      name: 'Log in to like this problem',
     });
     expect(loginLink).toHaveAttribute('href', '/api/auth/github/login');
   });
@@ -972,12 +972,12 @@ describe('ProblemDetailPage', () => {
 
     await screen.findByRole('heading', { level: 1 });
     await user.click(
-      await screen.findByRole('button', { name: 'Star this problem' }),
+      await screen.findByRole('button', { name: 'Like this problem' }),
     );
 
     expect(
       await screen.findByRole('status'),
-    ).toHaveTextContent('Starred. Thanks for the signal.');
+    ).toHaveTextContent('Liked. Thanks for the signal.');
     expect(starCalls).toBe(1);
   });
 

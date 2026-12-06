@@ -1,13 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import type { ReactNode } from 'react';
-import { Heart } from 'lucide-react';
 import { cx } from '@/lib/cx';
 import { safeExternalUrl } from '@/lib/url';
 import { buttonClasses, Button, Stamp, Tag, useToast } from '@/design/primitives';
 import { LoadErrorPanel, PageSkeleton } from '@/pages/detailStates';
 import { NotFoundPage } from '@/pages/NotFoundPage';
 import { ProjectProgressBadge } from '@/components/problems/ProjectProgressBadge';
+import { LikeHeart } from '@/components/common/LikeHeart';
 import {
   CopyButton,
   GlowBorderCard,
@@ -45,17 +45,20 @@ function StarButton({
     projectId,
     starredByMe,
   );
+  const [pop, setPop] = useState(0);
+  const likeCount =
+    starCount > 0 ? `${starCount} ${starCount === 1 ? 'like' : 'likes'}` : null;
 
   if (!loggedIn) {
     return (
       <a
         href={loginUrl()}
-        title="Log in to star this project"
-        aria-label="Log in to star this project"
+        title="Log in to like this project"
+        aria-label="Log in to like this project"
         className={cx(buttonClasses('secondary', 'px-3 py-2'), 'press')}
       >
-        <Heart aria-hidden className="size-3.5" />
-        {starCount > 0 ? starCount : 'Star'}
+        <LikeHeart size={14} />
+        {likeCount ?? 'Give it a like'}
       </a>
     );
   }
@@ -64,17 +67,17 @@ function StarButton({
     <Button
       variant="secondary"
       size="small"
-      onClick={toggle}
+      onClick={() => {
+        setPop((value) => value + 1);
+        toggle();
+      }}
       disabled={pending}
       aria-pressed={starredByMe}
-      aria-label={starredByMe ? 'Un-star this project' : 'Star this project'}
-      title={starredByMe ? 'Click to remove your star' : 'Click to star this project'}
+      aria-label={starredByMe ? 'Unlike this project' : 'Like this project'}
+      title={starredByMe ? 'Click to remove your like' : 'Click to like this project'}
     >
-      <Heart
-        aria-hidden
-        className={cx('size-3.5', starredByMe && 'fill-accent text-accent')}
-      />
-      {starCount > 0 ? starCount : 'Star'}
+      <LikeHeart filled={starredByMe} size={14} pop={pop} />
+      {likeCount ?? 'Give it a like'}
     </Button>
   );
 }

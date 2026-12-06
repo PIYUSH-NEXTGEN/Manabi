@@ -17,7 +17,7 @@ const STAR_EVENTS = {
 } as const;
 
 /**
- * Star/unstar behavior shared by the problem, project and mini star buttons.
+ * Star/like behavior shared by the problem, project and mini heart buttons.
  * Only the markup differs between them (button size, label casing), so this
  * keeps the 409 handling and toast copy in one place.
  */
@@ -39,20 +39,20 @@ export function useStarToggle(kind: StarKind, id: number, starred: boolean) {
         onSuccess: () => {
           track(STAR_EVENTS[kind].unstarred, { target_id: id });
         },
-        onError: () => toast(`Could not un-star the ${noun}. Try again.`, 'error'),
+        onError: () => toast(`Could not un-like the ${noun}. Try again.`, 'error'),
       });
       return;
     }
     star.mutate(undefined, {
       onSuccess: () => {
         track(STAR_EVENTS[kind].starred, { target_id: id });
-        toast('Starred. Thanks for the signal.');
+        toast('Liked. Thanks for the signal.');
       },
       onError: (error) => {
         if (error instanceof ApiError && error.status === 409) {
-          toast(`You already starred this ${noun}.`, 'error');
+          toast(`You already liked this ${noun}.`, 'error');
         } else {
-          toast(`Could not star the ${noun}. Try again.`, 'error');
+          toast(`Could not like the ${noun}. Try again.`, 'error');
         }
       },
     });

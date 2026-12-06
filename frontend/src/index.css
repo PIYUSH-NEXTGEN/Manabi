@@ -920,6 +920,65 @@ body {
   animation: card-enter 240ms var(--ease-snap) both;
 }
 
+/* Like feedback: the heart squishes and springs back while a ring bursts out
+   from it, so a click feels acknowledged even before the request settles. */
+.like-heart {
+  position: relative;
+}
+
+.like-heart-pop {
+  animation: like-heart-pop 420ms var(--ease-snap) both;
+}
+
+.like-heart-pop::after {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  border-radius: var(--radius-pill);
+  border: 1.5px solid var(--accent);
+  opacity: 0;
+  pointer-events: none;
+  animation: like-heart-ring 460ms ease-out both;
+}
+
+@keyframes like-heart-pop {
+  0% {
+    transform: scale(1);
+  }
+
+  25% {
+    transform: scale(0.68);
+  }
+
+  55% {
+    transform: scale(1.4) rotate(6deg);
+  }
+
+  80% {
+    transform: scale(0.94) rotate(-2deg);
+  }
+
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes like-heart-ring {
+  0% {
+    opacity: 0.55;
+    transform: scale(0.4);
+  }
+
+  70% {
+    opacity: 0.18;
+  }
+
+  100% {
+    opacity: 0;
+    transform: scale(1.7);
+  }
+}
+
 @keyframes stage-pulse {
   from {
     box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 45%, transparent);
@@ -1389,6 +1448,11 @@ body {
   }
 
   .marquee-track {
+    animation: none;
+  }
+
+  .like-heart-pop,
+  .like-heart-pop::after {
     animation: none;
   }
 

@@ -369,7 +369,7 @@ describe('ProjectDetailPage', () => {
       await screen.findByRole('heading', { name: 'crop-triage', level: 1 }),
     ).toBeInTheDocument();
     const loginLink = screen.getByRole('link', {
-      name: 'Log in to star this project',
+      name: 'Log in to like this project',
     });
     expect(loginLink).toHaveAttribute('href', '/api/auth/github/login');
   });
@@ -389,11 +389,11 @@ describe('ProjectDetailPage', () => {
     renderProject('/projects/1');
 
     await screen.findByRole('heading', { name: 'crop-triage', level: 1 });
-    await user.click(screen.getByRole('button', { name: 'Star this project' }));
+    await user.click(screen.getByRole('button', { name: 'Like this project' }));
 
     expect(
       await screen.findByRole('status'),
-    ).toHaveTextContent('Starred. Thanks for the signal.');
+    ).toHaveTextContent('Liked. Thanks for the signal.');
     expect(starCalls).toBe(1);
   });
 
@@ -417,7 +417,7 @@ describe('ProjectDetailPage', () => {
     renderProject('/projects/1');
 
     await screen.findByRole('heading', { name: 'crop-triage', level: 1 });
-    const button = screen.getByRole('button', { name: 'Un-star this project' });
+    const button = screen.getByRole('button', { name: 'Unlike this project' });
     expect(button).toHaveAttribute('aria-pressed', 'true');
 
     await user.click(button);
