@@ -109,7 +109,7 @@ export function MascotArcade({ className }: { className?: string }) {
           <DialogPrimitive.Overlay className="fixed inset-0 z-40 bg-ink/35" />
           <DialogPrimitive.Content
             aria-describedby={undefined}
-            className="fixed left-1/2 top-1/2 z-50 w-[min(680px,94vw)] -translate-x-1/2 -translate-y-1/2 rounded-xl border border-line bg-sheet p-5 shadow-lift sm:p-6"
+            className="fixed left-1/2 top-1/2 z-50 max-h-[94vh] w-[min(960px,96vw)] -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-xl border border-line bg-sheet p-5 shadow-lift sm:p-6"
           >
             <div className="mb-4 flex items-start justify-between gap-4 border-b border-line pb-3.5">
               <DialogPrimitive.Title className="font-display text-[1.0625rem] leading-snug text-ink">
@@ -127,7 +127,7 @@ export function MascotArcade({ className }: { className?: string }) {
             </div>
             <SpaceShooter />
             <p className="mt-3 text-body leading-relaxed text-ink-soft">
-              Close whenever. Your score resets next time.
+              Close whenever. Your best score is saved.
             </p>
           </DialogPrimitive.Content>
         </DialogPrimitive.Portal>
