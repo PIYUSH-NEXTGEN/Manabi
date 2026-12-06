@@ -1,4 +1,9 @@
-import { useState, type PointerEvent as ReactPointerEvent } from 'react';
+import {
+  useEffect,
+  useRef,
+  useState,
+  type PointerEvent as ReactPointerEvent,
+} from 'react';
 import * as DialogPrimitive from '@radix-ui/react-dialog';
 import { cx } from '@/lib/cx';
 import { Button } from '@/design/primitives';
@@ -13,13 +18,32 @@ import { Mascot } from './Mascot';
 export function MascotArcade({ className }: { className?: string }) {
   const [bubbleOpen, setBubbleOpen] = useState(false);
   const [playing, setPlaying] = useState(false);
+  const closeTimer = useRef<number | null>(null);
 
-  function showBubble(event: ReactPointerEvent<HTMLDivElement>) {
-    if (event.pointerType === 'mouse') setBubbleOpen(true);
+  function cancelClose() {
+    if (closeTimer.current !== null) {
+      window.clearTimeout(closeTimer.current);
+      closeTimer.current = null;
+    }
   }
 
+  useEffect(() => cancelClose, []);
+
+  function showBubble(event: ReactPointerEvent<HTMLDivElement>) {
+    if (event.pointerType !== 'mouse') return;
+    cancelClose();
+    setBubbleOpen(true);
+  }
+
+  // A short grace period rather than an instant close: reaching for the bubble
+  // should not make it vanish mid-reach.
   function hideBubble(event: ReactPointerEvent<HTMLDivElement>) {
-    if (event.pointerType === 'mouse' && !playing) setBubbleOpen(false);
+    if (event.pointerType !== 'mouse' || playing) return;
+    cancelClose();
+    closeTimer.current = window.setTimeout(() => {
+      closeTimer.current = null;
+      setBubbleOpen(false);
+    }, 260);
   }
 
   return (
@@ -43,27 +67,39 @@ export function MascotArcade({ className }: { className?: string }) {
         </button>
 
         {bubbleOpen && !playing ? (
-          <div
-            role="status"
-            className="absolute right-full top-1/2 z-20 mr-3 w-[min(15rem,60vw)] -translate-y-1/2 rounded-card border border-line bg-sheet p-3 shadow-lift"
-          >
-            <p className="text-body font-semibold text-ink">Wanna play a game?</p>
-            <div className="mt-2.5 flex items-center gap-2">
-              <Button size="small" onClick={() => setPlaying(true)}>
-                Yes
-              </Button>
-              <button
-                type="button"
-                onClick={() => setBubbleOpen(false)}
-                className="font-mono text-label font-bold uppercase tracking-widest text-muted hover:text-ink"
-              >
-                Not now
-              </button>
+          // The padding bridges the visual gap to the mascot, so the pointer
+          // stays inside this group on its way to the buttons.
+          <div className="absolute right-full top-1/2 z-20 -translate-y-1/2 pr-3">
+            <div
+              role="status"
+              className="relative w-[min(15rem,60vw)] rounded-card border border-line bg-sheet p-3 shadow-lift"
+            >
+              <p className="text-body font-semibold text-ink">
+                Wanna play a game?
+              </p>
+              <div className="mt-2.5 flex items-center gap-2">
+                <Button
+                  size="small"
+                  onClick={() => {
+                    cancelClose();
+                    setPlaying(true);
+                  }}
+                >
+                  Yes
+                </Button>
+                <button
+                  type="button"
+                  onClick={() => setBubbleOpen(false)}
+                  className="font-mono text-label font-bold uppercase tracking-widest text-muted hover:text-ink"
+                >
+                  Not now
+                </button>
+              </div>
+              <span
+                aria-hidden
+                className="absolute left-full top-1/2 size-2.5 -translate-x-1/2 -translate-y-1/2 rotate-45 border-r border-t border-line bg-sheet"
+              />
             </div>
-            <span
-              aria-hidden
-              className="absolute left-full top-1/2 size-2.5 -translate-x-1/2 -translate-y-1/2 rotate-45 border-r border-t border-line bg-sheet"
-            />
           </div>
         ) : null}
       </div>
