@@ -4,7 +4,6 @@ import { MotionConfig } from 'motion/react';
 import { Nav } from './Nav';
 import { Footer } from './Footer';
 import { ConsentBanner } from '@/components/analytics/ConsentBanner';
-import { V2Announcement } from '@/components/announcement/V2Announcement';
 import { MascotArcade } from '@/components/mascot';
 import { clearDiscoverSeeds } from '@/lib/discoverSeed';
 import { usePresence } from '@/hooks/usePresence';
@@ -47,12 +46,6 @@ export function AppLayout() {
           ) : null}
         </div>
         <ConsentBanner />
-        <V2Announcement
-          autoOpen={
-            import.meta.env.MODE !== 'test' &&
-            import.meta.env.MODE !== 'smoke'
-          }
-        />
         <Suspense fallback={null}>
           <ChatWidget />
         </Suspense>

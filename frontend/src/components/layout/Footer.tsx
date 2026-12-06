@@ -1,7 +1,6 @@
 import { Link } from 'react-router-dom';
 import { Heart } from 'lucide-react';
 import { Logo } from './Logo';
-import { openV2Announcement } from '@/components/announcement/V2Announcement';
 import { GithubMark } from '@/components/icons/GithubMark';
 import { XMark } from '@/components/icons/XMark';
 import { X_URL } from '@/lib/socials';
@@ -39,7 +38,6 @@ const FOOTER_COLUMNS: FooterColumn[] = [
       { label: 'FAQ', to: '/faq' },
       { label: 'Sponsors', to: '/sponsors' },
       { label: 'Contact', to: '/contact' },
-      { label: "What's coming in v2", onClick: openV2Announcement },
     ],
   },
   {
