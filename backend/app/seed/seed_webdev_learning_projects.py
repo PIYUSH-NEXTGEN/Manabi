@@ -20,6 +20,7 @@ from app.seed.seed_webdev_projects import (
     SHARED_BASES,
 )
 from app.seed.webdev_learning_details import (
+    BUILD_GUIDES,
     DIFFICULTIES,
     LEARNING_CONCEPTS,
     LEARNING_ONLY,
@@ -86,7 +87,10 @@ def _base_problem(number: int) -> dict:
         or _HACKATHON_BY_TITLE.get(title)
         or _SHARED_BASE_BY_TITLE[title]
     )
-    return deepcopy(problem)
+    problem = deepcopy(problem)
+    if number in BUILD_GUIDES:
+        problem["build_guide"] = deepcopy(BUILD_GUIDES[number])
+    return problem
 
 
 def _compose(number: int) -> dict:

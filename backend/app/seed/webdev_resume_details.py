@@ -1059,76 +1059,6 @@ DETAILS = {
         ],
     },
 
-    "manabi-web-resume-017": {
-        "description": (
-            "The complete simulator builds a contact network of households, "
-            "schools and workplaces, runs infection states over daily steps and "
-            "adds vaccination, masking and school-closure interventions. The user "
-            "can pause, step and change parameters mid-run while charts show "
-            "infections, hospital demand and the reproduction number.\n\n"
-            "Finish with a classic SIR comparison, an uncertainty view, a fit to "
-            "a small case-count dataset and a visible assumptions panel. The demo "
-            "should show two runs with the same starting conditions but different "
-            "network structure, then explain why the peak changed."
-        ),
-        "target_roles": [
-            {"role": "Frontend engineer", "how_it_helps": "You built a responsive simulation UI with charts, controls and long-running state."},
-            {"role": "Data / scientific software engineer", "how_it_helps": "Network modelling, fitting and uncertainty display are directly relevant."},
-            {"role": "Full-stack engineer", "how_it_helps": "The project combines simulation logic, data fitting and a complete interface."},
-        ],
-        "build_guide": [
-            {
-                "title": "Define the network and disease model",
-                "summary": "The network is the intervention surface; the disease model is the time step.",
-                "steps": [
-                    "Define person, contact edge, setting, infection state and daily event records.",
-                    "Generate a synthetic population with households, schools and workplaces, and document the contact assumptions.",
-                    "Choose states such as susceptible, exposed, infectious, hospitalized, recovered and deceased.",
-                    "Write the transition rules and parameters in one module with units and defaults.",
-                ],
-            },
-            {
-                "title": "Build the simulation loop",
-                "summary": "Move the model into a worker before adding any UI complexity.",
-                "steps": [
-                    "Implement a daily step that updates states from contacts, recovery and intervention effects.",
-                    "Add a seeded random generator so runs are reproducible.",
-                    "Run the loop in a Web Worker and stream daily summaries to the UI.",
-                    "Support pause, step, reset and parameter changes without rebuilding the page.",
-                ],
-            },
-            {
-                "title": "Add interventions and comparison",
-                "summary": "Interventions should change explicit parameters, not hidden constants.",
-                "steps": [
-                    "Add vaccination coverage and timing, masking effectiveness and school-closure windows.",
-                    "Show every active intervention and its parameter values beside the charts.",
-                    "Implement a classic SIR run with the same population size for comparison.",
-                    "Let the user clone a run and change one assumption to see the difference.",
-                ],
-            },
-            {
-                "title": "Fit a small real dataset",
-                "summary": "A model that cannot meet data is only a toy animation.",
-                "steps": [
-                    "Load a small public case-count series and align its dates with simulation days.",
-                    "Fit one or two parameters with a simple grid or least-squares search and show the fit quality.",
-                    "Display uncertainty by running several parameter sets and shading the outcome range.",
-                    "Label the result as an educational model, not a forecast.",
-                ],
-            },
-            {
-                "title": "Validate assumptions and demo the trade-offs",
-                "summary": "The resume story is honest modelling, including what the model cannot say.",
-                "steps": [
-                    "Add tests for deterministic runs with a fixed seed and for intervention parameter changes.",
-                    "Check that the SIR comparison and network run use consistent population and time units.",
-                    "Document the contact assumptions, fitting limits and uncertainty method in the README.",
-                    "Record a demo that compares two networks and explains the peak difference.",
-                ],
-            },
-        ],
-    },
     "manabi-web-resume-018": {
         "description": (
             "The complete lab draws a one-dimensional potential barrier or well, "
@@ -1344,25 +1274,10 @@ DETAILS = {
     },
     "manabi-web-resume-017": {
         "description": (
-            "The complete platform turns the simulation into a saved, shareable "
-            "experiment. Users build a custom population, choose SIR or SEIR, "
-            "combine interventions with separate timing and effectiveness, and "
-            "pause, step or change parameters mid-run without losing the run. A "
-            "comparison view puts several scenarios beside each other and reports "
-            "peak infections, total infections, recovery rates and outbreak "
-            "duration.\n\n"
-            "Keep the simulation engine in its own module and run it in a Web "
-            "Worker so long simulations never block the interface. Add a seeded "
-            "random generator so runs can be reproduced, then use repeated runs "
-            "with different seeds to show an outcome range instead of a single "
-            "line. Import a small public case-count dataset, fit one or two "
-            "parameters, and display observed data beside the simulated curve "
-            "with the fitting method and dataset limits stated in the UI.\n\n"
-            "Finish with accounts, saved configurations, experiment history, "
-            "public share links and downloadable reports. The best demo builds a "
-            "population, runs a baseline and one intervention, compares the "
-            "curves, changes a parameter mid-run, saves the experiment and opens "
-            "the share link."
+            "The goal is to make epidemic models easier to explore while showing "
+            "the assumptions and uncertainty behind every simulation. This is an "
+            "educational simulation tool, not a medical decision system or an "
+            "outbreak forecasting service."
         ),
         "target_roles": [
             {"role": "Full-stack Engineer", "how_it_helps": "Developed user accounts, experiment management, simulation APIs, and persistent result storage. Connected a browser-based simulation engine with backend services and a relational database."},
@@ -1371,93 +1286,67 @@ DETAILS = {
         ],
         "build_guide": [
             {
-                "title": "Define the population and disease models",
-                "summary": "Start with the simulation logic before building the dashboard.",
-                "steps": [
-                    "Define the core entities: individual, contact edge, household, school, workplace, infection state, and simulation event.",
-                    "Build a synthetic population generator that creates individuals and connects them through different social settings.",
-                    "Define infection states such as susceptible, exposed, infectious, and recovered. Add hospitalization or death only if the model needs them.",
-                    "Implement a classic SIR model and an SEIR model with clearly defined transition rules.",
-                    "Define disease parameters such as transmission probability, incubation period, infectious duration, and initial infected population.",
-                    "Document the assumptions behind contact frequency, population distribution, and disease transmission.",
-                ],
-            },
-            {
                 "title": "Build the simulation engine",
-                "summary": "The simulation engine should be independent of the frontend.",
+                "summary": "Start with a reproducible model and a synthetic contact network before adding UI.",
                 "steps": [
-                    "Implement daily simulation steps that evaluate contacts and update infection states.",
-                    "Calculate transmission probabilities using the contact structure and configured disease parameters.",
-                    "Add a seeded random number generator so experiments can be reproduced.",
-                    "Implement vaccination, masking, and school closure as configurable interventions rather than hardcoded conditions.",
-                    "Move the simulation engine into a Web Worker and send progress updates to the main application.",
-                    "Add pause, resume, reset, and single-step execution controls.",
-                    "Allow parameter changes during execution, with a clear distinction between parameters that can change immediately and those requiring a new simulation run.",
+                    "Generate synthetic populations and contact networks.",
+                    "Implement SIR and SEIR models with configurable disease parameters.",
+                    "Add daily infection-state transitions and seeded randomness.",
+                    "Implement vaccination, masking, and school closure interventions.",
                 ],
             },
             {
-                "title": "Build the interactive dashboard",
-                "summary": "Turn the simulation engine into something users can understand and control.",
+                "title": "Develop the interactive dashboard",
+                "summary": "Turn the engine into something users can configure, run and understand.",
                 "steps": [
-                    "Create a dashboard where users can configure population size, disease parameters, and initial infection count.",
-                    "Add controls for starting, pausing, resuming, and resetting simulations.",
-                    "Display the number of susceptible, exposed, infectious, and recovered individuals over time.",
-                    "Build interactive epidemic curves showing daily infections and cumulative cases.",
-                    "Add a contact-network visualization that highlights infected individuals and transmission connections.",
-                    "Display active interventions and their configuration alongside the simulation.",
-                    "Handle loading states, simulation errors, invalid parameters, and large population limits.",
+                    "Build controls for configuring populations and disease parameters.",
+                    "Add start, pause, resume, reset, and single-step controls.",
+                    "Display susceptible, exposed, infected, and recovered populations.",
+                    "Create interactive charts for daily and cumulative infections.",
+                    "Visualize contact networks and infection transmission.",
                 ],
             },
             {
-                "title": "Add intervention experiments and scenario comparison",
-                "summary": "This phase makes the platform useful for exploring different strategies.",
+                "title": "Add experiments and comparisons",
+                "summary": "Make it easy to test scenarios and see how assumptions change the outcome.",
                 "steps": [
-                    "Allow users to enable and configure vaccination, masking, and school closure.",
-                    "Support intervention timing, coverage, and effectiveness as separate parameters.",
-                    "Create a baseline simulation without interventions.",
-                    "Allow users to duplicate an experiment and modify selected parameters.",
-                    "Compare multiple scenarios using peak infections, total infections, outbreak duration, and other model metrics.",
-                    "Run repeated simulations with different random seeds and visualize the range of outcomes.",
-                    "Ensure comparisons use consistent initial conditions and clearly display any differences in assumptions.",
+                    "Allow users to create baseline and intervention scenarios.",
+                    "Configure intervention timing, coverage, and effectiveness.",
+                    "Compare multiple simulations using epidemiological metrics.",
+                    "Run repeated simulations with different random seeds.",
+                    "Display outcome ranges to demonstrate uncertainty.",
                 ],
             },
             {
-                "title": "Add real-world data and model fitting",
-                "summary": "Connect the simulation to actual case-count datasets without presenting the results as reliable forecasts.",
+                "title": "Integrate real-world data",
+                "summary": "Connect the simulation to real case counts without presenting it as a forecast.",
                 "steps": [
-                    "Allow users to import a small public case-count dataset in CSV format.",
-                    "Validate the uploaded data, including date formats, missing values, and duplicate records.",
-                    "Align observed case counts with simulation timelines.",
-                    "Implement a basic parameter-fitting method, such as grid search or least-squares optimization, to find parameters that produce a closer fit.",
-                    "Display observed case counts alongside simulated curves.",
-                    "Run multiple parameter combinations to demonstrate how different assumptions can produce similar-looking curves.",
-                    "Clearly document the fitting method, uncertainty, dataset limitations, and educational scope of the model.",
+                    "Support importing public case-count datasets through CSV.",
+                    "Validate dates, missing values, and duplicate records.",
+                    "Compare observed case counts against simulated curves.",
+                    "Add basic parameter fitting and document its limitations.",
                 ],
             },
             {
-                "title": "Add accounts and experiment management",
-                "summary": "This phase gives the project its full-stack functionality.",
+                "title": "Build backend and experiment management",
+                "summary": "Add persistence, accounts and sharing so experiments survive a page reload.",
                 "steps": [
-                    "Implement user registration, login, and protected dashboard routes.",
-                    "Design database tables for users, experiments, simulation configurations, results, and imported dataset metadata.",
-                    "Allow users to save, rename, duplicate, and delete experiments.",
-                    "Store simulation configurations and result summaries so users can revisit previous work.",
-                    "Add public sharing links for selected experiments, with appropriate access controls.",
-                    "Build an experiment history page with filters and sorting.",
-                    "Add downloadable experiment reports containing charts, parameters, and model assumptions.",
+                    "Develop FastAPI endpoints for simulation configurations and experiment management.",
+                    "Add user authentication and protected dashboards.",
+                    "Use PostgreSQL to store accounts, configurations, and result summaries.",
+                    "Implement save, edit, duplicate, and delete functionality.",
+                    "Add public experiment links and downloadable reports.",
                 ],
             },
             {
-                "title": "Testing, validation, and deployment",
-                "summary": "Finish by making the platform reliable and easy to evaluate.",
+                "title": "Testing and deployment",
+                "summary": "Finish with evidence that the model is reproducible and the app stays responsive.",
                 "steps": [
-                    "Test disease-state transitions, transmission probabilities, and intervention effects.",
-                    "Verify that fixed seeds produce reproducible simulation results.",
-                    "Test simulation performance with different population sizes and network structures.",
-                    "Check that long-running simulations do not freeze the frontend.",
-                    "Validate API inputs, uploaded datasets, and access permissions.",
-                    "Document model assumptions, known limitations, API endpoints, and setup instructions.",
-                    "Deploy the frontend and backend, configure persistent storage, and provide sample experiments for reviewers.",
+                    "Test disease transitions, transmission rules, and intervention effects.",
+                    "Verify reproducibility using fixed random seeds.",
+                    "Benchmark simulations with different population sizes.",
+                    "Ensure long-running simulations do not block the frontend.",
+                    "Deploy the application and provide sample experiments.",
                 ],
             },
         ],

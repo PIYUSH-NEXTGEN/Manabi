@@ -1729,29 +1729,18 @@ ALL_PROBLEMS = [
         source_id="manabi-web-resume-017",
         title="EpidemicLab – Interactive Disease Spread Simulator",
         summary=(
-            "An interactive platform to simulate disease outbreaks, experiment "
-            "with public-health interventions, and compare how different contact "
-            "networks affect the spread of an infection.\n\n"
-            "Disease outbreaks don't spread uniformly through a population. "
-            "People interact through households, schools, workplaces, and other "
-            "social settings. These connections influence how quickly an "
-            "infection spreads and how effective different interventions can "
-            "be.\n\n"
-            "Build an interactive epidemic simulation platform that allows users "
-            "to create synthetic populations, model disease transmission, and "
-            "experiment with interventions such as vaccination, masking, and "
-            "temporary school closures.\n\n"
-            "Users should be able to configure disease parameters, run "
-            "simulations, pause or modify experiments, and compare multiple "
-            "scenarios against a traditional SIR model. The platform should "
-            "visualize infection trends, peak cases, recovery rates, and other "
-            "important metrics through interactive charts.\n\n"
-            "Users should also be able to save experiments, revisit previous "
-            "simulations, and share their results with others. The platform "
-            "should make its assumptions, model limitations, and uncertainty "
-            "visible. It is an educational and research-oriented simulation "
-            "tool, not a medical decision system or an outbreak forecasting "
-            "service."
+            "Build a full-stack platform that lets users simulate disease "
+            "outbreaks, experiment with public-health interventions, and compare "
+            "how infections spread through different population structures.\n\n"
+            "Users can generate synthetic populations with households, schools, "
+            "and workplaces, configure disease parameters, and run simulations "
+            "using SIR and SEIR models. They can experiment with vaccination, "
+            "masking, isolation, and school closures to understand how different "
+            "interventions affect the spread of an infection.\n\n"
+            "The platform should provide interactive charts showing infection "
+            "trends, peak cases, recoveries, and outbreak duration. Users can "
+            "pause simulations, modify parameters, compare multiple scenarios, "
+            "and save their experiments to revisit or share later."
         ),
         who_affected=(
             "Students and researchers experimenting with epidemic models, "
@@ -1771,30 +1760,25 @@ ALL_PROBLEMS = [
         difficulty="advanced",
         est_hours=120,
         tech_tags=[
-            "typescript",
             "react",
-            "tailwind-css",
-            "web-workers",
-            "graphology",
-            "cytoscape-js",
-            "recharts",
+            "typescript",
+            "python",
             "fastapi",
             "postgresql",
             "numpy",
-            "pandas",
-            "scipy",
+            "networkx",
+            "web-workers",
+            "recharts",
             "pytest",
-            "vitest",
         ],
-        datasets=[{"name": "Synthetic contact networks and public case-count samples", "url": None}],
+        datasets=[{"name": "Synthetic contact networks and public case-count datasets", "url": None}],
         approaches=[
-            "Define the core entities, generate a synthetic population with households, schools and workplaces, and document the contact assumptions.",
-            "Implement a seeded daily simulation engine with SIR and SEIR states, and run it in a Web Worker so the interface stays responsive.",
-            "Build an interactive dashboard for population and disease parameters, simulation controls, epidemic curves and contact-network visualization.",
-            "Add configurable vaccination, masking and school closure, then compare scenarios against a baseline and a classic SIR run.",
-            "Import public case-count data, validate it, align it with simulation days and add a basic parameter-fitting view with uncertainty.",
-            "Add accounts, saved experiments, history and public share links backed by relational storage for configurations and result summaries.",
-            "Test state transitions, reproducibility and performance, then deploy with sample experiments and documented assumptions.",
+            "Generate synthetic populations and contact networks, then implement SIR and SEIR models with configurable disease parameters.",
+            "Add daily infection-state transitions, seeded randomness and configurable vaccination, masking and school closure interventions.",
+            "Build an interactive dashboard with simulation controls, state charts, epidemic curves and a contact-network view.",
+            "Add baseline and intervention experiments, scenario comparison and repeated runs that show outcome ranges.",
+            "Import and validate public case-count data, compare it with simulated curves and add basic parameter fitting with documented limits.",
+            "Add FastAPI endpoints, PostgreSQL persistence, accounts, saved experiments, public links and downloadable reports, then test and deploy.",
         ],
         source_name="MANABI Curated",
         source_note="Curated web development resume project idea.",
@@ -1805,32 +1789,28 @@ ALL_PROBLEMS = [
             "scope_levels": [
                 {
                     "level": "Good enough (MVP)",
-                    "text": "A user can configure a population, run an epidemic simulation, and compare the results of different interventions.",
+                    "text": "Build a working simulator where users can configure a population, run disease models, and compare intervention scenarios.",
                     "checks": [
-                        "Generate synthetic populations containing households, schools, and workplaces.",
-                        "Model disease transmission using a contact network rather than a single mixed population.",
-                        "Implement infection states such as susceptible, exposed, infectious, and recovered.",
-                        "Allow users to configure transmission probability, incubation period, recovery time, and initial infected population.",
-                        "Run simulations with daily updates and display the results through epidemic curves.",
-                        "Add vaccination, masking, and school closure as configurable interventions.",
-                        "Include a classic SIR model for comparison.",
-                        "Display model assumptions and clearly state that results are simulations, not forecasts.",
+                        "Generate synthetic populations with household, school, and workplace contact networks.",
+                        "Implement SIR and SEIR disease transmission models.",
+                        "Configure transmission rates, incubation periods, recovery times, and initial infections.",
+                        "Add vaccination, masking, and school closure interventions.",
+                        "Display infection trends and recovery rates through interactive charts.",
+                        "Compare simulations with and without interventions.",
                     ],
                 },
                 {
                     "level": "Impressive",
-                    "text": "Build a complete platform where users can create, save, compare, and share simulation experiments.",
+                    "text": "Turn the simulator into a complete platform for creating and sharing experiments.",
                     "checks": [
-                        "Custom population builder: Configure population size, household distribution, school sizes, workplace sizes, and contact patterns.",
-                        "Multiple disease models: Support SIR and SEIR models with configurable parameters.",
-                        "Advanced interventions: Combine vaccination, masking, school closures, and isolation with configurable effectiveness and timing.",
-                        "Live simulation controls: Pause, resume, step through individual days, reset, and modify parameters during execution.",
-                        "Scenario comparison: Run multiple experiments side by side and compare peak infections, total infections, recovery rates, and outbreak duration.",
-                        "Network visualization: Display the contact graph and highlight infection transmission paths.",
-                        "Data fitting: Import a public case-count dataset and compare observed data against simulated results.",
-                        "Uncertainty analysis: Run simulations with different random seeds and parameter values to show a range of possible outcomes.",
-                        "User accounts and saved experiments: Store configurations, simulation results, and experiment history.",
-                        "Shareable reports: Generate a public link or downloadable report containing the configuration, charts, and results of an experiment.",
+                        "Live controls: Pause, resume, reset, and modify simulation parameters while running.",
+                        "Network visualization: Show contact connections and how infections spread through them.",
+                        "Scenario comparison: Compare multiple experiments using peak infections, total cases, and outbreak duration.",
+                        "Uncertainty analysis: Run simulations with different random seeds and display outcome ranges.",
+                        "Real-world data: Import public case-count datasets and compare observed trends with simulated results.",
+                        "Performance: Use Web Workers to run large simulations without freezing the interface.",
+                        "Experiment management: Add accounts, saved configurations, simulation history, and experiment duplication.",
+                        "Reports and sharing: Generate downloadable reports and public links to share simulation results.",
                     ],
                 },
             ],
@@ -1841,28 +1821,24 @@ ALL_PROBLEMS = [
             ],
             "resume_bullets": [
                 {
-                    "bullet": "Developed a network-based epidemic simulator supporting {N} population settings and disease transmission models.",
-                    "example": "Developed a network-based epidemic simulator with household, school, and workplace contact structures using SIR and SEIR models.",
+                    "bullet": "Developed a full-stack epidemic simulation platform supporting SIR and SEIR models across household, school, and workplace contact networks.",
+                    "example": "Developed a full-stack epidemic simulation platform supporting SIR and SEIR models across 3 contact-network types, with configurable disease parameters and a seeded simulation engine.",
                 },
                 {
-                    "bullet": "Implemented {N} configurable interventions and compared their effects against baseline simulations.",
-                    "example": "Implemented vaccination, masking, and school closure scenarios with configurable coverage, effectiveness, and intervention timing.",
+                    "bullet": "Implemented vaccination, masking, and school closure interventions with configurable effectiveness and timing.",
+                    "example": "Implemented vaccination, masking, and school closure interventions with configurable coverage, effectiveness, and start/end timing, then compared each against a baseline run.",
                 },
                 {
-                    "bullet": "Optimized simulation execution using Web Workers, processing {N} simulated individuals without blocking the frontend.",
-                    "example": "Moved simulation execution to Web Workers, allowing interactive controls and chart updates during large simulation runs.",
+                    "bullet": "Used Web Workers and seeded random simulations to support responsive execution and reproducible experiments.",
+                    "example": "Moved the simulation loop into a Web Worker and added seeded randomness, keeping the UI responsive while runs of 100,000+ agents stayed reproducible.",
                 },
                 {
-                    "bullet": "Built a scenario comparison dashboard displaying {N} epidemiological metrics across multiple experiments.",
-                    "example": "Built a comparison dashboard displaying peak infections, cumulative cases, recovery trends, and outbreak duration across simulation scenarios.",
+                    "bullet": "Built an experiment comparison dashboard displaying peak infections, cumulative cases, recovery trends, and outbreak duration.",
+                    "example": "Built an experiment comparison dashboard that charts peak infections, cumulative cases, recovery trends, and outbreak duration across saved scenarios.",
                 },
                 {
-                    "bullet": "Implemented persistent experiment management with {N} saved simulations and shareable result reports.",
-                    "example": "Developed experiment management APIs and PostgreSQL storage for simulation configurations, results, and historical comparisons.",
-                },
-                {
-                    "bullet": "Added uncertainty analysis using {N} repeated simulation runs and compared model output against public case-count datasets.",
-                    "example": "Implemented repeated stochastic simulations with fixed and variable random seeds to visualize outcome ranges and model uncertainty.",
+                    "bullet": "Developed REST APIs and PostgreSQL-backed experiment management for saving, comparing, and sharing simulation results.",
+                    "example": "Developed FastAPI endpoints and PostgreSQL-backed experiment management for saving, duplicating, comparing, and sharing simulation configurations and result summaries.",
                 },
             ],
             "interview_points": [

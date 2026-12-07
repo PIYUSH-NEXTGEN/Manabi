@@ -61,6 +61,11 @@ def test_webdev_learning_pack_matches_schema():
             for phase in problem["build_guide"]:
                 schemas.BuildGuidePhase.model_validate(phase)
                 assert 4 <= len(phase["steps"]) <= 6
+        elif problem["title"] == "PII Scrubber for AI Prompts":
+            assert len(problem["build_guide"]) == 5
+            for phase in problem["build_guide"]:
+                schemas.BuildGuidePhase.model_validate(phase)
+                assert 4 <= len(phase["steps"]) <= 5
         else:
             assert len(problem["build_guide"]) == 5
             for phase in problem["build_guide"]:

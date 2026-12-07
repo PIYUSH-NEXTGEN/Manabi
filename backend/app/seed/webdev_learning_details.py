@@ -1446,3 +1446,98 @@ TITLES = {
     40: "Color-Blindness Simulator",
     41: "ASCII Art Camera",
 }
+
+BUILD_GUIDES = {
+    31: [
+        {
+            "title": "Define the population and disease models",
+            "summary": "Start with the simulation logic before building the dashboard.",
+            "steps": [
+                "Define the core entities: individual, contact edge, household, school, workplace, infection state, and simulation event.",
+                "Build a synthetic population generator that creates individuals and connects them through different social settings.",
+                "Define infection states such as susceptible, exposed, infectious, and recovered. Add hospitalization or death only if the model needs them.",
+                "Implement a classic SIR model and an SEIR model with clearly defined transition rules.",
+                "Define disease parameters such as transmission probability, incubation period, infectious duration, and initial infected population.",
+                "Document the assumptions behind contact frequency, population distribution, and disease transmission.",
+            ],
+        },
+        {
+            "title": "Build the simulation engine",
+            "summary": "The simulation engine should be independent of the frontend.",
+            "steps": [
+                "Implement daily simulation steps that evaluate contacts and update infection states.",
+                "Calculate transmission probabilities using the contact structure and configured disease parameters.",
+                "Add a seeded random number generator so experiments can be reproduced.",
+                "Implement vaccination, masking, and school closure as configurable interventions rather than hardcoded conditions.",
+                "Move the simulation engine into a Web Worker and send progress updates to the main application.",
+                "Add pause, resume, reset, and single-step execution controls.",
+                "Allow parameter changes during execution, with a clear distinction between parameters that can change immediately and those requiring a new simulation run.",
+            ],
+        },
+        {
+            "title": "Build the interactive dashboard",
+            "summary": "Turn the simulation engine into something users can understand and control.",
+            "steps": [
+                "Create a dashboard where users can configure population size, disease parameters, and initial infection count.",
+                "Add controls for starting, pausing, resuming, and resetting simulations.",
+                "Display the number of susceptible, exposed, infectious, and recovered individuals over time.",
+                "Build interactive epidemic curves showing daily infections and cumulative cases.",
+                "Add a contact-network visualization that highlights infected individuals and transmission connections.",
+                "Display active interventions and their configuration alongside the simulation.",
+                "Handle loading states, simulation errors, invalid parameters, and large population limits.",
+            ],
+        },
+        {
+            "title": "Add intervention experiments and scenario comparison",
+            "summary": "This phase makes the platform useful for exploring different strategies.",
+            "steps": [
+                "Allow users to enable and configure vaccination, masking, and school closure.",
+                "Support intervention timing, coverage, and effectiveness as separate parameters.",
+                "Create a baseline simulation without interventions.",
+                "Allow users to duplicate an experiment and modify selected parameters.",
+                "Compare multiple scenarios using peak infections, total infections, outbreak duration, and other model metrics.",
+                "Run repeated simulations with different random seeds and visualize the range of outcomes.",
+                "Ensure comparisons use consistent initial conditions and clearly display any differences in assumptions.",
+            ],
+        },
+        {
+            "title": "Add real-world data and model fitting",
+            "summary": "Connect the simulation to actual case-count datasets without presenting the results as reliable forecasts.",
+            "steps": [
+                "Allow users to import a small public case-count dataset in CSV format.",
+                "Validate the uploaded data, including date formats, missing values, and duplicate records.",
+                "Align observed case counts with simulation timelines.",
+                "Implement a basic parameter-fitting method, such as grid search or least-squares optimization, to find parameters that produce a closer fit.",
+                "Display observed case counts alongside simulated curves.",
+                "Run multiple parameter combinations to demonstrate how different assumptions can produce similar-looking curves.",
+                "Clearly document the fitting method, uncertainty, dataset limitations, and educational scope of the model.",
+            ],
+        },
+        {
+            "title": "Add accounts and experiment management",
+            "summary": "This phase gives the project its full-stack functionality.",
+            "steps": [
+                "Implement user registration, login, and protected dashboard routes.",
+                "Design database tables for users, experiments, simulation configurations, results, and imported dataset metadata.",
+                "Allow users to save, rename, duplicate, and delete experiments.",
+                "Store simulation configurations and result summaries so users can revisit previous work.",
+                "Add public sharing links for selected experiments, with appropriate access controls.",
+                "Build an experiment history page with filters and sorting.",
+                "Add downloadable experiment reports containing charts, parameters, and model assumptions.",
+            ],
+        },
+        {
+            "title": "Testing, validation, and deployment",
+            "summary": "Finish by making the platform reliable and easy to evaluate.",
+            "steps": [
+                "Test disease-state transitions, transmission probabilities, and intervention effects.",
+                "Verify that fixed seeds produce reproducible simulation results.",
+                "Test simulation performance with different population sizes and network structures.",
+                "Check that long-running simulations do not freeze the frontend.",
+                "Validate API inputs, uploaded datasets, and access permissions.",
+                "Document model assumptions, known limitations, API endpoints, and setup instructions.",
+                "Deploy the frontend and backend, configure persistent storage, and provide sample experiments for reviewers.",
+            ],
+        },
+    ],
+}
