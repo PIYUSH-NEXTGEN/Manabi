@@ -4,12 +4,13 @@ import { motion } from "motion/react";
 import { ArrowUpRight } from "lucide-react";
 import { cx } from "@/lib/cx";
 import { EASE_SNAP, slideUpReveal } from "@/design/motion";
-import { Button, buttonClasses, Tag } from "@/design/primitives";
+import { Button, buttonClasses } from "@/design/primitives";
 import { LoadErrorPanel, PageSkeleton } from "@/pages/detailStates";
 import { NotFoundPage } from "@/pages/NotFoundPage";
 import { ProjectProgressBadge } from "@/components/problems/ProjectProgressBadge";
 import { SubmitProjectDialog } from "@/components/problems/SubmitProjectDialog";
 import { SubmitProjectPanel } from "@/components/problems/SubmitProjectPanel";
+import { TechStackTag } from "@/components/problems/TechStackTag";
 import {
   EmptyState,
   GlowBorderCard,
@@ -452,6 +453,7 @@ function DetailView({ problemId }: { problemId: number }) {
     root
       .querySelectorAll<HTMLElement>("[data-glossary-term]")
       .forEach((term) => {
+        if (term.dataset.glossaryAlways === "true") return;
         const id = term.dataset.glossaryTerm;
         if (!id) return;
         if (seen.has(id)) {
@@ -489,6 +491,8 @@ function DetailView({ problemId }: { problemId: number }) {
   const isHackathon = data.goal === "hackathon";
   const isResume = data.goal === "resume";
   const isLearning = data.goal === "learning";
+  const techCategory =
+    data.field === "aiml" ? "AI & data" : "Web & code";
   const paragraphs = descriptionParagraphs(
     data.summary,
     data.who_affected,
@@ -676,9 +680,11 @@ function DetailView({ problemId }: { problemId: number }) {
                 {data.tech_tags.length > 0 ? (
                   <div className="mt-4 flex flex-wrap gap-1.5">
                     {data.tech_tags.map((tag) => (
-                      <Tag key={tag}>
-                        <GlossaryText text={tag} />
-                      </Tag>
+                      <TechStackTag
+                        key={tag}
+                        tag={tag}
+                        category={techCategory}
+                      />
                     ))}
                   </div>
                 ) : (
@@ -734,9 +740,11 @@ function DetailView({ problemId }: { problemId: number }) {
                   {data.tech_tags.length > 0 ? (
                     <div className="mt-4 flex flex-wrap gap-1.5">
                       {data.tech_tags.map((tag) => (
-                        <Tag key={tag}>
-                          <GlossaryText text={tag} />
-                        </Tag>
+                        <TechStackTag
+                          key={tag}
+                          tag={tag}
+                          category={techCategory}
+                        />
                       ))}
                     </div>
                   ) : (

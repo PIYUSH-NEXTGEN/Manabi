@@ -14,6 +14,7 @@ import type { GlossaryEntry } from "@/lib/glossary";
 interface GlossaryTermProps {
   entry: GlossaryEntry;
   children: ReactNode;
+  alwaysUnderline?: boolean;
 }
 
 interface Position {
@@ -26,7 +27,11 @@ const POPOVER_WIDTH = 300;
 const POPOVER_ESTIMATED_HEIGHT = 132;
 const EDGE = 12;
 
-export function GlossaryTerm({ entry, children }: GlossaryTermProps) {
+export function GlossaryTerm({
+  entry,
+  children,
+  alwaysUnderline = false,
+}: GlossaryTermProps) {
   const [open, setOpen] = useState(false);
   const [position, setPosition] = useState<Position | null>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -150,6 +155,7 @@ export function GlossaryTerm({ entry, children }: GlossaryTermProps) {
         ref={triggerRef}
         type="button"
         data-glossary-term={entry.id}
+        data-glossary-always={alwaysUnderline ? "true" : undefined}
         aria-describedby={open ? popoverId : undefined}
         aria-expanded={open}
         onClick={togglePinned}

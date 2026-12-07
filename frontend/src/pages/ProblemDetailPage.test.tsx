@@ -77,6 +77,19 @@ describe('ProblemDetailPage', () => {
     ).toBeInTheDocument();
   });
 
+  it('gives every tech stack tag a hover description', async () => {
+    const user = userEvent.setup();
+    renderDetail('/problems/1');
+
+    await screen.findByRole('heading', { level: 1 });
+
+    await user.hover(screen.getByRole('button', { name: 'python' }));
+
+    const tooltip = await screen.findByRole('tooltip');
+    expect(tooltip).toHaveTextContent('python');
+    expect(tooltip).toHaveTextContent(/general-purpose programming language/i);
+  });
+
   it('derives build-guide phases from approaches when there is no curated guide', async () => {
     const user = userEvent.setup();
     renderDetail('/problems/1');
