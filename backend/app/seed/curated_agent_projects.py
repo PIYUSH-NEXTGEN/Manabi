@@ -106,53 +106,56 @@ _DIFF_HOOK_GRAPH = [
 
 _PII_GRAPH = [
     {
-        "title": "Define what counts as PII",
-        "summary": "Format-aware replacement matters more than a long entity list.",
+        "title": "Define detection rules and data formats",
+        "summary": "Decide what information the platform should detect and how each format should be validated.",
         "steps": [
-            "List the field types you will handle: person names, phone numbers, PAN and Aadhaar-style numbers.",
-            "Write the exact pattern and checksum rule for each format, including spaces and separators.",
-            "Mark ambiguous matches as uncertain instead of guessing silently.",
-            "Create a synthetic test corpus with fake names and valid-looking numbers.",
+            "Define supported identifiers: names, phone numbers, PAN and Aadhaar-style numbers.",
+            "Create detection and validation rules for each identifier.",
+            "Handle spaces, separators and common formatting variations.",
+            "Prepare a synthetic dataset for testing.",
         ],
     },
     {
-        "title": "Detect and replace with same-format fakes",
-        "summary": "A fake value should be usable in the same sentence as the original.",
+        "title": "Build the detection and anonymization engine",
+        "summary": "Create the core Python service that identifies and replaces sensitive information.",
         "steps": [
-            "Replace a phone number with another number that keeps the country code and length.",
-            "Replace a PAN with a syntactically valid fake and an Aadhaar-style number with a fake that passes the checksum rule.",
-            "Replace names consistently so the same person keeps one fake name across the text.",
-            "Keep every replacement and its original in a local map keyed by a generated token.",
+            "Detect identifiers using regex and suitable NLP techniques.",
+            "Generate realistic fake values that preserve the original format.",
+            "Ensure repeated identifiers receive consistent replacements.",
+            "Maintain a temporary reverse mapping for restoring original values.",
         ],
     },
     {
-        "title": "Show the user the swap before sending",
-        "summary": "A preview is the difference between a tool and a leak.",
+        "title": "Develop the full-stack application",
+        "summary": "Build an interface that makes the anonymization process easy to understand and review.",
         "steps": [
-            "Highlight every detected span and let the user accept, edit or dismiss it.",
-            "Show the scrubbed text in a separate pane with a copy button.",
-            "Warn when a detected span is uncertain and require a decision before copying.",
-            "Provide a restore action that uses the local map to return the original text.",
+            "Create a text editor with highlighted sensitive information.",
+            "Display original and anonymized text side by side.",
+            "Allow users to accept, edit or reject individual replacements.",
+            "Add copy, export and restore actions.",
+            "Connect the frontend to the backend through REST APIs.",
         ],
     },
     {
-        "title": "Keep mapping and logs local",
-        "summary": "The reverse map is the sensitive part of this project.",
+        "title": "Implement security and privacy controls",
+        "summary": "Make sure sensitive information is handled carefully throughout the application.",
         "steps": [
-            "Keep the map in memory and clear it when the tab closes.",
-            "Disable analytics on the text area and never write the map to disk or logs.",
-            "Add a linter rule or test that fails if a log statement includes a raw identifier.",
-            "Explain in the UI what is kept in memory and what is sent to an AI tool.",
+            "Keep original text and reverse mappings out of persistent storage.",
+            "Never log raw identifiers or original user text.",
+            "Clear temporary mappings when the session ends.",
+            "Add automated tests that detect accidental data leakage.",
+            "Clearly explain what data stays local and what is sent to external services.",
         ],
     },
     {
-        "title": "Test formats and edge cases",
-        "summary": "False negatives leak; false positives make the tool unusable.",
+        "title": "Measure accuracy and improve detection",
+        "summary": "Evaluate how well the platform detects sensitive information.",
         "steps": [
-            "Test every format with spaces, dashes, brackets and mixed scripts.",
-            "Test a value repeated twice and confirm it maps to the same fake.",
-            "Test a lookalike number that must not be redacted and document the rule.",
-            "Publish a small benchmark showing detection accuracy on the synthetic corpus.",
+            "Test valid, invalid and ambiguous identifiers.",
+            "Measure precision, recall and false-positive rates.",
+            "Test repeated identifiers and different text formats.",
+            "Publish benchmark results using synthetic documents.",
+            "Add a dashboard to visualize detection performance.",
         ],
     },
 ]
@@ -351,18 +354,25 @@ WEB_RESUME_PROJECTS = [
         source_id="manabi-web-resume-022",
         title="PII Scrubber for AI Prompts",
         summary=(
-            "Build a web tool that replaces names, phone numbers, PAN and "
-            "Aadhaar-style numbers with fake values of the same format before "
-            "text is sent to an AI tool. Keep the reverse mapping local in memory, "
-            "show a preview of every replacement, and let the user restore the "
-            "original text.\n\n"
-            "Use only synthetic data while developing and never log real "
-            "identifiers. The tool should fail closed: if a field is uncertain, "
-            "show it to the user instead of quietly sending it."
+            "Build a full-stack tool that detects and replaces sensitive "
+            "information in text before it is shared with AI tools or external "
+            "services. Users can paste text, review detected personal information "
+            "such as names, phone numbers, PAN and Aadhaar-style numbers, and "
+            "replace them with realistic fake values while preserving the "
+            "original format.\n\n"
+            "The platform should provide a side-by-side preview of the original "
+            "and anonymized text, allow users to review or reject individual "
+            "replacements, and restore the original text when needed. Repeated "
+            "identifiers should always map to the same fake value within a "
+            "document.\n\n"
+            "Build a secure backend for detection rules, anonymization APIs and "
+            "benchmark results, while keeping original text and reverse mappings "
+            "out of persistent storage. Uncertain matches must be flagged for "
+            "manual review rather than silently ignored."
         ),
         who_affected=(
-            "Support teams, analysts and anyone who wants help from an AI tool "
-            "without pasting customer identifiers into it."
+            "Support teams, analysts and developers who work with customer data "
+            "and want to use AI tools without exposing sensitive information."
         ),
         why_matters=(
             "Sensitive identifiers are easy to paste by accident. A format-aware "
@@ -371,15 +381,18 @@ WEB_RESUME_PROJECTS = [
         ),
         field="web-dev",
         domain="cybersecurity",
-        difficulty="intermediate",
-        est_hours=30,
+        difficulty="advanced",
+        est_hours=80,
         tech_tags=[
             "typescript",
+            "react",
+            "fastapi",
+            "python",
+            "postgresql",
             "regex",
-            "pii",
-            "privacy",
-            "web-workers",
-            "testing",
+            "presidio",
+            "pytest",
+            "docker",
         ],
         datasets=[
             {"name": "Synthetic PII test corpus", "url": None},
@@ -387,20 +400,26 @@ WEB_RESUME_PROJECTS = [
                 "name": "Aadhaar number format reference",
                 "url": "https://uidai.gov.in/",
             },
+            {
+                "name": "Microsoft Presidio documentation",
+                "url": "https://microsoft.github.io/presidio/",
+            },
         ],
         approaches=[
-            "Write a format-aware detector for each identifier type, including separators and checksum rules.",
-            "Replace a match with a fake of the same shape and reuse one fake per original value.",
-            "Show every detected span in a preview and require a decision on uncertain matches.",
-            "Keep the reverse map in memory only and restore text locally on request.",
+            "Define detection and validation rules for names, phone numbers, PAN and Aadhaar-style numbers, including spaces and separators.",
+            "Generate realistic fake values that preserve the original format, and reuse one fake per original value so repeats stay consistent.",
+            "Show a side-by-side preview where users accept, edit or reject each replacement before exporting.",
+            "Keep original text and reverse mappings out of persistent storage, and never log raw identifiers.",
+            "Measure precision, recall and false positives on a synthetic benchmark and surface the results in a dashboard.",
         ],
         source_name="MANABI Curated",
-        source_note="Curated web development resume project idea.",
+        source_note="Curated web development resume project idea. Test only on synthetic data.",
         original_text=(
-            "Replace names, phone numbers, PAN and Aadhaar-style numbers with fake "
-            "values of the same format before text goes to an AI tool, and keep "
-            "the reverse mapping local. Test only on synthetic data and never log "
-            "real identifiers."
+            "Build a full-stack PII anonymization platform that detects and "
+            "replaces names, phone numbers, PAN and Aadhaar-style numbers with "
+            "same-format fakes before text is shared with AI tools, shows a "
+            "reviewable preview, and keeps original text and reverse mappings out "
+            "of persistent storage."
         ),
         ai_fields=[
             "field",
@@ -414,72 +433,74 @@ WEB_RESUME_PROJECTS = [
         goal="resume",
         resume_kit=_resume_kit(
             mvp=(
-                "Paste text, see detected identifiers highlighted, copy a "
-                "scrubbed version and restore the original from a local map."
+                "Users can paste text, detect sensitive information, review "
+                "replacements and copy anonymized text."
             ),
             mvp_checks=[
-                "Phone, PAN and Aadhaar-style formats are detected with separators.",
-                "Fake values keep the original format and length.",
-                "The reverse map never leaves the browser.",
-                "The preview shows every replacement before copying.",
+                "Detect names, phone numbers, PAN and Aadhaar-style numbers.",
+                "Replace detected values with realistic fake data while preserving their format.",
+                "Keep a consistent replacement for repeated identifiers.",
+                "Preview, edit and approve replacements before exporting.",
+                "Restore original text using a temporary in-memory mapping.",
             ],
             impressive=(
-                "Uncertain matches need an explicit decision, repeated values "
-                "stay consistent, and a synthetic benchmark reports precision "
-                "and recall."
+                "Turn the tool into a reliable privacy layer with measurable "
+                "accuracy and stronger security controls."
             ),
             impressive_checks=[
-                "Names are replaced consistently across a document.",
-                "Checksum-aware detection rejects lookalike numbers.",
-                "A test fails if a raw identifier is written to a log.",
-                "The benchmark separates false positives from missed identifiers.",
+                "Add confidence scores and manual review for uncertain matches.",
+                "Implement checksum-aware validation for supported identifier formats.",
+                "Build a synthetic dataset to measure precision, recall and false positives.",
+                "Add API endpoints for integrating anonymization into other applications.",
+                "Add automated security tests to ensure sensitive text never reaches logs, analytics or persistent storage.",
+                "Provide a dashboard with detection statistics and benchmark results without storing original text.",
             ],
             roles=[
                 (
-                    "Frontend engineer",
-                    "Shows careful interaction design for a privacy-sensitive tool.",
+                    "Full-stack engineer",
+                    "Shows a React interface, a FastAPI service, format-aware detection and a secure review workflow.",
                 ),
                 (
                     "Security-minded engineer",
-                    "Demonstrates format validation, fail-closed behaviour and local-only state.",
+                    "Demonstrates fail-closed behaviour, local-only mappings and tests that catch accidental data leakage.",
                 ),
                 (
                     "Privacy engineer",
-                    "You can explain what data is transformed, stored and sent, and prove it with tests.",
+                    "You can explain what data is transformed, stored and sent, and prove it with automated checks.",
                 ),
             ],
             bullets=[
                 (
-                    "Built a browser PII scrubber that replaced names, phone numbers, PAN and Aadhaar-style values with same-format fakes before AI-tool use.",
-                    "Built a browser PII scrubber that replaced names, phone numbers, PAN and Aadhaar-style values with same-format fakes while keeping the reverse map in memory.",
+                    "Built a full-stack PII anonymization platform using React and FastAPI, detecting and replacing sensitive identifiers before text is shared with external AI services.",
+                    "Built a full-stack PII anonymization platform using React and FastAPI, detecting and replacing names, phone numbers, PAN and Aadhaar-style identifiers across 12 identifier formats.",
                 ),
                 (
-                    "Added a checksum-aware detector and a benchmark on synthetic data, reporting precision and recall per identifier type.",
-                    "Added a checksum-aware detector and a 2,000-document synthetic benchmark, reporting precision and recall for each identifier type.",
+                    "Developed format-aware detection and consistent anonymization with confidence-based review, achieving {X}% precision across {N} synthetic test documents.",
+                    "Developed format-aware detection and consistent anonymization with confidence-based review, achieving 96% precision across 2,000 synthetic test documents.",
                 ),
                 (
-                    "Enforced local-only mapping with tests that fail if an identifier reaches a log or storage call.",
-                    "Enforced local-only mapping with lint and unit tests that failed if an identifier reached a log, analytics call or persistent storage.",
+                    "Designed secure REST APIs and automated tests to prevent sensitive data from entering application logs or persistent storage.",
+                    "Designed secure REST APIs and automated tests that failed the build if an identifier reached a log, analytics event or persistent store.",
                 ),
             ],
             interview=[
                 (
-                    "Why not just replace every number with a placeholder?",
+                    "Why not replace every match with a placeholder?",
                     "The scrubbed text still has to make sense to the AI tool and to the person reading the answer. Same-format fakes preserve the sentence and the downstream formatting, while a bare placeholder destroys context.",
                 ),
                 (
                     "How do you handle uncertain detection?",
-                    "I show the span and ask the user. Sending an uncertain identifier is the worse failure, so the default is to block copying until it is resolved.",
+                    "I show the span and ask the user. Sending an uncertain identifier is the worse failure, so copying stays blocked until the user resolves it.",
                 ),
                 (
                     "How do you prove nothing leaks?",
-                    "The reverse map lives in memory, the text area has analytics disabled, and tests check logging and storage boundaries. The README states exactly what leaves the browser.",
+                    "The reverse map lives in process memory, request logs exclude the text payload, and tests check the logging and storage boundaries. The README states exactly what stays local and what leaves the service.",
                 ),
             ],
             differentiators=[
                 "Format-aware fakes that keep the sentence usable.",
-                "Fail-closed handling for uncertain matches.",
-                "A synthetic benchmark with per-format precision and recall.",
+                "Fail-closed review for uncertain matches.",
+                "A synthetic benchmark and dashboard with per-format precision and recall.",
             ],
         ),
         build_guide=_PII_GRAPH,
