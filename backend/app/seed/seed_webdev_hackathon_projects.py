@@ -48,7 +48,7 @@ PROJECT_NUMBERS = [
 
 # Projects dropped from the hackathon track. They stay in PROJECT_NUMBERS so
 # the existing source_id positions (and therefore seeded rows) never shift.
-REMOVED_PROJECT_NUMBERS = {4, 27}
+REMOVED_PROJECT_NUMBERS = {4, 27, 42, 44}
 
 # Briefs retired from every track. They stay in PROJECT_NUMBERS so the existing
 # source_id positions (and therefore seeded rows) never shift, but they are
