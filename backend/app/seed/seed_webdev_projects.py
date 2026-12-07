@@ -2205,6 +2205,8 @@ SHARED_BASE_SOURCE_IDS = {
     "manabi-web-resume-013",
     "manabi-web-resume-019",
     "manabi-web-resume-020",
+    "manabi-web-resume-021",
+    "manabi-web-resume-023",
 }
 SHARED_BASES = [
     problem
