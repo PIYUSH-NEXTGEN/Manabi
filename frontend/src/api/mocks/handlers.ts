@@ -399,6 +399,9 @@ function changeSubmissionStatus(id: number, status: string) {
 }
 
 export const handlers = [
+  http.get('https://api.github.com/repos/PIYUSH-NEXTGEN/Manabi', () =>
+    HttpResponse.json({ stargazers_count: 128 }),
+  ),
   http.get('*/api/health', () => HttpResponse.json({ status: 'ok' })),
   http.get('*/api/auth/me', () => {
     const user = mockUser();

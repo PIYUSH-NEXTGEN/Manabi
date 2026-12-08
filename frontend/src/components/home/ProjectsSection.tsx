@@ -17,6 +17,7 @@ import {
   StaggerText,
 } from '@/components/vengeance';
 import { CountUp } from './CountUp';
+import { GitHubStarButton } from './GitHubStarButton';
 
 const SHOWCASE_COUNT = 3;
 const SHOWCASE_POOL = 24;
@@ -364,12 +365,15 @@ export function ProjectsSection() {
   return (
     <section
       id="index"
-      className="relative scroll-mt-6 border-b border-line bg-paper py-16 sm:py-20 md:py-28"
+      className="relative scroll-mt-6 border-b border-line bg-paper pt-6 pb-16 sm:pb-20 lg:pt-28 lg:pb-28"
     >
       <div className="relative mx-auto w-full max-w-[1280px] px-5 sm:px-6 lg:px-8">
         <div className="border-b border-[#e0e0e0] pb-6 sm:pb-8 dark:border-line">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
             <div className="max-w-3xl">
+              <div className="mb-5 flex justify-center lg:hidden">
+                <GitHubStarButton />
+              </div>
               <p className={`font-mono text-label font-bold uppercase tracking-[0.18em] ${MUTED}`}>
                 <span className={INK}>02</span> / The project board
               </p>

@@ -3,6 +3,7 @@ import { Outlet, useLocation } from 'react-router-dom';
 import { MotionConfig } from 'motion/react';
 import { Nav } from './Nav';
 import { Footer } from './Footer';
+import { GitHubStarButton } from '@/components/home/GitHubStarButton';
 import { ConsentBanner } from '@/components/analytics/ConsentBanner';
 import { MascotArcade } from '@/components/mascot';
 import { clearDiscoverSeeds } from '@/lib/discoverSeed';
@@ -32,8 +33,15 @@ export function AppLayout() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="flex min-h-screen flex-col bg-paper text-ink">
+      <div className="relative flex min-h-screen flex-col bg-paper text-ink">
         <Nav overlay={overlayNav} />
+        {overlayNav ? (
+          <div className="pointer-events-none absolute inset-x-0 top-6 z-40 hidden px-5 sm:px-6 lg:block lg:px-8">
+            <div className="mx-auto flex w-full max-w-[1220px] justify-end lg:h-14 lg:items-center">
+              <GitHubStarButton className="pointer-events-auto" />
+            </div>
+          </div>
+        ) : null}
         <div className="flex-1">
           <Outlet />
         </div>
