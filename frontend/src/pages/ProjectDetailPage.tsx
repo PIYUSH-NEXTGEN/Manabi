@@ -131,40 +131,50 @@ function ReportRow({ projectId, isOwner }: { projectId: number; isOwner?: boolea
 
   return (
     <div className="mt-6 border-t border-line pt-4">
-      <label
-        htmlFor="report-reason"
-        className={cx(smallMono, 'block')}
-      >
-        Something wrong with this submission?
-      </label>
-      <textarea
-        id="report-reason"
-        value={reason}
-        onChange={(event) => setReason(event.target.value)}
-        rows={2}
-        maxLength={300}
-        placeholder="Reports go to a maintainer, not to the repo owner."
-        aria-invalid={error ? true : undefined}
-        aria-describedby={error ? 'report-reason-error' : undefined}
-        className="field mt-2 w-[min(420px,100%)]"
-      />
-      {error ? (
-        <p
-          id="report-reason-error"
-          role="alert"
-          className="mt-2 font-mono text-label font-bold uppercase tracking-widest text-danger"
+      <div className="max-w-[440px]">
+        <label
+          htmlFor="report-reason"
+          className={cx(smallMono, 'block')}
         >
-          {error}
+          Something wrong with this submission?
+        </label>
+        <p className="mt-1 text-label text-muted">
+          Reports go to a maintainer, not the repo owner.
         </p>
-      ) : null}
-      <button
-        type="button"
-        onClick={submitReport}
-        disabled={report.isPending}
-        className={cx(buttonClasses('secondary'), 'mt-2')}
-      >
-        {report.isPending ? 'Sending…' : 'Report submission'}
-      </button>
+        <textarea
+          id="report-reason"
+          value={reason}
+          onChange={(event) => setReason(event.target.value)}
+          rows={3}
+          maxLength={300}
+          placeholder="What looks wrong? (10–300 characters)"
+          aria-invalid={error ? true : undefined}
+          aria-describedby={error ? 'report-reason-error' : undefined}
+          className="field mt-2 block w-full resize-y"
+        />
+        {error ? (
+          <p
+            id="report-reason-error"
+            role="alert"
+            className="mt-2 font-mono text-label font-bold uppercase tracking-widest text-danger"
+          >
+            {error}
+          </p>
+        ) : null}
+        <div className="mt-3 flex items-center justify-between gap-3">
+          <span className="font-mono text-label tabular-nums text-muted">
+            {reason.length}/300
+          </span>
+          <Button
+            variant="secondary"
+            size="small"
+            onClick={submitReport}
+            disabled={report.isPending}
+          >
+            {report.isPending ? 'Sending…' : 'Report submission'}
+          </Button>
+        </div>
+      </div>
     </div>
   );
 }
