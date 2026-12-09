@@ -18,8 +18,8 @@ function ProblemCardComponent({ problem, className }: ProblemCardProps) {
 
   const projectLabel =
     problem.project_count === 1
-      ? '1 project'
-      : `${problem.project_count} projects`;
+      ? '1 project submitted'
+      : `${problem.project_count} projects submitted`;
 
   // Zero-star problems stay clean; the chip appears once someone stars.
   const starCount = problem.star_count ?? 0;
