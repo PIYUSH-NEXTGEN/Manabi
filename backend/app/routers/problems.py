@@ -257,17 +257,30 @@ def list_problems(
         .group_by(Project.problem_id)
         .subquery()
     )
+    stars_sub = (
+        select(
+            ProblemStar.problem_id,
+            func.count(ProblemStar.id).label("s"),
+        )
+        .group_by(ProblemStar.problem_id)
+        .subquery()
+    )
     popularity = func.coalesce(counts_sub.c.n, 0).label("n")
-    query = query.add_columns(popularity, counts_sub.c["completed"]).outerjoin(counts_sub, Problem.id == counts_sub.c.problem_id)
-    def ordering_for(problem, projects):
-        """Ordering over a Problem source and its verified-project count."""
+    stars = func.coalesce(stars_sub.c.s, 0).label("s")
+    query = query.add_columns(popularity, counts_sub.c["completed"], stars).outerjoin(
+        counts_sub, Problem.id == counts_sub.c.problem_id
+    ).outerjoin(stars_sub, Problem.id == stars_sub.c.problem_id)
+
+    def ordering_for(problem, projects, stars):
+        """Ordering over a Problem source, its verified-project count and stars."""
         if sort == "popular":
             return [projects.desc(), problem.created_at.desc(), problem.id.desc()]
         if sort == "discover":
-            # Verified submissions get first-screen placement; everything else
-            # is shuffled with a client seed so pages stay stable while the
-            # board is open, but a refresh gets a new mix.
-            has_projects = case((projects > 0, 0), else_=1)
+            # Pinned tiers: problems with submissions first, then liked
+            # problems by like count. Both tiers keep a stable order across
+            # refreshes; only the remaining catalogue keeps the seeded mix.
+            tier = case((projects > 0, 0), (stars > 0, 1), else_=2)
+            weight = case((projects > 0, projects), (stars > 0, stars), else_=0)
             mixed_id_seed = func.mod(cast(problem.id, BigInteger) * seed, 1_000_003)
             shuffle_key = func.mod(
                 cast(problem.id, BigInteger) * 1_103_515_245
@@ -275,10 +288,14 @@ def list_problems(
                 + mixed_id_seed * 2_654_435_761,
                 2_147_483_647,
             )
-            return [has_projects, shuffle_key, problem.id]
+            tiebreak = case(
+                (or_(projects > 0, stars > 0), problem.id),
+                else_=shuffle_key,
+            )
+            return [tier, weight.desc(), tiebreak, problem.id]
         return [problem.created_at.desc(), problem.id.desc()]
 
-    ordering = ordering_for(Problem, popularity)
+    ordering = ordering_for(Problem, popularity, stars)
     query = query.order_by(*ordering)
 
     if distinct:
@@ -340,7 +357,7 @@ def list_problems(
     rows = db.execute(
         select(problem, ranked.c["n"], ranked.c["completed"])
         .where(ranked.c["rank"] == 1)
-        .order_by(*ordering_for(problem, ranked.c["n"]))
+        .order_by(*ordering_for(problem, ranked.c["n"], ranked.c["s"]))
         .limit(limit)
         .offset(offset)
     ).all()

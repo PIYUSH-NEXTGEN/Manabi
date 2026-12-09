@@ -6,7 +6,7 @@ from sqlalchemy.pool import StaticPool
 
 from app.db import Base, get_db
 from app.main import app
-from app.models import Problem, Project, User
+from app.models import Problem, ProblemStar, Project, User
 
 
 @pytest.fixture
@@ -274,6 +274,27 @@ def test_sort_discover_submitted_first_then_seeded_shuffle(client, seed):
     }
     assert len(orders) > 1
     assert all(order[0] == seed["pop"].id for order in orders)
+
+
+def test_sort_discover_pins_liked_after_submitted_by_likes(client, seed, db_session):
+    fan = User(github_id=99, username="fan", name="Fan", avatar_url=None)
+    db_session.add(fan)
+    db_session.commit()
+    db_session.add_all([
+        ProblemStar(problem_id=seed["new"].id, user_id=seed["user"].id),
+        ProblemStar(problem_id=seed["new"].id, user_id=fan.id),
+        ProblemStar(problem_id=seed["old"].id, user_id=seed["user"].id),
+    ])
+    db_session.commit()
+
+    expected = [seed["pop"].id, seed["new"].id, seed["old"].id]
+    for seed_value in (1, 7):
+        items = client.get(
+            "/api/problems", params={"sort": "discover", "seed": seed_value}
+        ).json()["items"]
+        # Submitted first, then the two liked problems by like count; the
+        # pinned order is identical for every seed.
+        assert [item["id"] for item in items] == expected
 
 
 def test_distinct_keeps_one_brief_per_field_or_domain(client, seed):
